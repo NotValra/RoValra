@@ -2,13 +2,9 @@ import { callRobloxApiJson } from '../../core/api.js';
 import { getPlaceIdFromUrl } from '../../core/idExtractor.js';
 import { ts } from '../../core/locale/i18n.js';
 import { observeElement, observeIntersection } from '../../core/observer.js';
-import { createOverlay } from '../../core/ui/overlay.js';
+import { showUserListOverlay } from '../../core/ui/userListOverlay.js';
 import { createPill } from '../../core/ui/general/pill.js';
-import { getAssets } from '../../core/assets.js';
-import {
-    createThumbnailElement,
-    fetchThumbnails,
-} from '../../core/thumbnail/thumbnails.js';
+import { fetchThumbnails } from '../../core/thumbnail/thumbnails.js';
 import { getCachedFriendsList } from '../../core/utils/trackers/friendslist.js';
 import {
     getOwnedItemCopies,
@@ -19,7 +15,6 @@ import { createMenuButton } from '../../core/ui/menuButton.js';
 import { createOwnedCopyRows } from '../../core/ui/items/ownedCopiesList.js';
 
 const CONTAINER_SELECTOR = '.item-details-thumbnail-container';
-const assets = getAssets();
 const pillCache = new Map();
 const MAX_PREVIEW_AVATARS = 3;
 const VISIBLE_DELAY_MS = 250;
@@ -218,81 +213,28 @@ async function showOwnersOverlay(
     itemId,
     itemType,
 ) {
-    const body = document.createElement('div');
-    body.className = 'rovalra-friend-ownership-list';
-
     const lineTracker = showOwnedSince
         ? createOwnedSinceTracker(itemId, itemType)
         : null;
     const ownedSinceLines = [];
 
-    owners.forEach((owner) => {
-        const friend = friendMap.get(Number(owner.id));
-        const displayName =
-            friend?.displayName ||
-            friend?.username ||
-            ts('friendOwnership.unknownUser', { id: owner.id });
-        const username = friend?.username ? `@${friend.username}` : '';
-        const row = document.createElement('div');
-        row.className = 'rovalra-friend-ownership-row';
-
-        const thumbData = thumbnailMap.get(Number(owner.id));
-        const thumb = createThumbnailElement(
-            thumbData,
-            displayName,
-            'avatar-card-image',
-        );
-        thumb.className = 'rovalra-friend-ownership-thumbnail';
-
-        const names = document.createElement('div');
-        names.className = 'rovalra-friend-ownership-names';
-        const name = document.createElement('span');
-        name.textContent = displayName;
-        if (friend?.isVerified || friend?.hasVerifiedBadge) {
-            const badge = document.createElement('img');
-            badge.src = assets.verifiedBadge;
-            badge.alt = ts('quickSearch.verifiedBadge');
-            badge.title = ts('quickSearch.verified');
-            Object.assign(badge.style, {
-                width: '16px',
-                height: '16px',
-                display: 'inline-block',
-                verticalAlign: 'middle',
-                marginLeft: '5px',
-                flexShrink: '0',
-            });
-            name.appendChild(badge);
-        }
-        const handle = document.createElement('span');
-        handle.className = 'rovalra-friend-ownership-handle';
-        handle.textContent = username;
-        names.append(name, handle);
-
-        if (lineTracker) {
-            const ownedSince = document.createElement('div');
-            ownedSince.className = 'rovalra-friend-ownership-owned-since';
-            ownedSince.dataset.userId = String(Number(owner.id));
-            names.appendChild(ownedSince);
-            ownedSinceLines.push(ownedSince);
-        }
-
-        const profileLink = document.createElement('a');
-        profileLink.className = 'rovalra-friend-ownership-profile-link';
-        profileLink.href = `https://www.roblox.com/users/${Number(owner.id)}/profile`;
-        profileLink.append(thumb, names);
-
-        row.appendChild(profileLink);
-        body.appendChild(row);
-    });
-
-    createOverlay({
+    await showUserListOverlay({
         title: ts('friendOwnership.overlayTitle', {
             count: totalCount.toLocaleString(),
         }),
-        bodyContent: body,
-        maxWidth: '420px',
-        maxHeight: 'calc(100vh - 100px)',
-        showLogo: true,
+        users: owners,
+        knownUsers: friendMap,
+        thumbnailMap,
+        onClose: () => lineTracker?.stop(),
+        renderDetails: lineTracker
+            ? (owner) => {
+                  const ownedSince = document.createElement('div');
+                  ownedSince.className = 'rovalra-friend-ownership-owned-since';
+                  ownedSince.dataset.userId = String(Number(owner.id));
+                  ownedSinceLines.push(ownedSince);
+                  return ownedSince;
+              }
+            : null,
     });
 
     ownedSinceLines.forEach((line) => lineTracker.observe(line));

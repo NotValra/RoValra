@@ -1615,6 +1615,12 @@
         "copies": "{{count}} copies",
         "ownedSinceHidden": "Inventory hidden"
     },
+    "friendsPlayed": {
+        "pillLabel": "{{count}} Friends played",
+        "pillTooltip": "See which friends have played this experience",
+        "overlayTitle": "{{count}} Friends played this experience",
+        "lastPlayed": "Last played"
+    },
     "regionPlayButton": {
         "ariaLabel": "Select or Join Preferred Server Region",
         "tooltip": "Join Preferred Region",

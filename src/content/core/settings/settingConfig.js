@@ -193,7 +193,8 @@ export const SETTINGS_CONFIG = {
                         label: 'Use Robust Hidden Item Detection',
                         description: [
                             "This makes sure it can identify when you're trying to view a hidden or moderated item.",
-                            'Without this, it may fail to show hidden item pages when you open their links directly.',                        ],
+                            'Without this, it may fail to show hidden item pages when you open their links directly.',
+                        ],
                         type: 'checkbox',
                         default: false,
                         requiredPermissions: ['webRequest'],
@@ -608,6 +609,14 @@ export const SETTINGS_CONFIG = {
                 type: 'checkbox',
                 default: true,
                 contributors: ['9502859424'],
+            },
+            friendsPlayedEnabled: {
+                label: 'Friends Who Played',
+                description: [
+                    'Shows which of your friends have played the experience.',
+                ],
+                type: 'checkbox',
+                default: true,
             },
             underReviewPillEnabled: {
                 label: 'Show All-Ages Review Status',
