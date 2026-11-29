@@ -142,3 +142,36 @@ export function getOwnedCopies(
     }
     return ownershipCache.get(key);
 }
+
+const bundleAssetCache = new Map();
+
+function getBundleAssetId(bundleId) {
+    const key = String(bundleId);
+    if (!bundleAssetCache.has(key)) {
+        const promise = callRobloxApiJson({
+            subdomain: 'catalog',
+            endpoint: `/v1/bundles/details?bundleIds=${bundleId}`,
+            method: 'GET',
+        })
+            .then((data) => {
+                const bundle = Array.isArray(data) ? data[0] : null;
+                const asset = bundle?.items?.find(
+                    (item) => item?.type === 'Asset' && item?.id,
+                );
+                if (!asset) throw new Error('Bundle has no asset items');
+                return asset.id;
+            })
+            .catch((err) => {
+                bundleAssetCache.delete(key);
+                throw err;
+            });
+        bundleAssetCache.set(key, promise);
+    }
+    return bundleAssetCache.get(key);
+}
+
+export async function getOwnedItemCopies(userId, itemId, itemType, options) {
+    const assetId =
+        itemType === 'Bundle' ? await getBundleAssetId(itemId) : itemId;
+    return getOwnedCopies(userId, assetId, options);
+}

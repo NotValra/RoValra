@@ -1,5 +1,5 @@
 import {
-    getOwnedCopies,
+    getOwnedItemCopies,
     OWN_USER_CACHE_MS,
 } from '../../core/catalog/ownedCopies.js';
 import { getPlaceIdFromUrl } from '../../core/idExtractor.js';
@@ -24,7 +24,7 @@ function createMessage(text) {
     return el;
 }
 
-async function buildContent(body, assetId) {
+async function buildContent(body, itemId, itemType) {
     const title = document.createElement('div');
     title.className = 'rovalra-owned-since-title';
     title.textContent = ts('ownedSince.title');
@@ -39,7 +39,7 @@ async function buildContent(body, assetId) {
         const userId = await getAuthenticatedUserId();
         if (!userId) throw new Error('Not logged in');
 
-        const copies = await getOwnedCopies(userId, assetId, {
+        const copies = await getOwnedItemCopies(userId, itemId, itemType, {
             maxAgeMs: OWN_USER_CACHE_MS,
         });
 
@@ -63,13 +63,15 @@ function removeForeignMenuButtons(ownedEl) {
 
 function attach(ownedEl) {
     if (!isEnabled) return;
-    if (/\/bundles\//i.test(window.location.pathname)) return;
+    const itemType = /\/bundles\//i.test(window.location.pathname)
+        ? 'Bundle'
+        : 'Asset';
+    const itemId = getPlaceIdFromUrl();
+    if (!itemId) return;
 
-    const assetId = getPlaceIdFromUrl();
-    if (!assetId) return;
-
+    const key = `${itemType}:${itemId}`;
     const existing = menus.get(ownedEl);
-    if (existing?.assetId === assetId) return;
+    if (existing?.key === key) return;
     existing?.menu.destroy();
 
     removeForeignMenuButtons(ownedEl);
@@ -79,11 +81,11 @@ function attach(ownedEl) {
         className: 'rovalra-owned-since-popover',
         ariaLabel: ts('ownedSince.title'),
         cacheContent: true,
-        buildContent: (body) => buildContent(body, assetId),
+        buildContent: (body) => buildContent(body, itemId, itemType),
     });
     ownedEl.appendChild(menu.button);
 
-    menus.set(ownedEl, { assetId, menu });
+    menus.set(ownedEl, { key, menu });
 }
 
 function detach(ownedEl) {

@@ -11,7 +11,7 @@ import {
 } from '../../core/thumbnail/thumbnails.js';
 import { getCachedFriendsList } from '../../core/utils/trackers/friendslist.js';
 import {
-    getOwnedCopies,
+    getOwnedItemCopies,
     SKIPPED_ERROR,
 } from '../../core/catalog/ownedCopies.js';
 import { createInteractiveTimestamp } from '../../core/ui/time/time.js';
@@ -130,7 +130,7 @@ function renderOwnedSince(line, copies) {
     line.dataset.state = 'loaded';
 }
 
-function createOwnedSinceTracker(assetId) {
+function createOwnedSinceTracker(itemId, itemType) {
     ownedSinceTracker?.stop();
 
     const visible = new Set();
@@ -147,7 +147,7 @@ function createOwnedSinceTracker(assetId) {
 
     const load = (line) => {
         line.dataset.state = 'loading';
-        getOwnedCopies(line.dataset.userId, assetId, {
+        getOwnedItemCopies(line.dataset.userId, itemId, itemType, {
             shouldRun: () => line.isConnected && visible.has(line),
         })
             .then((copies) => {
@@ -221,10 +221,9 @@ async function showOwnersOverlay(
     const body = document.createElement('div');
     body.className = 'rovalra-friend-ownership-list';
 
-    const lineTracker =
-        showOwnedSince && itemType === 'Asset'
-            ? createOwnedSinceTracker(itemId)
-            : null;
+    const lineTracker = showOwnedSince
+        ? createOwnedSinceTracker(itemId, itemType)
+        : null;
     const ownedSinceLines = [];
 
     owners.forEach((owner) => {
