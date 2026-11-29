@@ -1935,6 +1935,9 @@
         "waitingForRoblox": "Waiting for Roblox...",
         "launching": "Launching..."
     },
+    "versionHistory": {
+        "download": "Download"
+    },
     "createRoblox": {
         "download": "Download",
         "downloadMesh": "Download .mesh",

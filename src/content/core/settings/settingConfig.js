@@ -3928,6 +3928,15 @@ export const SETTINGS_CONFIG = {
                 default: true,
                 contributors: ['447170745', '126448532'],
             },
+            DownloadVersionHistoryEnabled: {
+                label: 'Adds a download button to place version history',
+                description: [
+                    'Adds a Download button to each row of the version history page on create.roblox.com. It downloads that version of the place as a .rbxl file.',
+                ],
+                type: 'checkbox',
+                default: true,
+                contributors: ['55495469'],
+            },
             offSaleCreatePageEnabled: {
                 label: 'Off-sale Creator Store pages',
                 description: [
