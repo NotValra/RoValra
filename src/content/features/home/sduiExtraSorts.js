@@ -63,7 +63,7 @@ function getWantedSorts() {
     });
 }
 
-function getTemplateKind(template) {
+export function getTemplateKind(template) {
     const ratio = template
         .querySelector(IMAGE_CONTAINER_SELECTOR)
         ?.style.aspectRatio.split('/')
@@ -238,14 +238,7 @@ function buildRow(template, kind, sort) {
     sanitizeClone(columnClone);
     row.append(columnClone);
 
-    const slotTemplate = slot.cloneNode(true);
-    sanitizeClone(slotTemplate);
-    slotTemplate
-        .querySelectorAll(
-            '[data-testid="sdui-tile-overlay-container"] [data-testid^="slot-wrapper-"]',
-        )
-        .forEach((badge) => badge.remove());
-    const ratingSuffix = getRatingSuffix(slotTemplate);
+    const { slotTemplate, ratingSuffix } = createSduiSlotTemplate(slot);
     const rowTrack = columnClone.querySelector(
         '[data-testid="collection-carousel-track"]',
     );
@@ -374,46 +367,13 @@ function fillTiles(row, sort) {
         return true;
     }
 
-    const slots = games.map((game, index) => {
-        const slot = state.slotTemplate.cloneNode(true);
-        slot.querySelector(
-            '[data-testid^="sdui-carousel-item-"]',
-        )?.setAttribute('data-testid', `sdui-carousel-item-${index}`);
-
-        const tile = slot.querySelector('[data-testid="sdui-game-tile"]');
-        if (tile) {
-            tile.dataset.rovalraUniverseId = String(game.universeId);
-            tile.dataset.rovalraPlaceId = String(getGamePlaceId(game));
-        }
-
-        const link = slot.querySelector('a');
-        const href = getGameUrl(game, sort.subId);
-        if (link) {
-            if (href) link.href = href;
-            else link.removeAttribute('href');
-            link.setAttribute('aria-label', game.name || '');
-        }
-
-        const image = slot.querySelector(`${IMAGE_CONTAINER_SELECTOR} img`);
-        if (image) {
-            image.removeAttribute('srcset');
-            image.src = PLACEHOLDER_SRC;
-            image.alt = game.name || '';
-        }
-
-        const title = link?.querySelector(':scope > [data-sdui-text]');
-        if (title) title.textContent = game.name || '';
-
-        const left = slot.querySelector(
-            '[data-testid="tile-footer-left"] [data-sdui-text]',
-        );
-        if (left) left.textContent = getRatingText(game, state.ratingSuffix);
-        const right = slot.querySelector(
-            '[data-testid="tile-footer-right"] [data-sdui-text]',
-        );
-        if (right) right.textContent = getPlayersText(game);
-        return slot;
-    });
+    const slots = games.map((game, index) =>
+        createSduiGameSlot(state.slotTemplate, game, {
+            index,
+            ratingSuffix: state.ratingSuffix,
+            subId: sort.subId,
+        }),
+    );
 
     state.track.replaceChildren(...slots);
     state.track.scrollLeft = 0;
@@ -421,6 +381,63 @@ function fillTiles(row, sort) {
         console.warn('RoValra: failed to load SDUI sort thumbnails', error),
     );
     return true;
+}
+
+export function createSduiGameSlot(
+    slotTemplate,
+    game,
+    { index = 0, ratingSuffix = '', subId = '' } = {},
+) {
+    const slot = slotTemplate.cloneNode(true);
+    slot.querySelector('[data-testid^="sdui-carousel-item-"]')?.setAttribute(
+        'data-testid',
+        `sdui-carousel-item-${index}`,
+    );
+
+    const tile = slot.querySelector('[data-testid="sdui-game-tile"]');
+    if (tile) {
+        tile.dataset.rovalraUniverseId = String(game.universeId);
+        tile.dataset.rovalraPlaceId = String(getGamePlaceId(game));
+    }
+
+    const link = slot.querySelector('a');
+    const href = getGameUrl(game, subId);
+    if (link) {
+        if (href) link.href = href;
+        else link.removeAttribute('href');
+        link.setAttribute('aria-label', game.name || '');
+    }
+
+    const image = slot.querySelector(`${IMAGE_CONTAINER_SELECTOR} img`);
+    if (image) {
+        image.removeAttribute('srcset');
+        image.src = PLACEHOLDER_SRC;
+        image.alt = game.name || '';
+    }
+
+    const title = link?.querySelector(':scope > [data-sdui-text]');
+    if (title) title.textContent = game.name || '';
+
+    const left = slot.querySelector(
+        '[data-testid="tile-footer-left"] [data-sdui-text]',
+    );
+    if (left) left.textContent = getRatingText(game, ratingSuffix);
+    const right = slot.querySelector(
+        '[data-testid="tile-footer-right"] [data-sdui-text]',
+    );
+    if (right) right.textContent = getPlayersText(game);
+    return slot;
+}
+
+export function createSduiSlotTemplate(slot) {
+    const slotTemplate = slot.cloneNode(true);
+    sanitizeClone(slotTemplate);
+    slotTemplate
+        .querySelectorAll(
+            '[data-testid="sdui-tile-overlay-container"] [data-testid^="slot-wrapper-"]',
+        )
+        .forEach((badge) => badge.remove());
+    return { slotTemplate, ratingSuffix: getRatingSuffix(slotTemplate) };
 }
 
 function createPlaceholderSlot(slotTemplate, title) {
@@ -511,10 +528,17 @@ async function getThumbnailUrls(sort, games, kind) {
     return urls;
 }
 
-async function loadThumbnails(row, sort, games) {
+function loadThumbnails(row, sort, games) {
+    return loadSduiTileThumbnails(row, games, rowState.get(row).kind, sort);
+}
+
+export async function loadSduiTileThumbnails(root, games, kind, sort = {}) {
     if (!games.length) return;
-    const urls = await getThumbnailUrls(sort, games, rowState.get(row).kind);
-    row.querySelectorAll('[data-testid="sdui-game-tile"]').forEach((tile) => {
+    const urls = await getThumbnailUrls(sort, games, kind);
+    const tiles = root.matches?.('[data-testid="sdui-game-tile"]')
+        ? [root]
+        : root.querySelectorAll('[data-testid="sdui-game-tile"]');
+    tiles.forEach((tile) => {
         const url = urls.get(Number(tile.dataset.rovalraUniverseId));
         const container = tile.querySelector(
             `${IMAGE_CONTAINER_SELECTOR} .sdui-thumbnail-image-container`,

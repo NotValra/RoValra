@@ -973,6 +973,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
     const SDUI_ORDER_ATTR = 'data-rovalra-sdui-order';
     const SDUI_FEED_LIST_ATTR = 'data-rovalra-sdui-feed-list';
     const SDUI_EXTRA_KEY_ATTR = 'data-rovalra-sdui-key';
+    const SDUI_FEED_KEY_ATTR = 'data-rovalra-sdui-feed-key';
     const ROQOL_HOME_SLOT_ATTR = 'data-roqol-home-slot';
     const CONTINUE_SORT_TOPIC_ID = 100000003;
     const SDUI_FIBER_SEARCH_LIMIT = 20000;
@@ -1302,6 +1303,13 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
 
         sortedEntries.forEach((entry, position) => {
             setSduiFeedItemOrder(entry.element, needsOrder ? position : null);
+            if (!entry.extra && !entry.roqol && entry.key) {
+                if (
+                    entry.element.getAttribute(SDUI_FEED_KEY_ATTR) !== entry.key
+                ) {
+                    entry.element.setAttribute(SDUI_FEED_KEY_ATTR, entry.key);
+                }
+            }
 
             if (!isSduiFriendsEntry(entry) && hiddenKeys.has(entry.key)) {
                 entry.element.setAttribute(SDUI_HIDDEN_ATTR, '');
