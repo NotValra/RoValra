@@ -1,0 +1,3128 @@
+{
+  "localizationFallbacks": {
+    "serverShare": "Sdílet",
+    "serverCopied": "Zkopírováno!",
+    "recentServerTitle": "Server",
+    "decalOptions": "Možnosti obrázku"
+  },
+  "common": {
+    "select": "Vybrat...",
+    "search": "Hledat",
+    "rovalraSettings": "Nastavení RoValra",
+    "filterItems": "Filtrovat položky",
+    "applyFilter": "Použít filtr",
+    "uploadFile": "Nahrát soubor",
+    "change": "Změnit",
+    "invalidFileFormat": "Neplatný formát souboru.",
+    "invalidImageFile": "Neplatný formát souboru. Nahraj prosím platný obrázek.",
+    "fileProcessingFailed": "Zpracování souboru se nezdařilo. Zkus prosím jiný soubor.",
+    "errorProcessingFile": "Při zpracování souboru došlo k chybě. Zkus prosím jiný soubor.",
+    "less": "Méně",
+    "more": "Více",
+    "pastYear": "Poslední rok",
+    "past6Months": "Posledních 6 měsíců",
+    "past3Months": "Poslední 3 měsíce",
+    "pastMonth": "Poslední měsíc",
+    "pastWeek": "Poslední týden",
+    "unnamedProduct": "Nepojmenovaný produkt",
+    "offSale": "Není v prodeji",
+    "robloxExperience": "Hra na Robloxu",
+    "subplace": "Podřazené místo",
+    "subplaceUpper": "PODŘAZENÉ MÍSTO",
+    "offline": "Offline",
+    "website": "Webová stránka",
+    "playing": "Hraje",
+    "playingGame": "Hraje {{gameName}}",
+    "studio": "Studio",
+    "share": "Sdílet",
+    "copied": "Zkopírováno!",
+    "free": "Zdarma",
+    "unknown": "Neznámé",
+    "somethingWentWrong": "Něco se pokazilo",
+    "robloxPlusSubscriber": "Předplatitel Roblox Plus",
+    "joinServerFull": "Připojit se (server je plný)",
+    "id": "ID: ",
+    "profile": "Profil",
+    "error": "Chyba",
+    "rovalraDeveloper": "Vývojář RoValra",
+    "close": "Zavřít",
+    "confirmAction": "Potvrdit akci",
+    "areYouSure": "Opravdu chceš pokračovat?",
+    "confirm": "Potvrdit",
+    "cancel": "Zrušit"
+  },
+  "regionSelector": {
+    "gilbertsInYourArea": "Gilbertové ve tvém okolí",
+    "title": "Výběr regionu RoValra",
+    "automatic": "Automaticky",
+    "servers": "Servery: ",
+    "datacenters": "Datová centra: ",
+    "filterByRegion": "Filtrovat servery podle regionu",
+    "filterByRegionItem": "Filtrovat podle regionu {{region}} (počet serverů: {{count}})",
+    "filterByUptime": "Filtrovat servery podle doby běhu (nejnovější/nejstarší)",
+    "filterByVersion": "Filtrovat servery podle verze hry",
+    "searchingServers": "Hledání serverů... (nalezeno: {{count}})",
+    "filterDisabledByRoblox": "Tento filtr je v této hře kvůli Robloxu vypnutý."
+  },
+  "guidelines": {
+    "title": "Pravidla RoValra",
+    "message": "Používáním RoValra souhlasíš s dodržováním našich podmínek používání. Nedodržení těchto pravidel může vést k pozastavení přístupu k některým funkcím, včetně stavových bublin a zájmen.<br><br><b>To nejdůležitější:</b><br>• Nesmíš směrovat uživatele mimo platformu.<br>• Nesmíš dělat nic nevhodného.<br>• Nesmíš porušovat podmínky služby Roblox.<br><br>Více se dočteš na <a href=\"https://www.rovalra.com/tou/\" target=\"_blank\" style=\"color: #007bff; text-decoration: underline;\">rovalra.com/tou</a>.",
+    "confirm": "Rozumím"
+  },
+  "review": {
+    "requestMessage": "Vypadá to, že ti RoValra pomáhá!\n Nechceš napsat recenzi?\n Pomáhá to, aby RoValra zůstala pro všechny zdarma a bez placených funkcí.",
+    "leaveReview": "Napsat recenzi",
+    "notNow": "Teď ne",
+    "doNotShowAgain": "Už nezobrazovat",
+    "rateTitle": "Ohodnoť RoValra",
+    "donationMessage": "Provoz funkcí, jako je výběr regionu, není zadarmo a RoValra tyto náklady hradí čistě z darů.\n\nDary nám pomáhají udržet servery v provozu, aby takové funkce mohly zůstat pro všechny zdarma.",
+    "donate": "Přispět",
+    "donationTitle": "Chceš podpořit RoValra?"
+  },
+  "heatmap": {
+    "updatesBetween": "Aktualizace mezi {{start}} a {{end}} dne {{date}}",
+    "updatesOn": "Aktualizace dne {{date}}",
+    "trackingSince": "Historie aktualizací se sleduje až od 15. února 2026"
+  },
+  "profileFeatures": {
+    "title": "Funkce RoValra"
+  },
+  "serverFilters": {
+    "newest": "Nejnovější servery",
+    "oldest": "Nejstarší servery",
+    "uptime": "Doba běhu serveru",
+    "version": "Verze",
+    "enterVersion": "Zadej verzi",
+    "region": "Region",
+    "versionPlaceholder": "Verze"
+  },
+  "serverInfo": {
+    "loading": "Načítání...",
+    "versionUnknown": "Neznámá verze",
+    "version": "Verze {{version}}",
+    "versionLabel": "Verze",
+    "regionTooltip": "Region serveru: {{region}}",
+    "performanceTooltip": "Výkon serveru",
+    "latest": " (nejnovější)",
+    "oldest": " (nejstarší)",
+    "serverFull": "Server je plný",
+    "privateServer": "Hraje na soukromém serveru",
+    "purchaseGame": "Pro zobrazení regionů si kup hru.",
+    "currentVersionTooltip": "Aktuálně publikovaná verze."
+  },
+  "serverStats": {
+    "totalServers": "Celkem serverů",
+    "totalServersTooltip": "Celkový počet serverů této hry, které RoValra sleduje",
+    "oldest": "Nejstarší",
+    "oldestTooltip": "Nejstarší verze, která právě běží na některém serveru."
+  },
+  "preferredRegion": {
+    "criticalError": "Roblox Join API neodpovídá. Možná budeš muset chvíli počkat.\nObvykle to způsobuje problém se sítí nebo se servery Robloxu. Pokud potíže přetrvávají, zkus vypnout [Preferovaný region.](https://www.roblox.com/my/account?rovalra=search&q=preferredregionenabled#!/search) nebo vymazat mezipaměť prohlížeče.\nPokud se problém bude opakovat, nahlas ho prosím na Discord serveru RoValra.\n\n---\n**Podrobnosti o chybě:**\n{{detailMsg}}",
+    "criticalErrorApiMoved": "Roblox možná přestává používat gamejoin API. RoValra to nemůže ovlivnit a výběr regionu to na nějakou dobu naruší; na opravě pracujeme co nejrychleji.\n\n---\n**Podrobnosti o chybě:**\n{{detailMsg}}",
+    "detectingLocation": "Zjišťování tvé polohy...",
+    "closestRegion": "nejbližší region",
+    "inactiveRegion": "Roblox už region {{region}} nepoužívá jako umístění serverů.",
+    "scanningLocally": "Lokální prohledávání pro region {{region}}...",
+    "regionApiUnavailable": "API regionů není dostupné. Prohledávání pro region {{region}}...",
+    "findingLowestLatency": "Hledání serveru s nejnižší odezvou...",
+    "searchingInRegion": "Hledání v regionu {{region}}...",
+    "fallbackInactive": "Další nejvhodnější servery z API nejsou aktivní. Lokální prohledávání pro region {{region}}...",
+    "noServersApi": "API nenašlo v regionu {{region}} žádné servery. Probíhá lokální prohledávání...",
+    "apiTimedOut": "Vyhledávači regionů RoValra trvá hledání regionu {{region}} příliš dlouho, pravděpodobně kvůli změnám v Robloxu. Přechází se na lokální hledání regionu {{region}}.",
+    "loadBalancing": "Region {{region}} slouží k rozkládání zátěže a nejspíš je aktivní jen při velkém vytížení. Prohledávání...",
+    "foundJoining": "Nalezen region {{region}}! Připojování...",
+    "foundContinuing": "Nalezen region: {{region}}. Pokračuje hledání regionu {{targetRegion}}...",
+    "foundVerifying": "Nalezen region {{region}}! Ověřování...",
+    "verifyingStatus": "Ověřování stavu serveru...",
+    "searchingClosest": "Hledání regionu nejbližšího k regionu {{region}}...",
+    "noServersRunning": "V regionu {{region}} neběží žádné servery.",
+    "joinRegion": "Připojit se: {{region}}",
+    "couldNotFindServers": "Nepodařilo se najít žádné servery."
+  },
+  "purchaseModal": {
+    "title": "Koupit položku",
+    "buy": "Koupit",
+    "savingWithPlus": "S Plus ušetříš <span class=\"icon-robux-16x16\"></span><span class=\"text-robux\">{{savings}}</span>",
+    "subtotal": "Mezisoučet",
+    "plusBenefit": "Výhoda Plus (sleva {{percent}} %)",
+    "total": "Celkem",
+    "insufficientRobux": "Nedostatek Robuxů",
+    "purchasing": "Probíhá nákup...",
+    "purchaseComplete": "Nákup dokončen",
+    "successMessage": "Úspěšně koupeno: <b>{{itemName}}</b>",
+    "ok": "OK",
+    "purchaseError": "Chyba nákupu",
+    "purchaseFailed": "Nákup se nezdařil",
+    "unknownError": "Neznámá chyba",
+    "errorLoadingTitle": "Chyba při načítání položky",
+    "errorLoadingMessage": "Nepodařilo se načíst informace o této položce. Podrobnosti: {{errorMessage}}. Zkus to prosím později."
+  },
+  "avatarRotator": {
+    "stop": "Zastavit střídání",
+    "button": "Střídání avatarů",
+    "selectMinimum": "Vyber alespoň 2 avatary",
+    "setRotators": "Nastavit ke střídání ({{count}})",
+    "selectedStatus": "Vyber avatary, které se budou střídat. (Vybráno: {{count}})",
+    "loading": "Načítání...",
+    "loadMore": "Načíst další",
+    "interval": "Interval (v sekundách)",
+    "loadingDetails": "Načítání podrobností o outfitu...",
+    "active": "Střídání je aktivní!",
+    "disable": "Vypnout",
+    "clearSelection": "Zrušit výběr",
+    "title": "Střídání avatarů"
+  },
+  "avatarFilters": {
+    "filterItems": "Filtrovat položky",
+    "filtering": "Filtrování...",
+    "loading": "Načítání...",
+    "creatorName": "Jméno tvůrce",
+    "minPrice": "Min. cena",
+    "maxPrice": "Max. cena",
+    "availability": "Dostupnost",
+    "showAll": "Zobrazit vše",
+    "onsaleOnly": "Jen v prodeji",
+    "offsaleOnly": "Jen mimo prodej",
+    "effects": "Efekty",
+    "limiteds": "Limitované položky"
+  },
+  "tradeCompletedDate": {
+    "completedOn": "Dokončeno",
+    "created": "Vytvořeno:",
+    "sent": "Odesláno:",
+    "received": "Přijato:",
+    "completed": "Dokončeno:",
+    "notFound": "Nenalezeno"
+  },
+  "trading": {
+    "searchInventory": "Prohledat inventář",
+    "continueSearch": "Pokračovat v hledání",
+    "filterTrades": "Filtrovat obchody",
+    "noResults": "Žádné výsledky",
+    "copyProof": "Kopírovat důkaz",
+    "copied": "Zkopírováno!",
+    "value": "Hodnota:",
+    "demand": "Poptávka:",
+    "includeRobux": "Zahrnout Robuxy",
+    "openUserOnRolimons": "Otevřít uživatele na Rolimons",
+    "openOnRolimons": "Otevřít na Rolimons ({{type}})",
+    "projectedItem": "Položka s uměle navýšenou cenou",
+    "projected": "Uměle navýšená cena",
+    "rareItem": "Vzácná položka",
+    "rap": "RAP",
+    "valueLabel": "Hodnota",
+    "demandLabel": "Poptávka",
+    "bundle": "balíček",
+    "item": "položka",
+    "serial": "Sériové číslo",
+    "afterTax": "Po zdanění",
+    "beforeTax": "Před zdaněním",
+    "youGive": "Dáváš",
+    "youGet": "Dostáváš"
+  },
+  "updateChangelog": {
+    "title": "RoValra byla aktualizována",
+    "fromVersion": "z verze v{{version}}",
+    "description": "Podívej se na seznam změn a zjisti, co je v této verzi nového.",
+    "viewChangelog": "Zobrazit novinky"
+  },
+  "onboarding": {
+    "title": "Vítej v RoValra!",
+    "thankYou": "Díky za instalaci <strong>RoValra</strong>!",
+    "exploreFeatures": "Jak změnit nastavení a prozkoumat všechny funkce:",
+    "settingsInstruction": "Klikni na <strong>ikonu ozubeného kola</strong> v horní liště Robloxu a potom na \"Nastavení RoValra\".",
+    "imageAlt": "Návod, který ukazuje, kde na webu Roblox najít tlačítko nastavení RoValra.",
+    "description": "RoValra je navždy bezplatné rozšíření pro Roblox, které se snaží všem zpříjemnit používání!",
+    "gotIt": "Rozumím!"
+  },
+  "catalogDependencies": {
+    "scan": "Prohledat závislosti",
+    "loading": "Načítání informací ({{count}})...",
+    "title": "Závislosti",
+    "unknown": "Neznámé",
+    "assetFallback": "Asset {{id}}",
+    "verifiedBadge": "Ověřovací odznak",
+    "by": "Od"
+  },
+  "betterGraphs": {
+    "summary": "Průměrná cena za vybrané období",
+    "series": {
+      "price": "Nedávná průměrná cena",
+      "volume": "Objem prodejů"
+    },
+    "ranges": {
+      "30d": "30 dní",
+      "90d": "90 dní",
+      "180d": "180 dní",
+      "1y": "1 rok",
+      "all": "Celé období"
+    }
+  },
+  "catalogItemSales": {
+    "sales": "Prodeje",
+    "revenue": "Tržby",
+    "statsTooltip": "Statistiky prodejů a tržeb pocházejí z uniklých dat a pravděpodobně nejsou přesné."
+  },
+  "fortyMethod": {
+    "loginRequired": "Nepodařilo se zjistit tvé ID uživatele. Zkontroluj prosím, že máš přihlášený účet.",
+    "setupExperience": "Nastavit hru",
+    "specificTemplate": "Funguje jen konkrétní šablona",
+    "selectGroup": "Vyber skupinu, ve které můžeš spravovat hry. <br>Rozšíření ti pak hru vytvoří.",
+    "or": "NEBO",
+    "manualPlaceId": "Zadej Place ID ručně <br> (Udělej to jen tehdy, když víš, co děláš.)",
+    "donateSavedRobux": "Darovat ušetřené Robuxy projektu RoValra",
+    "estimatedSavings": "Odhady úspor zobrazené později jsou přibližné a nemusí být přesné.",
+    "importantInformation": "Důležité informace",
+    "acknowledge": "Beru na vědomí",
+    "groupRequired": "Je potřeba skupina",
+    "goBack": "Zpět",
+    "ownershipDetected": "Zjištěno vlastnictví",
+    "understandContinue": "Rozumím a chci pokračovat",
+    "createExperience": "Vytvořit hru",
+    "createNewExperience": "Vytvořit novou hru",
+    "findingExperience": "Hledání tvé hry",
+    "findingExperienceWait": "Počkej prosím, hledáme tvou nově publikovanou hru...",
+    "donateToRoValra": "Přispět na RoValra",
+    "back": "Zpět",
+    "validationWarning": "Upozornění při ověření",
+    "updateExperience": "Aktualizovat hru",
+    "useAnyway": "Přesto použít",
+    "permissionRequired": "Je potřeba oprávnění",
+    "backToGroupSelection": "Zpět na výběr skupiny",
+    "experience": "Hra",
+    "loading": "Načítání...",
+    "setupGame": "Nastav svou hru",
+    "saveContinue": "Uložit a pokračovat",
+    "creating": "Vytváření...",
+    "uploadingTemplate": "Nahrávání šablony...",
+    "configuring": "Nastavování...",
+    "done": "Hotovo!",
+    "updating": "Aktualizace...",
+    "purchaseFailed": "Nákup se nezdařil",
+    "gotIt": "Rozumím",
+    "confirmMethodPurchase": "Potvrdit nákup 40% metodou",
+    "confirmCartPurchase": "Potvrdit nákup košíku",
+    "cancel": "Zrušit",
+    "alreadyOwned": "Už vlastníš",
+    "joinToPurchase": "Pro nákup se připoj do hry",
+    "confirmPurchase": "Potvrdit nákup",
+    "purchaseError": "Chyba nákupu",
+    "ownerAccount": "<strong>Účet vlastníka:</strong> Vlastníkem skupiny NESMÍ být stejný účet, ze kterého kupuješ položky. Vlastníkem by měl být zabezpečený vedlejší účet se zapnutým dvoufázovým ověřením (2FA) a silným, jedinečným heslem.",
+    "payouts": "<strong>Výplaty:</strong> Ušetřené Robuxy může z prostředků skupiny vyplatit jen účet jejího vlastníka.",
+    "pendingRobux": "<strong>Čekající Robuxy:</strong> Po použití této funkce budou Robuxy přibližně měsíc čekat na zpracování, než je bude možné vyplatit.",
+    "groupRequiredBody": "K použití 40% metody s vlastní skupinou potřebuješ skupinu, ve které můžeš spravovat hry.",
+    "groupRequiredImportant": "<strong>Důležité:</strong> Aby vše správně fungovalo, musí skupinu vlastnit zabezpečený vedlejší účet. Tvůj hlavní účet (ze kterého kupuješ položky) by měl mít roli s oprávněním vytvářet a spravovat skupinové hry.",
+    "groupRequiredDonate": "Pokud vhodnou skupinu nemáš, můžeš místo toho podpořit RoValra tím, že nákup provedeš přes naši hru. Ušetřené Robuxy pak získá RoValra ❤️",
+    "ownershipBody": "Pokud tuto skupinu vlastníš, 40% metoda nebude fungovat. Vyber prosím jinou skupinu nebo převeď vlastnictví na zabezpečený vedlejší účet.",
+    "experienceAccepted": "Hra přijata",
+    "experienceAcceptedSpecific": "<strong>Fungují jen konkrétní hry.</strong> Zkontroluj, že tato hra obsahuje skripty potřebné ke zpracování nákupů ve hře.",
+    "experienceAcceptedGroup": "Zkontroluj, že hra patří skupině, <strong>kterou máš pod kontrolou, ale tento účet ji nevlastní</strong>. Nejlépe by ji měl vlastnit vedlejší účet. Pokud skupinu vlastníš, 40% metoda nebude fungovat.",
+    "experienceAcceptedPending": "Ušetřené Robuxy budou před výplatou přibližně měsíc čekat na zpracování. Pro výplaty použij jako vlastníka skupiny zabezpečený vedlejší účet.",
+    "createExperienceBody": "Vytvoř pro tuto skupinu novou hru pro použití 40% metody.",
+    "createNewExperienceBody": "Jak vytvořit novou hru pro tuto metodu:",
+    "createStepOne": "Otevři ve Studiu volně kopírovatelnou (uncopylocked) hru:",
+    "openStudio": "Otevřít Studio",
+    "createStepTwo": "Ve Studiu otevři <strong>File > Game Settings > Security > zapni \"Allow Third Party Sales\" > File > Publish to Roblox As...</strong>",
+    "createStepThree": "V seznamu Creator vyber tuto skupinu.",
+    "createStepFour": "Klikni na <strong>Create</strong> a hra se publikuje",
+    "createPublishedBody": "Po publikování klikni na tlačítko níže a my hru automaticky najdeme a vybereme.",
+    "publishedGame": "Hra je publikovaná",
+    "saveSettingsUnavailable": "Nastavení se nepodařilo uložit. Storage API není dostupné.",
+    "groupsLoadFailed": "Nepodařilo se načíst skupiny. Obnov prosím stránku a zkus to znovu.",
+    "noGroupSelected": "Není vybraná žádná skupina. Zkus to prosím znovu.",
+    "indicatorSupported": "40%",
+    "indicatorUnsupported": "40% metoda není dostupná",
+    "indicatorSupportedTooltip": "Tuto položku lze koupit 40% metodou.",
+    "indicatorUnsupportedTooltip": "Tuto položku nelze koupit 40% metodou, protože je limitovaná nebo ji tvůrce prodává jen na tržišti.",
+    "filterTitle": "40% metoda",
+    "filterAll": "Vše",
+    "filterAvailable": "40% metoda dostupná",
+    "filterApply": "Použít"
+  },
+  "risk": {
+    "projected": "Položka je označená jako uměle navýšená (projected).",
+    "rapMuchHigher": "RAP je výrazně vyšší než hodnota, hodnota může vzrůst.",
+    "rapHigher": "RAP je vyšší než hodnota, hodnota může vzrůst.",
+    "rapMuchLower": "RAP je výrazně nižší než hodnota, hodnota může klesnout.",
+    "rapHigherSales": "RAP je vyšší než prodejní ceny, ale nejlepší cena ho potvrzuje.",
+    "rapUnusuallyHigh": "RAP je neobvykle vysoký oproti nedávné stabilní prodejní ceně.",
+    "rapHigherStable": "RAP je vyšší než stabilní cena (postupně roste).",
+    "bestPriceMuchLower": "Nejlepší cena je výrazně nižší než RAP.",
+    "bestPriceLower": "Nejlepší cena je nižší než RAP.",
+    "bestPriceHigher": "Nejlepší cena je vyšší než RAP.",
+    "bestPriceSlightlyHigher": "Nejlepší cena je o něco vyšší než RAP.",
+    "sufferingProjection": "Cena položky je ovlivněná umělým navýšením.",
+    "stableTrend": "Stabilní vývoj ceny."
+  },
+  "freeRobloxPlusThemes": {
+    "notice": "Vyber a používej libovolný motiv i bez Roblox Plus."
+  },
+  "items": {
+    "hiddenFromMarketplace": "Tato položka je na tržišti skrytá",
+    "notFound": "Nenalezeno",
+    "failedToLoad": "Načtení se nezdařilo",
+    "onHold": "Pozastaveno",
+    "faeItem": "FAE položka",
+    "licensed": "Licencováno"
+  },
+  "inventory": {
+    "openRolimons": "Otevřít na Rolimon's",
+    "searchPlaceholder": "Hledat podle názvu položky..."
+  },
+  "games": {
+    "failedToLoad": "Nepodařilo se načíst hru"
+  },
+  "gameBookmarks": {
+    "bookmark": "Přidat do záložek",
+    "saved": "V záložkách",
+    "title": "Záložky",
+    "uncategorized": "Bez kategorie",
+    "create": "+ Vytvořit novou kategorii",
+    "categoryName": "Název kategorie",
+    "createSave": "Vytvořit a uložit",
+    "save": "Uložit změny",
+    "deleteCategory": "Smazat kategorii",
+    "deleteCategoryConfirm": "Opravdu? Kategorie se smaže a odebere se ze všech her v záložkách.",
+    "confirm": "Smazat",
+    "cancel": "Zrušit",
+    "remove": "Odebrat ze záložek",
+    "error": "Záložku se nepodařilo uložit. Zkus to prosím znovu.",
+    "loading": "Načítání hry…",
+    "all": "Vše",
+    "topic": "Hry v záložkách",
+    "empty": "V této kategorii nejsou žádné hry v záložkách.",
+    "noneYet": "Zatím nemáš žádné hry v záložkách"
+  },
+  "homeLayout": {
+    "untitled": "Bez názvu",
+    "empty": "RoValra nenašla rozvržení, obnov stránku a zkus to znovu.",
+    "reset": "Obnovit výchozí",
+    "save": "Uložit",
+    "overlayTitle": "Rozvržení domovské stránky",
+    "button": "Upravit rozvržení",
+    "edit": "Upravit",
+    "settingsTitle": "Nastavení kategorie",
+    "visibility": "Viditelnost",
+    "visibilityDescription": "Vyber, jestli se má tato kategorie zobrazovat na domovské stránce.",
+    "accurateContinue": "Přesné pokračování",
+    "accurateContinueDescription": "Řadit sekci Pokračovat podle toho, kdy byla která hra naposledy hraná.",
+    "enable": "Zapnout",
+    "disable": "Vypnout",
+    "show": "Zobrazit",
+    "hide": "Skrýt"
+  },
+  "sidebarLayout": {
+    "untitled": "Bez názvu",
+    "empty": "RoValra nenašla žádná tlačítka postranního panelu.",
+    "reset": "Obnovit výchozí",
+    "save": "Uložit",
+    "overlayTitle": "Rozvržení postranního panelu",
+    "button": "Upravit rozvržení",
+    "myProfile": "Můj profil",
+    "disabled": "Vypnuto",
+    "show": "Zobrazit",
+    "hide": "Skrýt",
+    "add": "Přidat",
+    "addButton": "Přidat tlačítko",
+    "buttonPlaceholder1": "Název",
+    "buttonPlaceholder2": "URL"
+  },
+  "topbarLayout": {
+    "empty": "RoValra nenašla žádné podporované položky horní lišty.",
+    "reset": "Obnovit výchozí",
+    "save": "Uložit",
+    "overlayTitle": "Rozvržení horní lišty",
+    "button": "Rozvržení horní lišty",
+    "disabled": "Povinné",
+    "show": "Zobrazit",
+    "hide": "Skrýt",
+    "labels": {
+      "logo": "Logo Roblox",
+      "charts": "Žebříčky",
+      "marketplace": "Tržiště",
+      "create": "Tvořit",
+      "robux": "Robux",
+      "search": "Hledat",
+      "profile": "Profil",
+      "qol": "Stav",
+      "topbarLayout": "Rozvržení horní lišty",
+      "notifications": "Oznámení",
+      "robuxBalance": "Zůstatek Robuxů",
+      "settings": "Nastavení"
+    }
+  },
+  "homeGreeting": {
+    "morning": "Dobré ráno, {{name}}",
+    "afternoon": "Dobré odpoledne, {{name}}",
+    "evening": "Dobrý večer, {{name}}",
+    "night": "Dobrou noc, {{name}}"
+  },
+  "friendsCarouselRedesign": {
+    "prevFriends": "Předchozí přátelé",
+    "nextFriends": "Další přátelé",
+    "isPlaying": "{{name}} hraje",
+    "online": "Online",
+    "inStudio": "Ve Studiu",
+    "offline": "Offline",
+    "friendFallback": "Přítel",
+    "join": "Připojit se",
+    "chat": "Chat",
+    "viewProfile": "Zobrazit profil",
+    "canJoin": "Můžete hrát spolu",
+    "notJoinable": "K tomuto uživateli se teď nelze připojit."
+  },
+  "friendLabels": {
+    "menuAction": "Nastavit štítek přítele",
+    "dialogTitle": "Štítek pro uživatele {{displayName}}",
+    "inputLabel": "Štítek přítele",
+    "inputPlaceholder": "Blízcí přátelé, Škola,",
+    "existingLabels": "Existující štítky",
+    "friendFallback": "Přítel",
+    "save": "Uložit",
+    "remove": "Odebrat",
+    "cancel": "Zrušit",
+    "newLabel": "Nový štítek",
+    "color": "Barva",
+    "icon": "Ikona",
+    "updatePreset": "Upravit štítek",
+    "deletePreset": "Smazat štítek",
+    "confirmDeletePreset": "Smazat tento štítek u všech přátel, kteří ho mají?"
+  },
+  "underratedGames": {
+    "topic": "Nedoceněné hry",
+    "subtitle": "Nedoceněné hry, které ručně vybrala komunita RoValra.",
+    "rotates": "Výběr se změní",
+    "suggestOnDiscord": "Navrhni nedoceněné hry na platformě {{discord}}",
+    "ageRestrictionWarning": "Některé z těchto her mohou být uzamčené pro věk 16+ kvůli požadavku Robloxu na 100 HEP."
+  },
+  "playtime": {
+    "topic": "Herní doba",
+    "period": "Období herní doby",
+    "today": "Dnes",
+    "thisWeek": "Tento týden",
+    "thisMonth": "Tento měsíc",
+    "thisYear": "Tento rok",
+    "allTime": "Celá doba",
+    "hours": "Hodiny: {{value}}",
+    "minutes": "Minuty: {{value}}",
+    "totalLabel": "Celková herní doba:",
+    "mostPlayed": "Nejhranější",
+    "playedOn": "Hráno dne {{date}}",
+    "weekOf": "Týden od {{date}}",
+    "noActivity": "Žádná herní doba",
+    "moreGames": "A další: +{{count}}",
+    "public": "Zobrazit herní dobu všem",
+    "publicTooltip": "Tvou herní dobu uvidí každý, kdo má RoValra.",
+    "publicLocked": "Ke zveřejnění herní doby je potřeba 3. úroveň dárce.",
+    "publicFailed": "Viditelnost herní doby se nepodařilo změnit. Zkus to později.",
+    "sampleGame": "Hra {{number}}",
+    "previewOwnTitle": "Zatím není zaznamenaná žádná herní doba",
+    "previewOwnText": "Zapni v nastavení RoValra sledování herní doby a hraj. Hry se pak zobrazí tady."
+  },
+  "mutualFriends": {
+    "pill_one": "Společní přátelé: {{count}}",
+    "pill_other": "Společní přátelé: {{count}}",
+    "tooltip": "Přátelé, které máš s tímto uživatelem společné",
+    "tab": "Společní",
+    "title": "Společní přátelé ({{count}})",
+    "empty": "S tímto uživatelem nemáš žádné společné přátele."
+  },
+  "trustedFriends": {
+    "pendingConnection": "Čekající důvěryhodný přítel",
+    "pendingRequest": "Žádost o důvěryhodné přátelství čeká na vyřízení",
+    "addConnection": "Přidat důvěryhodného přítele",
+    "addConfirmation": "Opravdu chceš poslat žádost o důvěryhodné přátelství?",
+    "sendRequest": "Poslat žádost",
+    "sending": "Odesílání...",
+    "requestSent": "Žádost o důvěryhodné přátelství byla odeslána!",
+    "requestFailed": "Žádost o důvěryhodné přátelství se nepodařilo odeslat.",
+    "errorSending": "Chyba při odesílání",
+    "acceptConnection": "Přijmout důvěryhodného přítele",
+    "acceptConfirmation": "Opravdu chceš přijmout tuto žádost o důvěryhodné přátelství?",
+    "accept": "Přijmout",
+    "accepting": "Přijímání...",
+    "requestAccepted": "Žádost o důvěryhodné přátelství byla přijata!",
+    "acceptFailed": "Žádost o důvěryhodné přátelství se nepodařilo přijmout.",
+    "errorAccepting": "Chyba při přijímání",
+    "removeConnection": "Odebrat důvěryhodného přítele",
+    "removeConfirmation": "Opravdu chceš odebrat tohoto důvěryhodného přítele?",
+    "remove": "Odebrat",
+    "removing": "Odebírání...",
+    "connectionRemoved": "Důvěryhodný přítel byl odebrán!",
+    "removeFailed": "Důvěryhodného přítele se nepodařilo odebrat.",
+    "errorRemoving": "Chyba při odebírání"
+  },
+  "chatEligibility": {
+    "canChat": "S tímto uživatelem můžeš chatovat.",
+    "cannotChat": "Tento uživatel je mimo tvou věkovou skupinu pro chat.",
+    "ageCheckRequired": "Tento uživatel neprošel ověřením věku."
+  },
+  "categorizeWearing": {
+    "currentlyWearing": "Právě má na sobě",
+    "items": "Položky",
+    "cosmetics": "Kosmetické doplňky",
+    "bodyParts": "Části těla",
+    "animations": "Animace",
+    "emotes": "Emoty"
+  },
+  "hiddenGamesProfile": {
+    "noPublicGames": "Uživatel nemá žádné veřejné hry",
+    "overlayText": "Skryté hry",
+    "noHiddenGames": "Tento uživatel nemá žádné skryté hry.",
+    "buttonText": "Skryté hry",
+    "publicExperiences": "Veřejné hry",
+    "hiddenExperiences": "Skryté hry",
+    "labels": {
+      "sort": "Řadit podle",
+      "order": "Pořadí",
+      "showAll": "Zobrazit všechny hry"
+    },
+    "sort": {
+      "default": "Výchozí",
+      "likeRatio": "Poměr hodnocení",
+      "likes": "To se mi líbí",
+      "dislikes": "To se mi nelíbí",
+      "players": "Hráči",
+      "name": "Název (Z–A)"
+    },
+    "order": {
+      "descending": "Sestupně",
+      "ascending": "Vzestupně"
+    },
+    "noMatches": "Filtrům neodpovídají žádné hry.",
+    "loading": "Načítání..."
+  },
+  "hiddenGroupGames": {
+    "overlayTitle": "Skryté hry skupiny (celkem: {{count}})",
+    "noHiddenGames": "Tato skupina nemá žádné skryté hry.",
+    "buttonText": "Skryté hry",
+    "labels": {
+      "sort": "Řadit podle",
+      "order": "Pořadí",
+      "showAll": "Zobrazit všechny hry"
+    },
+    "sort": {
+      "recentlyUpdated": "Nedávno aktualizované",
+      "likeRatio": "Poměr hodnocení",
+      "likes": "To se mi líbí",
+      "dislikes": "To se mi nelíbí",
+      "players": "Hráči",
+      "name": "Název (Z–A)"
+    },
+    "order": {
+      "descending": "Sestupně",
+      "ascending": "Vzestupně"
+    },
+    "noMatches": "Aktuálním filtrům neodpovídají žádné skryté hry.",
+    "loadingMore": "Načítání dalších her..."
+  },
+  "userOutfits": {
+    "loading": "Načítání outfitů...",
+    "back": "Zpět",
+    "totalPrice": "Celková cena:",
+    "loadingItems": "Načítání položek...",
+    "noItems": "Tento outfit nemá žádné položky.",
+    "errorLoadingItems": "Položky se nepodařilo načíst.",
+    "buttonText": "Zobrazit outfity",
+    "overlayTitle": "Outfity uživatele",
+    "overlayTitleUser": "Outfity uživatele {{displayName}}",
+    "noOutfits": "Tento uživatel nemá žádné outfity.",
+    "inventoryPrivate": "Inventář uživatele je soukromý.",
+    "errorNoUserId": "Ze stránky se nepodařilo zjistit ID uživatele.",
+    "errorFetch": "Outfity se nepodařilo získat."
+  },
+  "donationLink": {
+    "donate": "Přispět",
+    "overlayTitle": "Pls Donate",
+    "description": "Tímto spustíš \"PLS DONATE\", kde můžeš poslat dar, i když je uživatel offline.\n\nKvůli poplatkům Robloxu (30 %) a hry (10 %) dostane uživatel 60 % darované částky.\n\nPo připojení se zobrazí rozhraní \"Offline Donations\" s předvyplněným uživatelským jménem. Stačí kliknout na tlačítko s dárkem, otevřít stánek uživatele a darovat nákupem game passu.",
+    "joinButton": "Připojit se do Pls Donate",
+    "goBackButton": "Zpět",
+    "loadingGamePasses": "Načítání game passů...",
+    "priceLowToHigh": "Cena (od nejnižší)",
+    "priceHighToLow": "Cena (od nejvyšší)",
+    "userGamePasses": "Game passy uživatele {{username}}",
+    "copyDonationLink": "Kopírovat odkaz pro dary",
+    "copyLinkDescription": "Zkopíruje se speciální odkaz na tento profil. Když ho otevře uživatel s RoValra, automaticky se mu zobrazí tato nabídka pro dary.<br><br><strong>Poznámka:</strong> Okno pro dary uvidí jen uživatelé RoValra, ostatní uvidí běžný profil.",
+    "copyLinkButton": "Kopírovat odkaz",
+    "copySuccess": "Odkaz pro dary byl zkopírován!",
+    "noGamePassesFound": "Ve hrách uživatele {{username}} nebyly nalezeny žádné game passy.",
+    "errorLoading": "Chyba při načítání game passů: {{message}}"
+  },
+  "instantJoiner": {
+    "instantJoin": "Okamžité připojení",
+    "stopJoining": "Zastavit připojování",
+    "description": "Jakmile uživatel vstoupí do hry, automaticky se k němu zkusí připojit.<br><br>Uživatel musí mít připojení povolené pro všechny, nebo musíte být přátelé.",
+    "searchPlaceholder": "Vyhledej hru nebo zadej Place ID (nepovinné)",
+    "continue": "Pokračovat",
+    "cancel": "Zrušit",
+    "confirmTitle": "Potvrdit akci"
+  },
+  "rap": {
+    "error": "Chyba",
+    "private": "Soukromé",
+    "openInRolimons": "Otevřít na Rolimon's",
+    "thisUser": "tento uživatel",
+    "rolimonsRedirect": "Následuje přesměrování na profil uživatele {{username}} na Rolimon's, externím webu o obchodování a hodnotách položek.<br><br>Chceš pokračovat?",
+    "continueToRolimons": "Pokračovat na Rolimon's",
+    "user": "Uživatel",
+    "loadingItems": "Načítání dalších položek...",
+    "noItemsMatch": "Tvému hledání neodpovídají žádné položky.",
+    "collectiblesTitle": "Sběratelské položky uživatele {{displayName}} ({{totalRapString}} RAP)",
+    "collectiblesTitleValue": "Sběratelské položky uživatele {{displayName}} (hodnota: {{totalRapString}})",
+    "inventoryPrivateOrNoLimiteds": "Inventář tohoto uživatele je soukromý nebo v něm nejsou žádné limitované položky.",
+    "searchByName": "Hledat podle názvu položky",
+    "itemAmount": "Počet vlastněných kusů této položky: {{quantity}}"
+  },
+  "sendTrade": {
+    "send": "Odeslat"
+  },
+  "privateServer": {
+    "moreOptions": "Další možnosti",
+    "filters": {
+      "button": "Filtry",
+      "title": "Filtry soukromých serverů",
+      "sortTitle": "Řadit podle",
+      "sort": {
+        "default": "Výchozí",
+        "players": "Hráči",
+        "name": "Název",
+        "owner": "Vlastník"
+      },
+      "descending": "Sestupně",
+      "ascending": "Vzestupně",
+      "playersTitle": "Hráči",
+      "any": "Jakékoli",
+      "hasPlayers": "S hráči",
+      "empty": "Prázdné",
+      "ownerTitle": "Vlastník",
+      "anyone": "Kdokoli",
+      "mine": "Moje",
+      "others": "Ostatních",
+      "reset": "Obnovit výchozí",
+      "apply": "Použít",
+      "includedWith": "Součást předplatného",
+      "plus": "Plus"
+    },
+    "processingTitle": "Zpracování serverů",
+    "starting": "Spouštění...",
+    "cancel": "Zrušit",
+    "cancelling": "Rušení...",
+    "activating": "Aktivace",
+    "inactivating": "Deaktivace",
+    "progressText": "{{actionText}}: server {{current}} z {{total}}...",
+    "unknownApiError": "Došlo k neznámé chybě API.",
+    "processCancelled": "Proces zrušen. <span class=\"success-text\">Zpracované servery: {{count}}.</span>",
+    "completed": "Dokončeno: <span class=\"success-text\">úspěšné: {{successCount}}</span>, <span class=\"error-text\">neúspěšné: {{errorCount}}</span>.",
+    "processingComplete": "Zpracování dokončeno",
+    "confirmationTitle": "Potvrdit akci",
+    "confirmationMessage": "Počet soukromých serverů ke změně: {{count}}. Nový stav: {{action}}.",
+    "confirmationJoinable": "K soukromému serveru se pak bude možné připojit.",
+    "confirmationUnjoinable": "K soukromému serveru se pak nebude možné připojit.",
+    "confirmationReversible": "Později to můžeš kdykoli změnit zpět.",
+    "confirm": "Potvrdit",
+    "deselectAll": "Zrušit výběr všeho",
+    "selectAll": "Vybrat vše",
+    "bulkInactivate": "Hromadně deaktivovat",
+    "bulkActivate": "Hromadně aktivovat",
+    "setInactive": "Deaktivovat",
+    "setActive": "Aktivovat",
+    "noServersFound": "Nenalezeny žádné soukromé servery se stavem: {{status}}.",
+    "byCreator": "Od ",
+    "allowJoining": "Povolit připojení",
+    "friendsAllowed": "Přátelé mají přístup"
+  },
+  "firstAccount": {
+    "label": "První účet",
+    "yes": "Ano",
+    "no": "Ne",
+    "tooltip": "Ukazuje, jestli Roblox považuje tento účet za tvůj první. <br>Údaj pochází přímo od Robloxu, ale nemusí být přesný.",
+    "createdDate": "První účet vytvořen: {{date}}"
+  },
+  "trustedCreator": {
+    "label": "V programu Trusted Creator",
+    "yes": "Ano",
+    "no": "Ne",
+    "tooltip": "Našel se způsob, jak tohle zjistit, a přišlo mi to super :)"
+  },
+  "legacyThemeSwitcher": {
+    "label": "Motiv",
+    "light": "Světlý",
+    "dark": "Tmavý"
+  },
+  "customThemeEditor": {
+    "background": {
+      "title": "Nastavení obrázku",
+      "source": "Zdroj obrázku",
+      "opacity": "Krytí obrázku",
+      "customSize": "Vlastní měřítko",
+      "blur": "Rozmazání",
+      "overrideTopbarSidebar": "Průhledný režim",
+      "size": {
+        "label": "Velikost pozadí",
+        "cover": "Vyplnit",
+        "contain": "Přizpůsobit",
+        "auto": "Automaticky",
+        "custom": "Vlastní"
+      },
+      "position": {
+        "label": "Pozice pozadí",
+        "center": "Uprostřed",
+        "top": "Nahoře",
+        "bottom": "Dole",
+        "left": "Vlevo",
+        "right": "Vpravo",
+        "topleft": "Vlevo nahoře",
+        "topright": "Vpravo nahoře",
+        "bottomleft": "Vlevo dole",
+        "bottomright": "Vpravo dole"
+      },
+      "overlay": {
+        "color": "Barva překryvné vrstvy",
+        "opacity": "Krytí překryvné vrstvy"
+      },
+      "errors": {
+        "invalidUrl": "Zadej platnou adresu obrázku začínající https."
+      }
+    },
+    "variables": {
+      "intro": "Vyber nahoře motiv Roblox a použij ho tak, jak je, nebo si ho uprav změnou libovolné barvy níže. Změny se projeví okamžitě.",
+      "presetNone": "Žádný",
+      "opacity": "Krytí",
+      "reset": "Obnovit výchozí",
+      "resetAll": "Obnovit barvy",
+      "saved": {
+        "title": "Moje motivy",
+        "noTheme": "Bez motivu",
+        "unsaved": "Neuložený motiv",
+        "editingLabel": "{{name}} (úpravy)",
+        "statusNone": "Není použitý žádný motiv, Roblox vypadá jako obvykle.",
+        "statusUnsaved": "Používáš barvy, které ještě nejsou uložené jako motiv.",
+        "statusEditing": "Upravuješ motiv {{name}}. Pro zachování změn ho ulož.",
+        "statusEquipped": "Právě je použitý motiv {{name}}.",
+        "namePlaceholder": "Název motivu",
+        "save": "Uložit",
+        "delete": "Smazat",
+        "export": "Exportovat",
+        "import": "Importovat",
+        "defaultName": "Můj motiv",
+        "importedName": "Importovaný motiv",
+        "saved": "Motiv uložen!",
+        "updated": "Motiv upraven!",
+        "deleted": "Motiv smazán.",
+        "imported": "Motiv importován!",
+        "nameRequired": "Nejdřív zadej název motivu.",
+        "limitReached": "Maximální počet uložených motivů: {{count}}.",
+        "invalidFile": "Tento soubor není motiv RoValra.",
+        "fileTooLarge": "Tento soubor je na motiv příliš velký.",
+        "deleteTitle": "Smazat motiv",
+        "deleteMessage": "Opravdu chceš smazat tento uložený motiv?"
+      },
+      "modes": {
+        "editingDark": "Úprava barev tmavého režimu",
+        "editingLight": "Úprava barev světlého režimu"
+      },
+      "tokens": {
+        "surface-0": "Pozadí stránky",
+        "surface-100": "Povrch 100",
+        "surface-200": "Povrch 200",
+        "surface-300": "Povrch 300",
+        "common-navigation-bar": "Navigační lišta",
+        "over-media-0": "Nad médii 0",
+        "over-media-100": "Nad médii 100",
+        "over-media-200": "Nad médii 200",
+        "over-media-300": "Nad médii 300",
+        "common-backdrop": "Ztmavené pozadí",
+        "content-emphasis": "Zvýrazněný text",
+        "content-default": "Výchozí text",
+        "content-muted": "Tlumený text",
+        "content-link": "Text odkazu",
+        "stroke-default": "Výchozí obrys",
+        "stroke-emphasis": "Zvýrazněný obrys",
+        "stroke-muted": "Tlumený obrys",
+        "common-heavy-divider": "Výrazný oddělovač",
+        "shift-100": "Posun 100",
+        "shift-200": "Posun 200",
+        "shift-300": "Posun 300",
+        "shift-400": "Posun 400",
+        "system-emphasis": "Zvýraznění",
+        "system-contrast": "Kontrast",
+        "system-alert": "Upozornění",
+        "system-success": "Úspěch",
+        "system-warning": "Varování",
+        "system-neutral": "Neutrální",
+        "action-emphasis-background": "Primární pozadí",
+        "action-emphasis-foreground": "Primární text",
+        "action-standard-background": "Standardní pozadí",
+        "action-standard-foreground": "Standardní text",
+        "action-soft-emphasis-background": "Jemné pozadí",
+        "action-soft-emphasis-foreground": "Jemný text",
+        "action-subtle-border": "Nenápadné ohraničení",
+        "action-alert-foreground": "Text upozornění",
+        "action-over-media-background": "Pozadí nad médii",
+        "action-over-media-foreground": "Text nad médii"
+      },
+      "presets": {
+        "classic": "Klasický",
+        "circuit-rush": "Circuit Rush",
+        "cosmic-dust": "Cosmic Dust",
+        "electric-lime": "Electric Lime",
+        "hyper-plum": "Hyper Plum",
+        "inferno-blast": "Inferno Blast",
+        "kinetic-energy": "Kinetic Energy",
+        "lava-glow": "Lava Glow",
+        "nebula-drift": "Nebula Drift",
+        "nitro-frost": "Nitro Frost",
+        "pixel-pop": "Pixel Pop",
+        "polar-freeze": "Polar Freeze",
+        "quantum-pulse": "Quantum Pulse",
+        "star-burst": "Star Burst",
+        "super-charge": "Super Charge"
+      },
+      "builtIn": {
+        "veryDark": "Velmi tmavý motiv"
+      },
+      "groups": {
+        "surfaces": "Povrchy",
+        "content": "Text",
+        "strokes": "Obrysy a posuny",
+        "system": "Systém",
+        "actions": "Tlačítka"
+      }
+    }
+  },
+  "previousPrice": {
+    "offSale": "Není v prodeji",
+    "text": "Předchozí cena:",
+    "lastOnSale": "Naposledy v prodeji",
+    "for": "za"
+  },
+  "badgeEarnedDate": {
+    "unlocked": "Odemčeno"
+  },
+  "lastEquipped": {
+    "label": "Naposledy nasazeno"
+  },
+  "ownedSince": {
+    "title": "Vlastnictví",
+    "ownedSince": "Vlastněno od",
+    "copyOf": "{{index}} z {{count}}",
+    "unknown": "Nepodařilo se zjistit, kdy byla tato položka získána.",
+    "error": "Nepodařilo se načíst informace o vlastnictví."
+  },
+  "improvedAttributes": {
+    "label": "Vlastnosti",
+    "attributes": {
+      "CantBeSoldInGames": "Nelze prodávat ve hrách",
+      "Includes_PBR": "PBR",
+      "Includes_Emissive": "Vyzařující materiál",
+      "Includes_Transparency": "Průhlednost",
+      "Includes_Particles": "Částice",
+      "Includes_Script": "Skripty",
+      "Includes_Fire": "Oheň",
+      "Includes_Sparkles": "Jiskry",
+      "Includes_Smoke": "Kouř",
+      "Includes_Sound": "Zvuk",
+      "Includes_LightSource": "Zdroj světla",
+      "Includes_Beam": "Paprsek",
+      "Includes_Trail": "Stopa"
+    }
+  },
+  "ownedItemPrice": {
+    "label": "Cena",
+    "free": "Zdarma",
+    "offSale": "Není v prodeji"
+  },
+  "pendingRobux": {
+    "tooltip": "Odhad, kolik Robuxů z čekajícího zůstatku bude zítra k dispozici, vypočítaný z údajů o tvých transakcích. Skutečná částka se může lišit a odhad nemusí být přesný.",
+    "loading": "Načítání...",
+    "error": "Chyba: {{message}}",
+    "insufficientData": "Nedostatek údajů",
+    "insufficientDataTooltip": "Historie transakcí na přesný odhad nestačí. Počkej, až se dokončí další transakce.",
+    "label": "Zítra uvolněné Robuxy"
+  },
+  "totalEarned": {
+    "calculateEarnings": "Spočítat výdělky",
+    "calculateEarned": "Spočítat vydělanou částku",
+    "pausedMessage": "Výpočet je pozastavený. Pro pokračování ho obnov.",
+    "resumeCalculation": "Obnovit výpočet",
+    "startNewCalculation": "Spustit nový výpočet",
+    "description": "Spočítej si, kolik Robuxů celkem máš z prodejů a skupinových výplat.",
+    "startCalculation": "Spustit výpočet",
+    "transactionsScanned": "Prošlé transakce",
+    "totalRobuxEarned": "Celkem vydělané Robuxy",
+    "breakdownLabel": "Rozdělení výdělků podle zdroje",
+    "calculatingTitle": "Výpočet celkem vydělaných Robuxů",
+    "scanningHistory": "Počítání celkem vydělaných Robuxů...",
+    "rateLimited": "API omezuje počet požadavků. Počítání pokračuje...",
+    "calculationComplete": "Výpočet dokončen",
+    "allScanned": "Procházení vydělaných Robuxů je dokončeno.",
+    "newCalculation": "Nový výpočet",
+    "errorTitle": "Došlo k chybě",
+    "retry": "Zkusit znovu",
+    "robloxLimitError": "Roblox vrátil interní chybu serveru. Kvůli jeho omezením už nejspíš nepůjde projít více transakcí.",
+    "noEarnings": "Zatím nebyly nalezeny žádné výdělky.",
+    "other": "Ostatní",
+    "groupPayout": "Skupinová výplata"
+  },
+  "totalSpent": {
+    "other": "Ostatní",
+    "na": "N/A",
+    "calculatingTitle": "Probíhá výpočet",
+    "calculatingRobuxTitle": "Výpočet celkem utracených Robuxů",
+    "calculatingMoneyTitle": "Výpočet celkem utracených peněz",
+    "calculatingText": "Počítání...",
+    "calculatingRobuxText": "Počítání celkem utracených Robuxů...",
+    "calculatingMoneyText": "Počítání celkem utracených peněz...",
+    "rateLimited": "API omezuje počet požadavků. Počítání pokračuje...",
+    "calculationComplete": "Výpočet dokončen",
+    "allScanned": "Všechny související transakce byly zkontrolovány.",
+    "robuxAllScanned": "Procházení utracených Robuxů je dokončeno.",
+    "moneyAllScanned": "Procházení utracených peněz je dokončeno.",
+    "newCalculation": "Nový výpočet",
+    "errorTitle": "Došlo k chybě",
+    "retry": "Zkusit znovu",
+    "calculateSpend": "Spočítat útratu",
+    "pausedMessage": "Výpočet je pozastavený. Pro pokračování ho obnov.",
+    "resumeCalculation": "Obnovit výpočet",
+    "startNewCalculation": "Spustit nový výpočet",
+    "description": "Vyber režim výpočtu z historie transakcí.",
+    "calculateRobux": "Spočítat utracené Robuxy",
+    "calculateMoney": "Spočítat utracené peníze",
+    "transactionsScanned": "Prošlé transakce",
+    "totalRobuxSpent": "Celkem utracené Robuxy",
+    "totalMoneySpent": "Celková útrata (přibližně)",
+    "itemTypeBreakdown": "Rozdělení podle typu položky",
+    "premiumBreakdown": "Rozdělení předplatného Premium",
+    "purchaseBreakdown": "Rozdělení nákupů Robuxů",
+    "noItems": "Zatím nebyly nalezeny žádné položky.",
+    "pack": "Balíček",
+    "stipend": "Pravidelný příděl",
+    "errorUserId": "Nepodařilo se získat ID uživatele.",
+    "robloxLimitError": "Roblox vrátil interní chybu serveru. Kvůli jeho omezením už nejspíš nepůjde projít více transakcí.",
+    "errorRetries": "Nezdařilo se ani po několika pokusech. Poslední chyba: {{error}}"
+  },
+  "totalSpentGames": {
+    "label": "Celková útrata",
+    "loading": "Načítání...",
+    "failedToLoad": "Načtení se nezdařilo",
+    "singlePurchase": "1 nákup",
+    "multiplePurchases": "Počet nákupů: {{count}}",
+    "stillCalculating": "Celková útrata se ještě počítá."
+  },
+  "spentPerGame": {
+    "title": "Celková útrata podle her",
+    "disclaimer": "Kvůli omezením Robloxu mohou být údaje nepřesné",
+    "mostSpent": "Nejvyšší útrata",
+    "mostPurchases": "Nejvíce nákupů",
+    "noPurchases": "Nebyly nalezeny žádné nákupy ve hrách.",
+    "singlePurchase": "1 nákup",
+    "multiplePurchases": "Počet nákupů: {{count}}",
+    "loadMore": "Načíst další (zbývá: {{remaining}})",
+    "searchPlaceholder": "Hledat hry",
+    "loading": "Načítání útrat ve hrách…",
+    "scanInProgress": "Probíhá procházení transakcí. Může to chvíli trvat.",
+    "loadError": "Útraty ve hrách se nepodařilo načíst."
+  },
+  "spentPerCreator": {
+    "title": "Celková útrata podle tvůrců",
+    "disclaimer": "Kvůli omezením Robloxu mohou být údaje nepřesné",
+    "mostSpent": "Nejvyšší útrata",
+    "mostPurchases": "Nejvíce nákupů",
+    "noPurchases": "Nebyly nalezeny žádné nákupy od tvůrců.",
+    "unknownCreator": "Neznámý tvůrce",
+    "includeGameCreators": "Zahrnout tvůrce her",
+    "singlePurchase": "1 nákup",
+    "multiplePurchases": "Počet nákupů: {{count}}",
+    "loadMore": "Načíst další (zbývá: {{remaining}})",
+    "searchPlaceholder": "Hledat tvůrce",
+    "loading": "Načítání útrat podle tvůrců…",
+    "scanInProgress": "Probíhá procházení transakcí. Může to chvíli trvat.",
+    "loadError": "Útraty podle tvůrců se nepodařilo načíst."
+  },
+  "spending": {
+    "title": "Útraty",
+    "disclaimer": "Kvůli omezením Robloxu mohou být údaje nepřesné",
+    "byMonth": "Podle měsíců",
+    "byYear": "Podle let",
+    "creators": "Tvůrci",
+    "games": "Hry",
+    "searchPlaceholder": "Hledat",
+    "showingPeriod": "Zobrazené období: {{period}}",
+    "back": "Zpět",
+    "viewPurchases": "Zobrazit nákupy",
+    "robuxAmount": "Robuxy: {{amount}}",
+    "mostExpensive": "Nejdražší",
+    "cheapest": "Nejlevnější",
+    "newest": "Nejnovější",
+    "oldest": "Nejstarší",
+    "unknownItem": "Neznámá položka",
+    "unknownGame": "Neznámá hra",
+    "noPurchases": "Nebyly nalezeny žádné nákupy.",
+    "noPurchasesInPeriod": "V tomto období nejsou žádné nákupy.",
+    "scanInProgress": "Probíhá procházení transakcí. Může to chvíli trvat.",
+    "robloxLimit": "Starší transakce nelze kvůli omezením Robloxu načíst.",
+    "loadError": "Útraty se nepodařilo načíst."
+  },
+  "revenue": {
+    "title": "Tržby",
+    "buyers": "Kupující",
+    "viewSales": "Zobrazit prodeje",
+    "noSales": "Nebyly nalezeny žádné prodeje.",
+    "noSalesInPeriod": "V tomto období nejsou žádné prodeje.",
+    "loadError": "Tržby se nepodařilo načíst.",
+    "mostRevenue": "Nejvyšší tržby",
+    "mostSales": "Nejvíce prodejů",
+    "singleSale": "1 prodej",
+    "multipleSales": "Počet prodejů: {{count}}",
+    "unknownBuyer": "Neznámý kupující"
+  },
+  "settings": {
+    "tabs": {
+      "info": "Informace",
+      "credits": "Přispěvatelé",
+      "donatorPerks": "Výhody pro dárce",
+      "settings": "Nastavení",
+      "accountStanding": "Stav účtu",
+      "store": "Obchod"
+    },
+    "info": {
+      "title": "Informace o RoValra!",
+      "desc1": "RoValra je rozšíření, které se snaží zpřístupnit základní užitečná vylepšení všem zdarma, a to díky tomu, že je vše plně open-source.",
+      "desc2": "Některé bezplatné funkce přesto využívají servery RoValra, jejichž provoz stojí peníze.",
+      "desc3": "Dary podporovatelů pomáhají tyto náklady pokrýt, takže RoValra může nechat zdarma pro všechny více funkcí a dál se zlepšovat. <icon style=\"color:#c13ad9\" filled>heart</icon>",
+      "desc4": "RoValra je srdeční projekt a vždy jím byl.",
+      "suggestions": "Pokud máš nápad na novou funkci, dej mi prosím vědět na mém Discord serveru nebo přes GitHub",
+      "bugs": "Pokud najdeš nějakou chybu, dej mi vědět na mém Discord serveru nebo přes GitHub",
+      "review": "Pokud se ti rozšíření líbí, zvaž prosím <a href=\"https://chromewebstore.google.com/detail/rovalra-roblox-improved/njcickgebhnpgmoodjdgohkclfplejli/reviews\" target=\"_blank\" class=\"rovalra-review-link\">napsání recenze</a>, hodně to pomáhá <icon style=\"color:#c13ad9\" filled>heart</icon>",
+      "discord": "Discord server",
+      "github": "Repozitář na GitHubu",
+      "support": "Podpořit RoValra",
+      "tiktok": "ValraWantBanana",
+      "x": "ValraSwag"
+    },
+    "credits": {
+      "contributorsTitle": "Přispěvatelé",
+      "translatorsTitle": "Překladatelé",
+      "featureCount_one": "Počet příspěvků: {{count}}",
+      "featureCount_other": "Počet příspěvků: {{count}}",
+      "contributorTooltips": {
+        "146089324": "WoozyNate vytvořil hru fisch, ze které pochází staré logo RoValra. Vyzkoušej fisch!",
+        "1337447242": "Vytvořil nové logo a všechny obrázky pro stránku v obchodě s rozšířeními.",
+        "795922138": "Z legrace vymyslel název „RoValra“, který byl tak vtipný, že se prostě musel použít.",
+        "2974594300": "Vylepšení rozhraní, opravy chyb a další příspěvky.",
+        "170038374": "Vytvořil návrhy, ze kterých vycházejí některé funkce RoValra."
+      },
+      "sortLabel": "Seřadit přispěvatele",
+      "sortMost": "Nejvíce",
+      "sortLeast": "Nejméně",
+      "contributionCount_one": "Počet příspěvků: {{count}}",
+      "contributionCount_other": "Počet příspěvků: {{count}}",
+      "backendContributorsNote": "Tito lidé pomohli s věcmi, které nesouvisejí s funkcemi.",
+      "loadingContributors": "Načítání...",
+      "failedToLoadContributors": "Nepodařilo se načíst přispěvatele.",
+      "otherContributions": {
+        "badges": {
+          "translatorAndNate": "Přidán odznak překladatele a odznak WoozyNate",
+          "nateGilbertFix": "Opraven Nateův odznak, aby byl zase gilbert"
+        },
+        "caching": {
+          "hashmap": "Do správy mezipaměti přidána hashovací mapa"
+        },
+        "sidebar": {
+          "rblxUpdateFix": "Opraven postranní panel po aktualizaci Robloxu"
+        },
+        "rbxm": {
+          "fixDesyncCframe": "Opraveny desynchronizace parseru RBXM a formát CFRAME"
+        },
+        "markdown": {
+          "untrustedMd": "Přidán omezený parser Markdownu pro nedůvěryhodné uživatele"
+        },
+        "settingsHandler": {
+          "unifiedApi": "Přidáno jednotné API pro nastavení"
+        },
+        "contributorList": {
+          "creditsImprovement": "Vylepšeny zásluhy v seznamu přispěvatelů",
+          "nonSettingCredits": "Přidány zásluhy za funkce a vylepšení, které nemají vlastní nastavení"
+        },
+        "donatorTierPage": {
+          "newIndicators": "Přidány nové ukazatele pro úrovně dárců"
+        },
+        "iconElement": {
+          "addIcons": "Přidán prvek `<icon>`, který umožňuje používat Builder Icons, Material Icons a ikony RoValra.",
+          "addElement": "Přidán základní prvek `<icon>`, který umožňuje používat Builder Icons. Dříve se měl používat vestavěný prvek `<i>` s třídami.",
+          "makeRoValraIcons": "Přidáno písmo pro ikony RoValra a nový způsob sestavení pro web.",
+          "addBuilderIconsWOFF": "Na webu RoValra přidán hosting pro Builder Icons a také další, menší soubory písma."
+        },
+        "displayAppThemeUserProfile": {
+          "addedToWebsite": "Na web přidán index motivů Plus, aby uživatelé mohli používat jen správné a určené motivy."
+        },
+        "locales": {
+          "madeDe": "Pomoc s německým překladem",
+          "madeRo": "Pomoc s rumunským překladem",
+          "madeEs": "Pomoc se španělským překladem",
+          "madeRu": "Pomoc s ruským překladem",
+          "madeFr": "Pomoc s francouzským překladem",
+          "madeZh": "Pomoc s čínským překladem",
+          "madeVi": "Pomoc s vietnamským překladem"
+        },
+        "ui": {
+          "addedPreact": "Přidána podpora Preact pro snazší tvorbu rozhraní"
+        }
+      },
+      "ui": {
+        "popup": {
+          "title": "Příspěvky uživatele {{user}}",
+          "contributor": "Přispěvatel",
+          "featureName": "Funkce",
+          "featureKey": "(Pro vývojáře) Klíč funkce",
+          "viewInSettings": "Zobrazit vše v nastavení"
+        }
+      }
+    },
+    "donatorPerks": {
+      "title": "Výhody pro dárce!",
+      "subtitle": "Podpoř vývoj RoValra a získej exkluzivní výhody!",
+      "howToGet": "Jak získat výhody",
+      "howToGetDesc": "Přispět můžeš nákupem game passů ve hře pro podporu.",
+      "goToGame": "Přejít do hry pro dary",
+      "perkTiers": "Úrovně výhod",
+      "perk": "Výhoda",
+      "currentTier": "Aktuální úroveň",
+      "tier1": "Úroveň 1: Podporovatel",
+      "tier1Desc": "Daruj <strong>libovolnou částku</strong>",
+      "tier1Reward": "Odznak dárce 1",
+      "tier1DiscordRole": "Discord role Donator 1 + další výhody na Discordu.",
+      "tier1Feature": "Nastavení stavu a prostředí bez přidávání textu do sekce o tobě.",
+      "tier2": "Úroveň 2: Podporovatel",
+      "tier2Desc": "Daruj <strong>200+ Robuxů</strong>",
+      "tier2Reward": "Odznak dárce 2",
+      "tier2DiscordRole": "Discord role Donator 2 + lepší výhody na Discordu.",
+      "tier3": "Úroveň 3: Podporovatel",
+      "tier3Desc": "Daruj <strong>500+ Robuxů</strong>",
+      "tier3Reward": "Odznak dárce 3",
+      "tier3DiscordRole": "Discord role Donator 3 + nejlepší výhody na Discordu.",
+      "previousRewards": "+ Všechny odměny z předchozích úrovní",
+      "moreComingSoon": "Brzy přibudou další.",
+      "note": "Poznámka:\n- Po darování může zobrazení odznaků trvat několik minut.\n- Viditelnost odznaků můžeš spravovat na kartě nastavení „Profil“. \n- Dary přes provize bohužel nedávají výhody pro dárce, jde o omezení Robloxu.\n- Darováním souhlasíš s [podmínkami používání RoValra](https://www.rovalra.com/tou/)"
+    },
+    "search": {
+      "minLength": "Pro hledání zadej alespoň 2 znaky.",
+      "noResults": "Pro dotaz \"{{query}}\" nebyla nalezena žádná nastavení."
+    },
+    "ui": {
+      "common": {
+        "cancel": "Zrušit",
+        "okay": "Dobře",
+        "ok": "OK",
+        "pleaseWait": "Počkej prosím...",
+        "loading": "Načítání...",
+        "unknown": "Neznámé",
+        "user": "Uživatel",
+        "unavailable": "Nedostupné",
+        "notAvailable": "N/A"
+      },
+      "levels": {
+        "allGood": "Vše v pořádku",
+        "limited": "Omezeno",
+        "veryLimited": "Silně omezeno",
+        "atRisk": "V ohrožení",
+        "suspended": "Pozastaveno"
+      },
+      "search": {
+        "placeholder": "Hledat v nastavení...",
+        "filters": "Filtry",
+        "status": "Zobrazit",
+        "contributor": "Přispěvatel",
+        "contributorPlaceholder": "Hledat přispěvatele...",
+        "allSettings": "Všichni přispěvatelé",
+        "statuses": {
+          "deprecated": "Zastaralé",
+          "experimental": "Experimentální",
+          "beta": "Beta",
+          "locked": "Uzamčené"
+        }
+      },
+      "controls": {
+        "clearStorage": "Vymazat úložiště",
+        "preview": "Náhled",
+        "fadeStrength": "Síla prolínání",
+        "clickMe": "Klikni na mě",
+        "enterValue": "Zadej hodnotu",
+        "remove": "Odebrat",
+        "add": "Přidat",
+        "experimental": "Experimentální",
+        "beta": "Beta",
+        "deprecated": "Zastaralé",
+        "invalidImageUrl": "Zadej platnou adresu obrázku začínající http:// nebo https://.",
+        "enablePermission": "Povolit oprávnění {{permission}}"
+      },
+      "rovalraApi": {
+        "toggle": "Používat RoValra API",
+        "disableTitle": "Vypnout RoValra API?",
+        "disableMessage": "RoValra přestane posílat jakékoli požadavky na apis.rovalra.com a nebude provádět OAuth. Počet funkcí, které se vypnou: {{count}}",
+        "disableFooter": "Tvoje volby u těchto funkcí zůstanou uložené a obnoví se, až RoValra API znovu zapneš.",
+        "disableConfirm": "Vypnout",
+        "disabledNotice": "Vypnuto, protože je vypnuté RoValra API."
+      },
+      "badges": {
+        "visibility": "Přepnout viditelnost tvých odznaků dárce."
+      },
+      "locks": {
+        "donatorTierRequired": "Je potřeba úroveň dárce RoValra {{tier}}",
+        "donatorPerk": "Výhoda pro dárce RoValra (úroveň {{tier}})",
+        "featureDisabled": "Tato funkce byla vypnuta {{lockType}}"
+      },
+      "featureStatus": {
+        "title": "Než tuto funkci zapneš",
+        "message": "Funkce s těmito štítky mohou být nestabilní nebo se časem měnit. Mohou způsobit delší načítání, nejednotný vzhled, problémy s webem nebo jiné nečekané chování.<br><br>Zapni je jen tehdy, pokud rozumíš tomu, že nemusí fungovat dokonale.",
+        "acknowledge": "Beru na vědomí"
+      },
+      "environment": {
+        "exported": "JSON prostředí byl vypsán do konzole (F12).",
+        "imported": "Konfigurace prostředí byla importována. Stránka se obnoví, aby se změny projevily.",
+        "parseFailed": "Soubor JSON se nepodařilo zpracovat.",
+        "storageUsed": "Celkem využité místní úložiště: {{size}}"
+      },
+      "pronouns": {
+        "tooLong": "Zájmena mohou mít nejvýše 15 znaků.",
+        "filterRejected": "Filtr Robloxu tato zájmena zamítl. Zkus jinou hodnotu.",
+        "checkFailed": "Roblox nemohl zájmena zkontrolovat. Zkus to prosím znovu.",
+        "filterBusy": "Filtr zájmen Robloxu je zaneprázdněný. Zkus to prosím za chvíli znovu."
+      },
+      "port": {
+        "enableProfileNotes": "Před importem nebo exportem poznámek zapni Poznámky k profilům.",
+        "exportedOne": "Počet exportovaných poznámek k profilům: {{count}}.",
+        "exportedMany": "Počet exportovaných poznámek k profilům: {{count}}.",
+        "exportFailed": "Poznámky k profilům se nepodařilo exportovat.",
+        "notesTooLarge": "Záloha poznámek k profilům je příliš velká.",
+        "invalidNotesBackup": "Toto není platná záloha poznámek k profilům RoValra.",
+        "importedOne": "Počet importovaných poznámek k profilům: {{count}}.",
+        "importedMany": "Počet importovaných poznámek k profilům: {{count}}.",
+        "notesReadFailed": "Zálohu poznámek k profilům se nepodařilo přečíst.",
+        "importFailed": "Poznámky k profilům se nepodařilo importovat.",
+        "exportUnexpectedError": "Při exportu došlo k neočekávané chybě.",
+        "exportError": "Chyba při exportu nastavení. Podrobnosti najdeš v konzoli.",
+        "sanitizeError": "Chyba při čištění nastavení pro export. Podrobnosti najdeš v konzoli.",
+        "invalidSettingsFile": "Tohle nevypadá jako platný soubor s nastavením RoValra.",
+        "invalidSettingsData": "Chyba: Importovaný soubor s nastavením obsahuje neplatná nebo potenciálně nebezpečná data.",
+        "settingsTooLarge": "Chyba: Soubor s nastavením je příliš velký. Maximální velikost je 1 MB.",
+        "importError": "Chyba při importu nastavení. Podrobnosti najdeš v konzoli.",
+        "malformedSettings": "Soubor s nastavením má chybný formát.",
+        "readFailed": "Soubor s nastavením se nepodařilo přečíst. Může být poškozený nebo mít nesprávný formát.",
+        "importUnexpectedError": "Při importu došlo k neočekávané chybě.",
+        "exportSettings": "Exportovat nastavení",
+        "importSettings": "Importovat nastavení"
+      },
+      "changelogs": {
+        "title": "Seznamy změn",
+        "github": "GitHub",
+        "chrome": "Chrome",
+        "untitledRelease": "Vydání bez názvu",
+        "current": "Tvoje verze",
+        "noNotes": "K tomuto vydání není uveden žádný seznam změn.",
+        "loading": "Načítání seznamů změn...",
+        "empty": "Momentálně nejsou dostupné žádné seznamy změn.",
+        "loadFailed": "Seznamy změn se nepodařilo načíst. Zkus to prosím později."
+      },
+      "parentRequest": {
+        "sendingTitle": "Odesílání žádosti",
+        "sentTitle": "Žádost odeslána!",
+        "sentBody": "Tvoje žádost byla odeslána e-mailem rodičům a zákonným zástupcům.",
+        "experienceName": "Název hry je",
+        "sendFailedTitle": "Žádost se nepodařilo odeslat",
+        "sendFailedBody": "Žádost se z neznámého důvodu nepodařilo odeslat. Možná došlo k omezení počtu požadavků. Více podrobností najdeš v konzoli.",
+        "cancelingTitle": "Rušení žádosti",
+        "canceledTitle": "Žádost zrušena",
+        "canceledBody": "Tvoje žádost rodičům a zákonným zástupcům byla zrušena.",
+        "cancelFailedTitle": "Zrušení žádosti se nezdařilo",
+        "cancelFailedBody": "Žádost o odblokování se nepodařilo zrušit. Možná došlo k omezení počtu požadavků. Více podrobností najdeš v konzoli.",
+        "sendUnblock": "Poslat žádost o odblokování",
+        "alreadyRequestedTitle": "Žádost už byla odeslána",
+        "alreadyRequestedBody": "O tuto hru už jsi přece žádal(a)!"
+      },
+      "donation": {
+        "donateUsd": "Přispět (min. 1 USD)",
+        "donateRobux": "Přispět (min. 5 Robuxů)",
+        "parentApprovalTitle": "Pomoz RoValra ještě víc!",
+        "parentApprovalMessage": "Při použití game passů získá RoValra z daru větší část. Vidíme, že máš propojený alespoň 1 rodičovský účet. Můžeš požádat o odblokování hry, aby RoValra dostala větší podíl než při použití 2D (a 3D) oblečení.",
+        "useMarketplace": "Použít tržiště",
+        "currencyLabel": "Měna daru",
+        "donateWith": "Přispět pomocí",
+        "supportTitle": "Pomoz podpořit RoValra",
+        "supportDescription": "Za příspěvek získáš exkluzivní kosmetické výhody",
+        "githubSponsors": "GitHub Sponsors",
+        "included": "Zahrnuto",
+        "notIncluded": "Nezahrnuto",
+        "totalDonated": "Celkem jsi přispěl(a) na RoValra: {{amount}}",
+        "tierTooltip": "Tvoje úroveň dárce",
+        "topDonators": "Největší dárci (Robuxy)"
+      },
+      "profileBadge": {
+        "title": "Vlastní profilový odznak RoValra",
+        "description": "Získej vlastní odznak na svůj profil",
+        "iconLabel": "Ikona vlastního profilového odznaku",
+        "getUsd": "Získat (5 USD)",
+        "getRobux": "Získat (4 000 Robuxů)",
+        "purchaseIntro": "Tento nákup je pro ty, kdo chtějí RoValra opravdu podpořit.",
+        "createTicket": "Po zakoupení této položky přejdi na Discord RoValra a vytvoř ticket. PRO VYZVEDNUTÍ MUSÍ BÝT TVŮJ DISCORD ÚČET STARÝ ALESPOŇ 30 DNÍ",
+        "provideDetails": "Pošli týmu obrázek a název, který má tvůj vlastní profilový odznak mít.",
+        "countsTowardTier": "Nákup této položky se započítá do úrovní dárců RoValra.",
+        "visibility": "Tyto vlastní odznaky vidí jen uživatelé RoValra.",
+        "imageRequirements": "Požadavky na obrázek",
+        "webpRequirement": "Obrázek musí být soubor <strong>WEBP</strong> menší než <strong>1 MB</strong>.",
+        "noRobloxBadges": "Nelze použít oficiální SVG ani odznaky Robloxu.",
+        "noOfficialRoValraBadges": "Oficiální odznaky RoValra, například odznak přispěvatele nebo umělce, nejsou povolené.",
+        "followTerms": "Obrázky musí splňovat podmínky služby Roblox",
+        "joinDiscord": "Připojit se na Discord RoValra",
+        "agree": "Souhlasím",
+        "agreeCountdown": "Souhlasím ({{count}})",
+        "preview": "Náhled",
+        "previewTitle": "Náhled vlastního odznaku",
+        "previewDescription": "Nahraj obrázek WEBP a podívej se, jak by vypadal jako odznak na tvém profilu. Obrázek se uchovává jen v paměti, nikam se nenahrává ani neukládá a po opuštění nebo obnovení stránky zmizí.",
+        "previewTooltip": "Náhled odznaku",
+        "previewDone": "Hotovo"
+      },
+      "githubSponsorBadge": {
+        "title": "Profilový odznak GitHub Sponsors",
+        "description": "Profilový odznak duhového srdce. Jen pro sponzory na GitHubu",
+        "get": "Získat (min. 1 USD)"
+      },
+      "store": {
+        "artist": "Umělec",
+        "artistTooltip": "Tento rámeček avatara vytvořil(a) {{name}}.",
+        "free": "Zdarma",
+        "owned": "Vlastněno",
+        "equipped": "Nasazeno",
+        "equip": "Nasadit",
+        "buy": "Koupit",
+        "buyFor": "Koupit za {{price}}",
+        "viewGamepass": "Zobrazit game pass",
+        "all": "Vše",
+        "new": "Nové",
+        "static": "STATICKÉ",
+        "animated": "ANIMOVANÉ",
+        "borderTitle": "Obchod s rámečky avatarů",
+        "borderDescription": "Obchod s rámečky avatarů. Nákupem rámečků přímo podpoříš RoValra i umělce, <strong>3. úroveň dárce získává všechny rámečky avatarů zdarma.</strong> Nákup rámečků se započítává do tvé úrovně dárce!",
+        "loadingBorders": "Načítání rámečků..."
+      },
+      "border": {
+        "bundleNotice": "(Obsahuje statickou i animovanou variantu)",
+        "freeTier3Tooltip": "Zdarma, protože máš 3. úroveň dárce!",
+        "ownedTooltip": "Tento rámeček vlastníš!",
+        "freeTooltip": "Tento rámeček si můžeš nasadit zdarma.",
+        "supportNotice": "Přímým nákupem kosmetických doplňků podpoříš umělce i RoValra",
+        "purchaseDelay": "Po nákupu může trvat až minutu, než se rámeček avatara zobrazí",
+        "parentApprovalTitle": "Je potřeba akce rodiče",
+        "parentApprovalMessage": "K nákupu rámečků avatarů potřebuješ svolení rodiče.",
+        "noParentTitle": "Rámečky avatarů nemůžeš používat",
+        "noParentBody": "Roblox vyžaduje svolení rodiče, ale k tvému účtu není propojený žádný rodič. Pokud chceš rámečky avatarů používat, musíš propojit rodičovský účet a požádat o odblokování hry.",
+        "noBorders": "Nejsou dostupné žádné rámečky.",
+        "currentPreview": "Náhled aktuálního výběru",
+        "signInPreview": "Pro náhled rámečků na svém avatarovi se přihlas.",
+        "noBordersInTab": "Na této kartě nejsou žádné rámečky.",
+        "loadFailed": "Rámečky se nepodařilo načíst. Zkus to prosím později.",
+        "unequipTooltip": "Kliknutím tento rámeček sundáš",
+        "equipTooltip": "Nasadit tento rámeček",
+        "buyTooltip": "Koupit tento rámeček"
+      },
+      "appeal": {
+        "messageLabel": "Napiš text odvolání (20–3000 znaků)",
+        "title": "Podat odvolání",
+        "submit": "Podat odvolání",
+        "invalidLength": "Odvolání musí mít 20 až 3000 znaků.",
+        "submitFailed": "Odvolání se nepodařilo odeslat. Zkus to prosím znovu."
+      },
+      "standing": {
+        "levels": {
+          "allGood": "Vše v pořádku",
+          "none": "Žádná omezení",
+          "limited": "Omezeno",
+          "veryLimited": "Silně omezeno",
+          "atRisk": "V ohrožení",
+          "suspended": "Pozastaveno"
+        },
+        "appealStatuses": {
+          "notAppealed": "Bez odvolání",
+          "pending": "Odvolání čeká na vyřízení",
+          "denied": "Odvolání zamítnuto",
+          "accepted": "Odvolání přijato"
+        },
+        "goodTitle": "Tvůj účet je v pořádku.",
+        "goodDescription": "Nemáš žádná aktivní porušení ani omezení od bezpečnostního týmu RoValra.",
+        "temporaryTitle": "Tvůj účet je dočasně omezený.",
+        "violationTitle": "Na tvém účtu bylo zjištěno porušení pravidel.",
+        "statusDescription": "Stav tvého účtu byl nastaven na: {{status}}",
+        "policyTitle": "Bezpečnostní zásady RoValra",
+        "policyDescription": "Účtům, u kterých se zjistí porušení dokumentu {{- termsLink}} nebo které služby třetích stran vyhodnotí jako rizikové, budou vypnuty určité funkce. Některé online možnosti mohou být omezeny, ale bezpečnostní tým RoValra <strong>nikdy</strong> nevypne celé rozšíření ani čistě lokální funkce.",
+        "automatedAction": "Automatický zásah",
+        "manualReview": "Ruční kontrola",
+        "disabledFeatures": "Vypnuté funkce",
+        "moderatedContent": "Moderovaný obsah",
+        "violationDetails": "Podrobnosti o porušení",
+        "unknownReason": "Neznámý důvod",
+        "moderated": "Moderováno",
+        "temporaryExpires": "Dočasné omezení vyprší",
+        "appealCase": "Odvolací případ",
+        "status": "Stav",
+        "yourMessage": "Tvoje zpráva",
+        "response": "Odpověď",
+        "reviewingAppeal": "Náš tým tvé odvolání právě posuzuje.",
+        "appealDecision": "Odvolat se proti tomuto rozhodnutí"
+      }
+    },
+    "compatibilityWarning": {
+      "title": "RoValra nemusí se zapnutými rozšířeními {{extensions}} správně fungovat.",
+      "description": "Neslibujeme podporu pro rozšíření {{extensions}}."
+    }
+  },
+  "accountSwitcher": {
+    "title": "Přepínač účtů",
+    "currentAccount": "Aktuální účet",
+    "remove": "Odebrat účet",
+    "addCurrent": "Přidat tento účet",
+    "addAnother": "Přidat další účet",
+    "noAccounts": "Zatím nejsou uložené žádné účty. Začni přidáním tohoto účtu.",
+    "permissionNeeded": "Přepínač účtů potřebuje k ukládání a přepínání účtů oprávnění k souborům cookie.",
+    "grantPermission": "Udělit oprávnění",
+    "expired": "Přihlášení k tomuto účtu vypršelo. Odeber ho a po přihlášení ho přidej znovu.",
+    "switchFailed": "Něco se pokazilo, zkus to prosím znovu."
+  },
+  "privacyToggles": {
+    "nav": {
+      "tooltip": "Nastavení soukromí"
+    },
+    "noTogglesEnabled": "Nejsou zapnuté žádné přepínače! Zapni si přepínače nastavení soukromí v nastavení RoValra.",
+    "dropdowns": {
+      "shared": {
+        "allUsers": "Všichni",
+        "friendsFollowingFollowers": "Přátelé, sledovaní a sledující",
+        "friendsFollowing": "Přátelé a sledovaní",
+        "friends": "Přátelé",
+        "trustedFriends": "Důvěryhodní přátelé",
+        "noOne": "Nikdo"
+      },
+      "onlineStatus": {
+        "name": "Stav online"
+      },
+      "joinStatus": {
+        "name": "Stav ve hře"
+      },
+      "privateServerPrivacy": {
+        "name": "Soukromí soukromého serveru"
+      },
+      "inventoryPrivacy": {
+        "name": "Soukromí inventáře"
+      }
+    }
+  },
+  "groupFunds": {
+    "loading": "Načítání...",
+    "pending": "Čekající:",
+    "combined": "Celkem",
+    "noPermissions": "Bez oprávnění"
+  },
+  "navigation": {
+    "transactions": "Transakce",
+    "apiDocs": "Dokumentace API",
+    "webClient": "Webový klient",
+    "rovalraStore": "Obchod RoValra",
+    "incidentLearnMore": "Kliknutím zjistíš více.",
+    "incidentHideNotice": "Toto upozornění můžeš skrýt zde",
+    "rovalraApi": "RoValra API"
+  },
+  "cloudPlay": {
+    "title": "Cloud Play",
+    "subtitle": "Hraj hry z Robloxu streamované z jeho cloudových serverů přímo v prohlížeči. TATO FUNKCE JE ZATÍM EXPERIMENTÁLNÍ A ZPŘÍSTUPŇUJE JI ROVALRA",
+    "notes": {
+      "experimental": "Cloudové hraní na Robloxu se stále vyvíjí, takže počítej s chybami. PROTOŽE JE FUNKCE EXPERIMENTÁLNÍ, PO JEJÍM POUŽITÍ TĚ TO MŮŽE ODHLÁSIT",
+      "keyboard": "Ovládání klávesnicí je zatím omezené.",
+      "exit": "Relaci ukončíš tlačítkem Ukončit v pravém horním rohu."
+    },
+    "placeId": "Place ID",
+    "device": "Typ zařízení",
+    "play": "Hrát",
+    "fullscreen": "Celá obrazovka",
+    "exit": "Ukončit",
+    "requesting": "Vyžádání cloudového serveru...",
+    "connecting": "Připojování...",
+    "disconnected": "Cloudová relace skončila.",
+    "failed": "Cloudovou relaci se nepodařilo spustit: {{error}}",
+    "invalidPlaceId": "Zadej platné Place ID.",
+    "logoutWarning": {
+      "title": "Než začneš hrát",
+      "message": "Cloud Play se s tvým účtem přihlásí do Robloxu na oficiálním cloudovém serveru Robloxu. Po skončení hraní tě Roblox může kvůli ochraně účtu odhlásit a budeš se muset přihlásit znovu. POKUD TOMU NEDŮVĚŘUJEŠ, TUTO FUNKCI NEPOUŽÍVEJ",
+      "agree": "Souhlasím"
+    },
+    "noCandidates": "Prohlížeč neposkytl pro stream žádnou síťovou adresu. Může ji blokovat nastavení soukromí WebRTC (například volba \"Prevent WebRTC from leaking local IP addresses\" v uBlock Origin nebo zásady WebRTC v prohlížeči Brave).",
+    "timedOut": "Nepodařilo se připojit ke cloudovému serveru ({{state}})."
+  },
+  "sidebarCollapse": {
+    "collapseSidebar": "Sbalit postranní panel",
+    "expandSidebar": "Rozbalit postranní panel"
+  },
+  "voiceBanIndicator": {
+    "title": "Zákaz hlasového chatu",
+    "liftsIn": "Skončí za",
+    "noExpiry": "Konec platnosti není uveden"
+  },
+  "ageTheme": {
+    "navbarTooltip": "Věkový motiv",
+    "options": {
+      "normal": "Běžný Roblox",
+      "kids": "Roblox Kids",
+      "select": "Roblox Select",
+      "startmode": "Uniklý Roblox Select (režim Start)"
+    },
+    "badge": {
+      "kids": "KIDS",
+      "select": "SELECT"
+    }
+  },
+  "betaPrograms": {
+    "toggleTooltip": "Zobrazit nebo skrýt beta programy",
+    "noPrograms": "Nejsi zapsaný(á) v žádném beta programu.",
+    "allowlist": "Na seznamu povolených",
+    "previousProgramsTitle": "Dřívější beta programy",
+    "previousProgramTooltip": "Tento beta program už není dostupný."
+  },
+  "quickSearch": {
+    "aborted": "Přerušeno",
+    "apiRequestFailed": "Požadavek na API se nezdařil se stavem {{status}}",
+    "friendSearchError": "RoValra: Chyba hledání přátel",
+    "userSearchError": "RoValra: Chyba hledání uživatelů",
+    "gameSearchError": "RoValra: Chyba hledání her",
+    "trustedConnection": "Jste důvěryhodní přátelé",
+    "connection": "Jste přátelé",
+    "playing": "Hraje {{gameName}}",
+    "verifiedBadge": "Ověřovací odznak",
+    "verified": "Ověřeno",
+    "permanentlyBanned": "Účet tohoto uživatele byl zrušen nebo deaktivován.",
+    "joinPreferredRegion": "Připojit se do preferovaného regionu",
+    "bestRegionAuto": "Nejlepší region (automaticky)",
+    "searchHistory": "Historie hledání",
+    "noSearchHistory": "Nemáš žádnou historii hledání.",
+    "deleteSearchHistoryTitle": "Smazat z historie hledání",
+    "deleteSearchHistoryMessage": "Opravdu chceš smazat tuto položku z historie hledání?",
+    "delete": "Smazat",
+    "itemValue": "Hodnota",
+    "itemRap": "RAP"
+  },
+  "friendOwnership": {
+    "pillLabel": "Počet přátel, kteří vlastní: {{count}}",
+    "pillTooltip": "Zjisti, kteří přátelé tuto položku vlastní",
+    "overlayTitle": "Počet přátel, kteří vlastní tuto položku: {{count}}",
+    "unknownUser": "Uživatel {{id}}",
+    "copies": "Počet kusů: {{count}}",
+    "ownedSinceHidden": "Inventář je skrytý"
+  },
+  "regionPlayButton": {
+    "ariaLabel": "Vybrat preferovaný region serveru nebo se do něj připojit",
+    "tooltip": "Připojit se do preferovaného regionu",
+    "tooltipWithRegion": "Připojit se do preferovaného regionu<br><b>{{regionName}}</b>",
+    "tooltipBestRegion": "Připojit se do preferovaného regionu<br><b>Nejlepší region (automaticky)</b>"
+  },
+  "quickPlay": {
+    "loading": "Načítání...",
+    "rateLimited": "Příliš mnoho požadavků. Probíhá další pokus...",
+    "loadError": "Servery se nepodařilo načíst.",
+    "noPrivateServers": "Nebyly nalezeny žádné aktivní soukromé servery.",
+    "configure": "Nastavit",
+    "copyLink": "Kopírovat odkaz",
+    "copied": "Zkopírováno!",
+    "error": "Chyba!",
+    "generateLink": "Vygenerovat nový odkaz",
+    "joinClosestServer": "Připojit se k nejbližšímu serveru",
+    "selectPreferredRegion": "Vybrat preferovaný region",
+    "privateServers": "Soukromé servery"
+  },
+  "privateServerPage": {
+    "regenerateLink": "Vygenerovat odkaz",
+    "regenerated": "Vygenerováno!"
+  },
+  "storeSaleFilter": {
+    "label": "Stav prodeje",
+    "onSale": "V prodeji",
+    "offSale": "Mimo prodej",
+    "all": "Vše"
+  },
+  "devProducts": {
+    "noProducts": "Nebyly nalezeny žádné vývojářské produkty.",
+    "loadError": "Vývojářské produkty této hry se nepodařilo načíst.",
+    "passes": "Passy",
+    "developerProducts": "Vývojářské produkty",
+    "search": "Hledat",
+    "sort": {
+      "created": "Řadit podle data vytvoření",
+      "price": "Řadit podle ceny",
+      "updated": "Řadit podle data aktualizace",
+      "name": "Řadit podle názvu"
+    },
+    "order": {
+      "ascending": "Řadit vzestupně",
+      "descending": "Řadit sestupně"
+    }
+  },
+  "shop": {
+    "tab": "Obchod",
+    "all": "Vše",
+    "category": "Kategorie",
+    "product": "Produkt",
+    "gamePass": "Game pass",
+    "robuxAmount": "Robuxy: {{amount}}",
+    "bonusItem": "Bonus: {{item}}",
+    "bonusItemFallback": "Obsahuje bonusovou položku",
+    "noItems": "V obchodě nebyly nalezeny žádné položky.",
+    "failedToLoad": "Položky obchodu se nepodařilo načíst.",
+    "offers": {
+      "expires": "Vyprší",
+      "inGameOnly": "Platí jen pro nákupy ve hře."
+    },
+    "sections": {
+      "robux": "Robuxy"
+    },
+    "types": {
+      "Product": "Produkt",
+      "GamePass": "Game pass",
+      "Robux": "Balíček Robuxů"
+    }
+  },
+  "subplaces": {
+    "tabTitle": "Podřazená místa",
+    "searchPlaceholder": "Hledat podřazená místa",
+    "loadMore": "Načíst další",
+    "rootPlace": "Hlavní místo",
+    "noSubplaces": "Nebyla nalezena žádná podřazená místa.",
+    "failedToLoad": "Podřazená místa se nepodařilo načíst.",
+    "labels": {
+      "sort": "Řadit podle",
+      "order": "Pořadí"
+    },
+    "sort": {
+      "default": "Výchozí",
+      "updated": "Nedávno aktualizované",
+      "created": "Nedávno vytvořené",
+      "name": "Název (Z–A)"
+    },
+    "order": {
+      "descending": "Sestupně",
+      "ascending": "Vzestupně"
+    },
+    "banner": {
+      "title": "Právě si prohlížíš podřazené místo hry [{{rootPlaceName}}]({{rootPlaceUrl}}).",
+      "descriptionDefault": "Některé hry mohou připojování do podřazených míst vypnout.",
+      "descriptionRestricted": "Do tohoto podřazeného místa se nelze připojit kvůli omezením připojování.",
+      "descriptionJoinable": "Do tohoto podřazeného místa se lze připojit.",
+      "mainExperience": "hlavní hra"
+    }
+  },
+  "updateHistory": {
+    "tabTitle": "Aktualizace",
+    "title": "Historie aktualizací",
+    "blocked": {
+      "eighteenPlus": "Historie aktualizací nefunguje u her 18+",
+      "paidAccess": "Historie aktualizací nefunguje u her s placeným přístupem",
+      "subplace": "Historie aktualizací nefunguje u podřazených míst s omezeným připojováním",
+      "noDesktopSupport": "Historie aktualizací není podporovaná u her bez podpory počítačů"
+    }
+  },
+  "serverList": {
+    "clear": "Vymazat",
+    "noServersApi": "Přes RoValra API nebyly nalezeny žádné servery.",
+    "allServersInactive": "Všechny servery v tomto regionu přestaly být aktivní",
+    "loadErrorApi": "Servery se z RoValra API nepodařilo načíst.",
+    "hide": "Skrýt",
+    "join": "Připojit se",
+    "peopleMax": "{{playing}} z maximálně {{maxPlayers}} hráčů",
+    "pinPrivateServer": "Připnout soukromý server",
+    "unpinPrivateServer": "Odepnout soukromý server",
+    "playerCountUnknownTooltip": "Počet hráčů není znám, jde o omezení Robloxu. Náhledy neodpovídají lidem, kteří jsou ve hře.",
+    "playerCountUnknownLabel": "Neznámý počet hráčů"
+  },
+  "recentServers": {
+    "title": "Nedávné servery",
+    "refresh": "Obnovit",
+    "noneFound": "Nebyly nalezeny žádné nedávné servery.",
+    "noActiveFound": "Nebyly nalezeny žádné aktivní nedávné servery.",
+    "lastJoined": "Naposledy připojeno: {{time}}",
+    "meAlt": "Já",
+    "secondsAgo": "před {{count}} s",
+    "minutesAgo": "před {{count}} min",
+    "hoursAgo": "před {{count}} h",
+    "daysAgo": "před {{count}} d",
+    "description": "Servery, na kterých jsi nedávno byl(a)."
+  },
+  "quickOutfits": {
+    "errorFetching": "Chyba při načítání outfitů",
+    "equipping": "Nasazování...",
+    "equipped": "Nasazeno!",
+    "failed": "Nezdařilo se",
+    "error": "Chyba:",
+    "noUserId": "Pro rychlé outfity nebylo nalezeno ID přihlášeného uživatele.",
+    "loading": "Načítání outfitů...",
+    "title": "Rychlé outfity",
+    "noneFound": "Nebyly nalezeny žádné outfity.",
+    "success": "Outfit byl úspěšně nasazen."
+  },
+  "roGoldWarning": {
+    "title": "RoValra není kompatibilní s RoGold",
+    "detected": "Vypadá to, že máš zapnuté RoGold. Kvůli změnám v nedávném přepracování webu v RoGold nemůže RoValra správně fungovat, když běží obě rozšíření.",
+    "notOurFault": "Tyto změny pocházejí z RoGold, takže to RoValra na své straně nemůže opravit.",
+    "choice": "Pokud chceš používat RoValra, můžeš RoGold kdykoli vypnout na stránce rozšíření v prohlížeči a obnovit Roblox. Volba je čistě na tobě a RoGold si můžeš kdykoli znovu zapnout.",
+    "openSource": "RoValra je také plně open-source, díky čemuž je bezpečnější. Kdokoli si může přečíst kód, zjistit, co přesně dělá, a přispět do něj.",
+    "viewSource": "Zobrazit zdrojový kód na GitHubu",
+    "extensionSupportTitle": "Funguje s tvými dalšími rozšířeními",
+    "extensionSupport": "RoValra podporuje mnoho dalších rozšíření, mimo jiné RoSeal, RoPro, RoQoL a spoustu dalších.",
+    "extensionSupportRoGold": "Naproti tomu RoGold nepodporuje žádné jiné rozšíření.",
+    "featureCountTitle": "Počet funkcí: {{count}}",
+    "featureCount": "RoValra má celkem tento počet funkcí: {{count}}.",
+    "noPaywallTitle": "Žádné placené funkce",
+    "noPaywall": "RoValra je přesvědčena, že funkce pro pohodlnější používání by nikdy neměly být placené.",
+    "noPaywallRoGold": "Na rozdíl od RoGold se v RoValra platí jen za kosmetické funkce nebo funkce založené na kosmetice. Slouží čistě pro vzhled a nemění to, jak ti RoValra zlepšuje používání.",
+    "openSourceTitle": "Open-source",
+    "missingOut": "Co RoValra nabízí:",
+    "next": "Další",
+    "back": "Zpět",
+    "stepCounter": "Krok {{current}} z {{total}}",
+    "regionSelectorTitle": "Výběr regionu",
+    "regionSelectorDescription": "RoValra nabízí nejlepší bezplatný výběr regionu, dokonce lepší než placené možnosti. Připojuj se k serverům v regionu, který si vybereš, nebo nech RoValra automaticky najít ten nejbližší s nejnižším pingem.",
+    "saveRobuxTitle": "Šetři Robuxy",
+    "saveRobuxDescription": "Ušetři 40 % Robuxů na nákupech na tržišti jediným tlačítkem.",
+    "quickPlayTitle": "Rychlé hraní",
+    "quickPlayDescription": "Připojuj se do her přímo z domovské stránky bez otevírání stránky hry, včetně preferovaného regionu a soukromých serverů.",
+    "hiddenGamesTitle": "Skryté hry",
+    "hiddenGamesDescription": "Zobraz si hry, které lidé skryli na svých profilech nebo ve skupinách"
+  },
+  "btrDonationWarning": {
+    "title": "DŮLEŽITÉ: vypni BTRoblox",
+    "message": "<p style=\"margin: 0 0 10px; line-height: 1.5;\">Bylo zjištěno rozšíření BTRoblox. Může narušovat průběh nákupu na Robloxu. Pokud ti nákup nejde, zkus BTRoblox dočasně vypnout a obnovit stránku.</p><p style=\"margin: 0; line-height: 1.5; font-weight: 700;\">Vypni prosím BTRoblox, obnov tuto stránku a potom zkus nákup znovu.</p>",
+    "continue": "Přesto pokračovat"
+  },
+  "botDetector": {
+    "tooltip": "Boti jsou účty, které pomocí automatických skriptů farmí položky. Jeden uživatel jich někdy může provozovat i 50 a více. Vývojáři her za to nemohou. Pokud hru hrají hlavně nové účty na Robloxu, může být tato informace nepřesná.",
+    "lotsOfBots": "Ve hře <span style=\"color: var(--rovalra-main-text-color)\">{{gameName}}</span> je hodně botů",
+    "someBots": "Ve hře <span style=\"color: var(--rovalra-main-text-color)\">{{gameName}}</span> jsou nějací boti, ale většinou skuteční hráči",
+    "thisGame": "Tato hra"
+  },
+  "events": {
+    "title": "Události",
+    "tabs": {
+      "upcoming": "Nadcházející",
+      "past": "Minulé"
+    },
+    "buttons": {
+      "viewEvent": "Zobrazit událost",
+      "joinEvent": "Připojit se k události",
+      "unfollowEvent": "Přestat sledovat událost",
+      "notifyMe": "Upozornit mě"
+    },
+    "loadMore": "Načíst další",
+    "releaseDate": "Datum vydání události",
+    "empty": {
+      "active": "Žádné probíhající ani nadcházející události.",
+      "past": "Žádné minulé události.",
+      "all": "Nebyly nalezeny žádné události."
+    }
+  },
+  "badgeSort": {
+    "label": "Řadit odznaky",
+    "seeMore": "Zobrazit více",
+    "updated": "Aktualizováno",
+    "created": "Vytvořeno",
+    "options": {
+      "default": "Výchozí",
+      "updated": "Nedávno aktualizované",
+      "newest": "Nejnovější",
+      "oldest": "Nejstarší",
+      "mostWon": "Nejčastěji získané",
+      "leastWon": "Nejméně často získané",
+      "wonYesterday": "Nejčastěji získané včera",
+      "rarest": "Nejvzácnější",
+      "easiest": "Nejsnazší",
+      "name": "Název (A–Z)"
+    }
+  },
+  "hiddenBadges": {
+    "tabs": {
+      "badges": "Odznaky",
+      "hiddenBadges": "Skryté odznaky"
+    },
+    "hiddenOwnedNotice": "Zobrazují se tu jen skryté odznaky, které máš.",
+    "unableToDetectPlace": "Toto místo se nepodařilo rozpoznat.",
+    "unableToDetectUniverse": "Tento universe se nepodařilo rozpoznat.",
+    "stillScanning": "Tvoje odznaky se ještě prohledávají. Skryté odznaky, které máš, se mohou brzy zobrazit.",
+    "noneOwnedFound": "V této hře nebyly nalezeny žádné skryté odznaky, které máš.",
+    "noneFound": "V této hře nebyly nalezeny žádné skryté odznaky.",
+    "noPublicBadges": "Tato hra nemá žádné veřejné odznaky.",
+    "failedToLoad": "Skryté odznaky se nepodařilo načíst.",
+    "rolimonsSource": "Skryté odznaky poskytuje Rolimon's.",
+    "viewOnRolimons": "Zobrazit hru na Rolimon's",
+    "openBadgeOnRolimons": "Otevřít odznak na Rolimon's"
+  },
+  "antiBots": {
+    "reviewMembers": "Zkontroluj vybrané členy (počet: {{count}}):",
+    "botWarning": "<strong>Varování:</strong> Než něco uděláš, ujisti se, že jde o boty.",
+    "banMembers": "Zabanovat členy",
+    "kickMembers": "Vyhodit členy",
+    "cancel": "Zrušit",
+    "actionRequired": "Je potřeba akce ({{count}})",
+    "noPermission": "Nemáš oprávnění banovat ani vyhazovat členy.",
+    "confirmBan": "Chystáš se <strong>zabanovat členy (počet: {{count}})</strong>. Budou trvale zablokováni.",
+    "confirmKick": "Chystáš se <strong>vyhodit členy (počet: {{count}})</strong>. Mohou se kdykoli připojit znovu.",
+    "banReminder": "<br><br><div class=\"rovalra-ban-warning\" style=\"margin-top:0;\"><strong>Připomenutí:</strong> Před zabanováním ověř skóre botů.</div>",
+    "yesAction": "Ano, {{action}}",
+    "confirmAction": "Potvrdit akci",
+    "processing": "Zpracování {{current}} z {{total}}: {{displayName}}... Zbývá přibližně: {{time}} s",
+    "rateLimited": "Příliš mnoho požadavků. Další pokus za {{delay}} s...",
+    "apiError": "Chyba API {{status}}",
+    "unknownError": "Neznámá chyba",
+    "processComplete": "Úspěšně zpracovaní členové: {{successCount}} z {{totalMembers}} (akce: {{actionType}}).",
+    "processFailed": "Neúspěšné: {{failedCount}}.",
+    "close": "Zavřít",
+    "score": "Skóre: {{score}}/100",
+    "actionCount": "Akce ({{count}})",
+    "unselectAll": "Zrušit výběr všeho",
+    "selectAll": "Vybrat vše",
+    "antiBots": "Proti botům",
+    "banByScore": "Zabanovat podle skóre",
+    "quickAction": "Rychlá akce",
+    "members": "Členové",
+    "loadingMembers": "Načítání členů...",
+    "selectMembersForAction": "Vyber členy pro akci (načteno: {{count}})",
+    "noMembersFound": "Nebyli nalezeni žádní členové.",
+    "initializingScan": "Spouštění prohledávání...",
+    "scanStatus": "Prohledáno: {{loaded}} ({{percent}} %) | Analyzováno: {{processed}}",
+    "finalizingAnalysis": "Dokončování analýzy...",
+    "botsFound": "Nalezení pravděpodobní boti: {{count}}",
+    "noBotsFound": "Nebyli nalezeni žádní pravděpodobní boti",
+    "noBotsDetected": "Nebyli zjištěni žádní boti.",
+    "errorRetry": "Chyba – zkusit znovu",
+    "errorDuringScan": "Chyba během prohledávání.",
+    "minBotScore": "Minimální skóre bota: <span id=\"rovalra-score-value\">50</span>",
+    "scoreImpact": "Přibližný počet členů, kteří budou vybráni: <span id=\"rovalra-score-ban-count\">0</span>.",
+    "confirm": "Potvrdit",
+    "banKickByScore": "Zabanovat/vyhodit podle skóre",
+    "confirmCount": "Potvrdit ({{count}})"
+  },
+  "revertLogo": {
+    "haveFun": "Bav se!",
+    "close": "Zavřít",
+    "robloxExperience": "Hra na Robloxu",
+    "unknownExperience": "Neznámá hra",
+    "serverId": "ID serveru:",
+    "privateServer": "Soukromý server",
+    "owner": "Vlastník:",
+    "version": "Verze:",
+    "uptime": "Doba běhu:",
+    "rcc": "RCC:",
+    "serverChannel": "Kanál serveru:",
+    "production": "Produkční",
+    "launchingRoblox": "Spouštění Robloxu",
+    "downloadRoblox": "Stáhnout Roblox",
+    "thanksDownloading": "Díky za stažení Robloxu",
+    "downloadInstructions": "Pro instalaci Robloxu postupuj podle kroků níže. Stahování by mělo začít za pár sekund. Pokud nezačne, <a id=\"rovalra-restart-download\" href=\"#\" class=\"download-link-underline\">spusť ho znovu</a>.",
+    "installInstructions": "Pokyny k instalaci",
+    "step1": "Po stažení dvakrát klikni na soubor <b>RobloxPlayerInstaller.exe</b> ve složce Stažené soubory.",
+    "step2": "Pro instalaci aplikace dvakrát klikni na <b>RobloxPlayerInstaller</b>.",
+    "step3": "Podle pokynů nainstaluj Roblox do počítače.",
+    "step4": "Teď, když je nainstalovaný, se můžeš <a id=\"download-join-experience\" class=\"download-link-underline\" style=\"cursor: pointer;\">připojit do hry</a>.",
+    "mobileApp": "Nezapomeň na mobilní aplikaci",
+    "scanCode": "Naskenuj tento kód fotoaparátem telefonu a získej Roblox.",
+    "joiningServer": "Připojování k serveru...",
+    "errorParsingUrl": "Chyba při zpracování URL",
+    "findingUser": "Hledání uživatele...",
+    "fetchingServerInfo": "Získávání informací o serveru...",
+    "nonRootPlaceRestrictions": "Nelze se připojit: omezení u místa, které není hlavní.",
+    "waitingForRoblox": "Čekání na Roblox...",
+    "launching": "Spouštění..."
+  },
+  "createRoblox": {
+    "download": "Stáhnout",
+    "downloadMesh": "Stáhnout .mesh",
+    "downloadObj": "Stáhnout .obj",
+    "explorer": {
+      "button": "Průzkumník",
+      "title": "Průzkumník",
+      "loading": "Načítání...",
+      "selectInstance": "Vyber instanci a zobrazí se její vlastnosti",
+      "noProperties": "Žádné vlastnosti",
+      "viewSource": "Zobrazit zdrojový kód",
+      "closePreview": "Zavřít náhled",
+      "defaultDevice": "Výchozí (1280x720)",
+      "fitToWindow": "Přizpůsobit oknu",
+      "actualResolution": "Skutečné rozlišení",
+      "physicalSize": "Fyzická velikost",
+      "rotate": "Otočit",
+      "loadingPreview": "Načítání náhledu GUI...",
+      "searchInstances": "Hledat instance... (min. 2 znaky)",
+      "searchProperties": "Hledat vlastnosti...",
+      "previewGui": "Náhled GUI",
+      "togglePreviewVisibility": "Přepnout viditelnost v náhledu",
+      "noMatchingInstances": "Nebyly nalezeny žádné odpovídající instance",
+      "loadError": "Načtení se nezdařilo.",
+      "previewMesh": "Náhled meshe",
+      "previewImage": "Náhled obrázku",
+      "loadingImage": "Načítání obrázku...",
+      "imageLoadError": "Obrázek se nepodařilo načíst.",
+      "loadingMesh": "Načítání meshe...",
+      "meshLoadError": "Mesh se nepodařilo načíst.",
+      "imageTooltip": "Obrázek {{id}}",
+      "meshTooltip": "Mesh {{id}}",
+      "assetFallbackName": "Asset {{id}}",
+      "keypoints_one": "Klíčové body: {{count}}",
+      "keypoints_other": "Klíčové body: {{count}}",
+      "points_one": "Body: {{count}}",
+      "points_other": "Body: {{count}}",
+      "custom": "Vlastní",
+      "r15": "R15",
+      "r6": "R6",
+      "rigTooltip": "Přepnout mezi verzí této položky pro R15 (MeshPart) a R6 (klasickou)",
+      "previewAccessory": "Náhled doplňku",
+      "previewCamera": "Náhled kamery",
+      "loadingAccessory": "Načítání doplňku...",
+      "accessoryLoadError": "Doplněk se nepodařilo načíst.",
+      "viewThroughCamera": "Pohled kamerou {{name}}",
+      "freeCamera": "Volná kamera",
+      "showMore": "Zobrazit další: {{count}} (zbývá: {{total}})",
+      "copyName": "Kopírovat název",
+      "copyValue": "Kopírovat hodnotu",
+      "copied": "Zkopírováno!"
+    }
+  },
+  "priceFloor": {
+    "label": "Minimální cena:",
+    "status": "Cena této položky je {{status}} minimální ceny{{difference}}.",
+    "statusTypes": {
+      "above": "nad úrovní",
+      "below": "pod úrovní",
+      "at": "na úrovni"
+    },
+    "difference": " o {{diff}}",
+    "description": "Minimální cena je průběžně se měnící nejnižší cena, za kterou lze položku prodat."
+  },
+  "parentItem": {
+    "multipleBundles": "Tato položka je součástí více balíčků",
+    "multipleBundlesDescription": "Tato položka se pravděpodobně používá jako šablona a je součástí více balíčků.",
+    "partOfBundle": "Tato položka je součástí balíčku [{{bundleName}}]({{bundleUrl}})",
+    "viewingFromBundle": "Právě si prohlížíš položku z balíčku."
+  },
+  "rovalraBadges": {
+    "userVerified": "Uživatel má ověřenou totožnost dokladem.",
+    "userNotVerified": "Uživatel nemá ověřenou totožnost dokladem.",
+    "userAgeVerified": "Uživatel prošel ověřením věku.",
+    "userNotAgeVerified": "Uživatel neprošel ověřením věku.",
+    "userAgeVerificationMayBeInaccurate": "Tento údaj nemusí být přesný"
+  },
+  "earlyAccessPrograms": {
+    "title": "Programy předběžného přístupu",
+    "description": "Roblox provozuje některé vývojové, testovací programy a programy předběžného přístupu prostřednictvím komunit. Minulé programy předběžného přístupu jsou funkce nebo programy, které skončily nebo byly spuštěny.",
+    "developmentTitle": "Vývojové skupiny",
+    "currentTitle": "Aktuální předběžný přístup",
+    "currentEmpty": "Tento uživatel není v žádném aktuálním programu předběžného přístupu.",
+    "pastTitle": "Minulý předběžný přístup",
+    "rowMeta": "{{role}} · počet členů: {{members}}",
+    "error": "Programy tohoto uživatele se nepodařilo načíst!"
+  },
+  "friendRequestCards": {
+    "sent": "Odesláno"
+  },
+  "friendRequestFilters": {
+    "title": "Filtry žádostí",
+    "filters": "Filtry",
+    "badgesTitle": "Odznaky",
+    "countsTitle": "Počty",
+    "joinedTitle": "Datum registrace",
+    "badges": {
+      "plus": "Roblox Plus",
+      "verified": "Ověření",
+      "admin": "Administrátor Robloxu"
+    },
+    "ranges": {
+      "mutuals": "Společní přátelé",
+      "friends": "Přátelé",
+      "followers": "Sledující",
+      "followings": "Sleduje"
+    },
+    "any": "Jakékoli",
+    "has": "Má",
+    "hasNot": "Nemá",
+    "min": "Min.",
+    "max": "Max.",
+    "from": "Od",
+    "to": "Do",
+    "reset": "Obnovit výchozí",
+    "apply": "Použít",
+    "accept": "Přijmout",
+    "ignore": "Ignorovat",
+    "loadMore": "Načíst další",
+    "loadingRequests": "Načítání žádostí... ({{count}})",
+    "checkingRequests": "Kontrola žádostí... {{progress}} %",
+    "loadFailed": "Žádosti o přátelství se nepodařilo načíst.",
+    "actionFailed": "Na žádost o přátelství se nepodařilo odpovědět.",
+    "minAboveMax": "Minimum nemůže být vyšší než maximum.",
+    "limitMax": "Podle tvých aktuálních žádostí o přátelství lze nastavit nejvýše {{max}}.",
+    "limitMin": "Podle tvých aktuálních žádostí o přátelství lze nastavit nejméně {{min}}.",
+    "filtersActive": "Filtry (aktivní: {{count}})",
+    "ascending": "Od nejnižších",
+    "newestFirst": "Od nejnovějších",
+    "oldestFirst": "Od nejstarších",
+    "sortTitle": "Řadit podle",
+    "descending": "Od nejvyšších",
+    "sort": {
+      "sent": "Datum odeslání",
+      "mutuals": "Společní přátelé",
+      "friends": "Přátelé",
+      "followers": "Sledující",
+      "followings": "Sleduje",
+      "joined": "Datum registrace"
+    },
+    "footer": {
+      "joined": "Registrace",
+      "mutuals": "Společní přátelé: {{count}}",
+      "friends": "Přátelé: {{count}}",
+      "followers": "Sledující: {{count}}",
+      "followings": "Sleduje: {{count}}",
+      "unknown": "Skryto"
+    }
+  },
+  "friendsSince": {
+    "friended": "Přátelé od",
+    "lastSeen": "Naposledy viděn(a)",
+    "age": "Věk",
+    "friendedVia": "Přátelství navázáno přes",
+    "originFrom": "Z",
+    "originSearch": "Vyhledávání",
+    "originInGame": "Ve hře",
+    "originProfile": "Profil",
+    "originQQContacts": "Kontakty QQ",
+    "originWeChatContacts": "Kontakty WeChat",
+    "originQrCode": "QR kód",
+    "originProfileShare": "Sdílení profilu",
+    "originPhoneContacts": "Kontakty v telefonu",
+    "originPeopleYouMayKnow": "Lidé, které možná znáš",
+    "originschoolmemberlist": "Seznam členů školy",
+    "originFriendLink": "Odkaz pro přátele",
+    "originSocialTabsPage": "Stránka sociálních karet",
+    "originUnknown": "Neznámé"
+  },
+  "lastPlayed": {
+    "together": "Nejčastěji spolu hráli"
+  },
+  "avatarDownload": {
+    "button": "Stáhnout avatara",
+    "title": "Stáhnout avatara",
+    "size": "Rozlišení:",
+    "downloadPortrait": "Portrét PNG",
+    "downloadBust": "Busta PNG",
+    "downloadAvatar": "Avatar PNG",
+    "downloading": "Stahování...",
+    "failed": "Avatara se nepodařilo stáhnout. Zkus to později."
+  },
+  "unfriend": {
+    "confirmUnfriend": "Potvrdit odebrání z přátel",
+    "confirmUnfriends": "Potvrdit odebrání z přátel",
+    "descriptionSingle": "Chystáš se odebrat 1 přítele. Tuto akci nelze vrátit zpět.",
+    "descriptionPlural": "Chystáš se odebrat přátele (počet: {{count}}). Tuto akci nelze vrátit zpět.",
+    "cancel": "Zrušit",
+    "unfriend": "Odebrat z přátel",
+    "unfriendCount": "Odebrat z přátel ({{count}})",
+    "unfriendCountAction": "Odebrat z přátel (počet: {{count}})",
+    "unfriendCountActionPlural": "Odebrat z přátel (počet: {{count}})",
+    "unfriending": "Odebírání z přátel...",
+    "bulkUnfriend": "Hromadné odebrání přátel",
+    "exitBulkMode": "Ukončit hromadný režim",
+    "successMessage": "Úspěšně odebraní přátelé: {{successCount}}/{{totalCount}}!"
+  },
+  "bulkBadgeRemover": {
+    "bulk": "Hromadné mazání odznaků",
+    "exit": "Ukončit hromadný režim",
+    "delete": "Smazat odznaky",
+    "deleteCount": "Smazat odznaky ({{count}})",
+    "confirmTitle": "Potvrdit smazání odznaků",
+    "finalTitle": "Opravdu si to přeješ?",
+    "finalDescription": "Tímto se z tvého inventáře trvale smažou odznaky (počet: {{count}}).",
+    "descriptionSingle": "Chystáš se ze svého inventáře smazat 1 odznak. Tuto akci nelze vrátit zpět.",
+    "descriptionPlural": "Chystáš se ze svého inventáře smazat odznaky (počet: {{count}}). Tuto akci nelze vrátit zpět.",
+    "deletingProgress": "Mazání odznaků... {{current}}/{{total}}",
+    "cancel": "Zrušit",
+    "success": "Smazané odznaky: {{successCount}}/{{totalCount}}."
+  },
+  "blockUser": {
+    "block": "Zablokovat",
+    "unblock": "Odblokovat",
+    "blockTitle": "Zablokovat uživatele {{username}}",
+    "unblockTitle": "Odblokovat uživatele {{username}}",
+    "blockTitleGeneric": "Zablokovat uživatele",
+    "unblockTitleGeneric": "Odblokovat uživatele",
+    "blockMessage": "Už ti nebude moct posílat nabídky obchodu. Existující nabídky budeš moct odmítnout, ale nebudeš je moct přijmout ani na ně poslat protinabídku.",
+    "unblockMessage": "Bude ti moct znovu posílat nabídky obchodu a ty budeš moct existující nabídky přijmout nebo na ně poslat protinabídku.",
+    "cancel": "Zrušit"
+  },
+  "unfriendDetector": {
+    "title_one": "Zjištěno odebrání z přátel",
+    "title_other": "Zjištěna odebrání z přátel",
+    "description_one": "Tento přítel si tě od tvého posledního hraní odebral:",
+    "description_other": "Přátelé, kteří si tě od tvého posledního hraní odebrali (počet: {{count}}):",
+    "viewProfile": "Zobrazit profil uživatele {{name}}",
+    "dismiss": "Zavřít"
+  },
+  "leaveGroups": {
+    "confirmLeave": "Potvrdit odchod",
+    "confirmLeaves": "Potvrdit odchody",
+    "descriptionSingle": "Chystáš se opustit 1 komunitu. Tuto akci nelze vrátit zpět.",
+    "descriptionPlural": "Chystáš se opustit komunity (počet: {{count}}). Tuto akci nelze vrátit zpět.",
+    "cancel": "Zrušit",
+    "leave": "Odejít",
+    "leaveCount": "Odejít ({{count}})",
+    "leaveCountAction": "Opustit komunity (počet: {{count}})",
+    "leaveCountActionPlural": "Opustit komunity (počet: {{count}})",
+    "leaving": "Opouštění...",
+    "bulkLeave": "Hromadný odchod",
+    "exitBulkMode": "Ukončit hromadný režim",
+    "successMessage": "Úspěšně opuštěné komunity: {{successCount}}/{{totalCount}}!"
+  },
+  "pendingGroups": {
+    "joined": "Členství",
+    "pending": "Čekající",
+    "loading": "Načítání čekajících komunit...",
+    "empty": "Nemáš žádné čekající žádosti o vstup do komunity.",
+    "loadFailed": "Čekající komunity se nepodařilo načíst."
+  },
+  "purchasePrompt": {
+    "balanceAfter": "Tvůj zůstatek po této transakci bude"
+  },
+  "recentlyViewed": {
+    "title": "Nedávno zobrazené",
+    "clear": "Vymazat",
+    "remove": "Odebrat",
+    "cheaper": "O {{value}} Robuxů levnější než při tvém zobrazení",
+    "pricier": "O {{value}} Robuxů dražší než při tvém zobrazení",
+    "offSale": "Staženo z prodeje",
+    "backOnSale": "Opět v prodeji"
+  },
+  "heroUnits": {
+    "ends": "Končí"
+  },
+  "rovalraAds": {
+    "ad": "Reklama",
+    "tooltip": "Tato položka je reklama RoValra, kterou RoValra přidala do tvých doporučení. Můžeš ji vypnout v nastavení RoValra. NENÍ přizpůsobená tvé osobě. Zatím je experimentální."
+  },
+  "tradeRecentItems": {
+    "offer": "Nedávno nabízené",
+    "request": "Nedávno požadované",
+    "clear": "Vymazat"
+  },
+  "tradeQuickActions": {
+    "minValue": "Min. hodnota, kterou dávají",
+    "hideLosses": "Skrýt ztrátové",
+    "bulkTitle": "Hromadná akce",
+    "bulkHint": "Odmítne všechny přijaté nabídky obchodu, při kterých ztrácíš hodnotu. Nejdřív ji musíš potvrdit.",
+    "declineLosses": "Odmítnout ztrátové obchody",
+    "loadingTrades": "Načítání přijatých obchodů...",
+    "checking": "Kontrola obchodů {{done}}/{{total}}...",
+    "noLosses": "Nebyly nalezeny žádné ztrátové přijaté obchody",
+    "confirmTitle": "Odmítnout ztrátové obchody",
+    "confirmMessage": "Počet přijatých obchodů se ztrátou hodnoty: {{count}} z {{total}} (celková hodnota: {{value}}). Odmítnout všechny? Tuto akci nelze vrátit zpět.",
+    "declineConfirm": "Odmítnout",
+    "declining": "Odmítání {{done}}/{{total}}...",
+    "declined": "Odmítnuté obchody: {{count}}",
+    "declinedWithFailures": "Odmítnuté obchody: {{count}}, neúspěšné: {{failed}}"
+  },
+  "time": {
+    "justNow": "právě teď",
+    "secondsAgo": "před {{count}} s",
+    "minutesAgo": "před {{count}} min",
+    "hoursAgo": "před {{count}} h",
+    "daysAgo": "před {{count}} d",
+    "weeksAgo": "před {{count}} týd.",
+    "monthsAgo": "před {{count}} měs.",
+    "yearsAgo": "před {{count}} r.",
+    "secondsFromNow": "za {{count}} s",
+    "minutesFromNow": "za {{count}} min",
+    "hoursFromNow": "za {{count}} h",
+    "daysFromNow": "za {{count}} d",
+    "weeksFromNow": "za {{count}} týd.",
+    "monthsFromNow": "za {{count}} měs.",
+    "yearsFromNow": "za {{count}} r.",
+    "months": {
+      "jan": "led",
+      "feb": "úno",
+      "mar": "bře",
+      "apr": "dub",
+      "may": "kvě",
+      "jun": "čvn",
+      "jul": "čvc",
+      "aug": "srp",
+      "sep": "zář",
+      "oct": "říj",
+      "nov": "lis",
+      "dec": "pro"
+    }
+  },
+  "privateGames": {
+    "tabs": {
+      "about": "O hře",
+      "store": "Obchod",
+      "servers": "Servery"
+    },
+    "servers": {
+      "title": "Tvoje soukromé servery",
+      "description": "Hraj ve vlastním prostoru, sám nebo s lidmi, které pozveš",
+      "friendsTitle": "Servery, na kterých jsou tvoji přátelé",
+      "publicTitle": "Ostatní servery",
+      "privateServer": "Soukromý server",
+      "players": "{{playing}} z maximálně {{maxPlayers}} hráčů",
+      "join": "Připojit se",
+      "loadMore": "Načíst další",
+      "loading": "Načítání serverů...",
+      "noServers": "Nebyly nalezeny žádné servery.",
+      "loadError": "Servery se nepodařilo načíst.",
+      "ownerAvatar": "Vlastník serveru",
+      "playerAvatar": "Hráč",
+      "morePlayers": "+{{count}}",
+      "friendsServer": "Server přátel",
+      "publicServer": "Veřejný server",
+      "friendsInServer": "Přátelé: {{names}}",
+      "serverId": "ID: {{id}}"
+    },
+    "by": "Od",
+    "verifiedBadge": "Ikona ověřovacího odznaku",
+    "maturity": "Věkové hodnocení obsahu: {{rating}}",
+    "promotionalImage": "Propagační obrázek č. {{index}} pro hru {{name}}",
+    "socialLinks": "Odkazy na sociální sítě",
+    "privateExperience": "Soukromá hra",
+    "experienceIsPrivate": "Tato hra je soukromá.",
+    "unknown": "Neznámé",
+    "rovalraNotice": "Tuto stránku vidí jen uživatelé RoValra.",
+    "unavailable": "Nedostupné",
+    "favorite": {
+      "add": "Přidat do oblíbených",
+      "remove": "Odebrat z oblíbených",
+      "favorited": "V oblíbených",
+      "favorite": "Oblíbit"
+    },
+    "notify": {
+      "tooltip": "Zapnout oznámení",
+      "label": "Upozorňovat"
+    },
+    "description": {
+      "title": "Popis",
+      "noDescription": "Popis není k dispozici."
+    },
+    "stats": {
+      "active": "Aktivní",
+      "favorites": "Oblíbení",
+      "visits": "Návštěvy",
+      "maxPlayers": "Max. hráčů",
+      "genre": "Žánr",
+      "subgenre": "Podžánr",
+      "created": "Vytvořeno",
+      "updated": "Aktualizováno",
+      "voiceChat": "Hlasový chat",
+      "supported": "Podporováno",
+      "unsupported": "Nepodporováno"
+    },
+    "reportAbuse": "Nahlásit zneužití",
+    "badges": {
+      "title": "Odznaky",
+      "noBadges": "Zatím žádné odznaky",
+      "rarity": "Vzácnost",
+      "wonYesterday": "Získáno včera",
+      "wonEver": "Získáno celkem"
+    },
+    "subscriptions": {
+      "title": "Předplatná",
+      "subscribe": "Předplatit"
+    },
+    "passes": {
+      "title": "Passy",
+      "showOffSale": "Zobrazit mimo prodej",
+      "noPasses": "Nejsou dostupné žádné passy",
+      "offSale": "Mimo prodej",
+      "owned": "Vlastněno",
+      "buy": "Koupit"
+    },
+    "disabled": "Zobrazování soukromých a moderovaných her je vypnuté",
+    "disabledDescription": "Pro zobrazení soukromých a moderovaných her zapni toto nastavení:",
+    "disabledLinkText": "Zobrazit soukromé a moderované hry",
+    "products": {
+      "title": "Produkty",
+      "buy": "Koupit"
+    },
+    "moderated": "Moderováno"
+  },
+  "gamePassViewer": {
+    "type": "Typ",
+    "typeValue": "Pass",
+    "productId": "ID produktu",
+    "price": "Cena",
+    "owned": "Vlastněno",
+    "ownedItem": "Vlastněná položka",
+    "free": "Zdarma",
+    "ownedNotice": "Tuto položku máš ve svém inventáři.",
+    "inventory": "Inventář",
+    "by": "Od",
+    "usePassIn": "Tento pass použij ve hře:",
+    "rovalraNoticeDescription": "Tento game pass je neaktivní a kvůli omezením Robloxu ho nelze koupit. Může to souviset se stářím účtu nebo viditelností hry."
+  },
+  "hiddenCatalog": {
+    "by": "Od",
+    "price": "Cena",
+    "type": "Typ",
+    "description": "Popis",
+    "created": "Vytvořeno",
+    "updated": "Aktualizováno",
+    "limited": "Limitovaná",
+    "limitedYes": "Limited",
+    "limitedUnique": "Limited U",
+    "quantity": "Množství",
+    "offSale": "Mimo prodej",
+    "free": "Zdarma",
+    "ownedItem": "Vlastněná položka",
+    "unnamed": "Nepojmenovaná položka",
+    "unknownCreator": "Neznámý",
+    "unknownType": "Neznámý",
+    "bundle": "Balíček",
+    "verifiedBadge": "Ikona ověřovacího odznaku",
+    "hiddenTitle": "Tato položka je skrytá",
+    "hiddenDescription": "Tato položka je na tržišti skrytá. Tuto stránku vidí jen uživatelé RoValra.",
+    "moderatedTitle": "Tato položka je moderovaná",
+    "moderatedDescription": "Tuto položku moderoval Roblox. Tuto stránku vidí jen uživatelé RoValra."
+  },
+  "playabilityStatus": {
+    "0": "Tato hra není dostupná",
+    "1": "Tuto hru lze hrát",
+    "2": "Hosté se k této hře nemohou připojit",
+    "3": "Tato hra byla moderována, protože porušila Zásady komunity Robloxu",
+    "4": "Tato hra je nesprávně nastavená",
+    "5": "Tato hra je soukromá",
+    "6": "K této hře se mohou připojit jen přátelé",
+    "7": "K této hře se mohou připojit jen členové komunity",
+    "8": "Tato hra je na tvém zařízení omezená",
+    "9": "Tato hra se prověřuje, protože mohla porušit Zásady komunity Robloxu",
+    "10": "Pro hraní je potřeba nákup",
+    "11": "Tvůj účet je omezený",
+    "12": "Tato hra je dočasně nedostupná",
+    "13": "Tato hra nemá žádnou publikovanou verzi",
+    "14": "Tato hra je zablokovaná kvůli dodržování předpisů",
+    "15": "Tato hra není dostupná ve tvém regionu",
+    "16": "Tato hra je zablokovaná kvůli dodržování regionálních předpisů",
+    "17": "Tato hra je omezená rodičovskou kontrolou",
+    "18": "Tato hra je zablokovaná rodičovskou kontrolou",
+    "19": "Tato hra má věkové omezení",
+    "20": "Pro hry 18+ je potřeba ověření",
+    "21": "Pro hraní je potřeba nákup",
+    "22": "Na tomto zařízení je nákup omezený",
+    "23": "Tato hra nemá hodnocení",
+    "24": "Tato hra má věkové omezení podle popisu obsahu",
+    "25": "Tato hra byla moderována kvůli nepřesnému věkovému hodnocení obsahu.",
+    "unknown": "Tato hra není dostupná"
+  },
+  "bannedUsers": {
+    "connections": "Přátelé",
+    "followers": "Sledující",
+    "following": "Sleduje",
+    "about": "Informace",
+    "creations": "Tvorba",
+    "experiences": "Hry",
+    "bannedStatus": "Zabanován",
+    "seeAll": "Zobrazit vše",
+    "hiddenUser": "Skrytý uživatel",
+    "communities": "Komunity",
+    "badges": "Odznaky",
+    "noExperiences": "Tento uživatel nemá žádné veřejné hry.",
+    "favorites": "Oblíbené",
+    "joinedDate": "Datum registrace",
+    "store": "Obchod",
+    "members": "Členové",
+    "accountForgotten": "Zapomenutý účet",
+    "likelyDeactivated": "Tento uživatel nejspíš deaktivoval svůj účet a možná není zabanovaný"
+  },
+  "copyId": {
+    "copyId": "Kopírovat ID ({{type}})",
+    "copyUniverseId": "Kopírovat Universe ID",
+    "types": {
+      "bundle": "Balíček",
+      "asset": "Asset",
+      "gamePass": "Game pass",
+      "badge": "Odznak",
+      "community": "Komunita",
+      "event": "Událost",
+      "developerProduct": "Vývojářský produkt",
+      "place": "Místo",
+      "universe": "Universe",
+      "user": "Uživatel"
+    }
+  },
+  "viewid": {
+    "viewId": "Zobrazit ID",
+    "popup": {
+      "title": "ID položek",
+      "button": {
+        "copy": "Kopírovat data",
+        "copyMd": "Kopírovat data jako Markdown"
+      }
+    }
+  },
+  "friendsListOverlay": {
+    "title": "Přátelé, kteří hrají {{gameName}}",
+    "join": "Připojit se"
+  },
+  "friendUsernames": {
+    "ariaLabel": "Uživatelské jméno: @{{username}}",
+    "nameWithUsername": "{{displayName}} (@{{username}})"
+  },
+  "robloxAdminBadges": {
+    "badge": "Administrátor Robloxu"
+  },
+  "placeVisits": {
+    "label": "Návštěvy míst: {{count}}",
+    "tooltip": "Celkový počet návštěv míst komunity"
+  },
+  "groupFundsPill": {
+    "label": "Prostředky: {{count}}",
+    "tooltip": "Prostředky komunity",
+    "privateTooltip": "Tyto prostředky nejsou veřejné. RoValra ti je zobrazuje kvůli tvé roli.",
+    "roleTooltip": "RoValra ti tyto prostředky zobrazuje kvůli tvé roli."
+  },
+  "groups": {
+    "createdLabel": "Vytvořeno",
+    "joinedLabel": "Členem od",
+    "unknown": "Neznámé",
+    "hidden": "Skryto",
+    "hiddenTooltip": "Tato komunita skrývá seznam členů, takže data připojení vidí jen její členové."
+  },
+  "statusBubble": {
+    "imageLabel": "Obrázek stavu",
+    "decalId": "ID decalu",
+    "removeImage": "Odebrat obrázek",
+    "decalNotFound": "Decal s tímto ID se nepodařilo najít.",
+    "tier3Perk": "Obrázky stavu jsou výhodou pro dárce 3. úrovně",
+    "clickToReport": "Klikni a nahlas",
+    "imageThumbnail": "Miniatura: {{name}}",
+    "imageSaveFailed": "Stav byl uložen, ale obrázek stavu se nepodařilo změnit."
+  },
+  "showcase": {
+    "tab": "Vitrína",
+    "favoriteGame": "Oblíbená hra",
+    "favoriteGroup": "Oblíbená komunita",
+    "favoriteDecal": "Umělecká vitrína",
+    "chooseGame": "Vyber hru, kterou chceš vystavit na profilu.",
+    "noFeaturedGame": "Zatím žádná vystavená hra. :C",
+    "chooseGroup": "Vyber komunitu, kterou chceš vystavit na profilu.",
+    "noFeaturedGroup": "Zatím žádná vystavená komunita. :,(",
+    "chooseDecal": "Zadej ID decalu a vystav obrázek na profilu.",
+    "noFeaturedDecal": "Zatím žádný vystavený obrázek. :C",
+    "searchGame": "Vyhledej hru k vystavení",
+    "searchGroup": "Vyhledej komunitu k vystavení",
+    "clearGame": "Odebrat oblíbenou hru",
+    "clearGroup": "Odebrat oblíbenou komunitu",
+    "gameOptions": "Možnosti oblíbené hry",
+    "groupOptions": "Možnosti oblíbené komunity",
+    "decalId": "ID decalu",
+    "decalImageOptions": "Možnosti obrázku",
+    "openImagePage": "Otevřít stránku obrázku",
+    "report": "Nahlásit",
+    "clearDecal": "Odebrat obrázek",
+    "by": "Od",
+    "maturity": "Věkové hodnocení obsahu",
+    "maturityUnavailable": "Věkové hodnocení obsahu není dostupné",
+    "members": "Počet členů: {{count}}",
+    "noResultsGame": "Hru se nepodařilo najít.",
+    "noResultsGroup": "Komunitu se nepodařilo najít.",
+    "unknownExperience": "Neznámá hra",
+    "unknownCommunity": "Neznámá komunita",
+    "verifiedBadge": "Ikona ověřovacího odznaku"
+  },
+  "profileCustomization": {
+    "pill": "Přizpůsobení",
+    "pillTooltip": "Změň si rámečky avatara a profilové rámy.",
+    "title": "Přizpůsobení profilu",
+    "tabBorders": "Rámečky avatarů",
+    "tabFrames": "Profilové rámy",
+    "currentPreview": "Náhled aktuálního výběru",
+    "unequip": "Sundat",
+    "unequipTooltip": "Kliknutím tento rámeček sundáš",
+    "equip": "Nasadit",
+    "equipTooltip": "Nasadit tento rámeček",
+    "equipped": "Nasazeno",
+    "getMore": "Získat další",
+    "owned": "Vlastněné",
+    "unowned": "Nevlastněné",
+    "unownedTooltip": "Tento rámeček zatím nevlastníš.",
+    "all": "Vše",
+    "new": "Nové",
+    "static": "STATICKÉ",
+    "animated": "ANIMOVANÉ",
+    "free": "Zdarma",
+    "noBorders": "Nebyly nalezeny žádné rámečky.",
+    "noBordersInTab": "Na této kartě nejsou žádné rámečky.",
+    "noFrames": "Nebyly nalezeny žádné profilové rámy.",
+    "noFramesInTab": "Na této kartě nejsou žádné profilové rámy.",
+    "none": "Žádný",
+    "failedToLoad": "Tvoje rámečky se nepodařilo načíst. Zkus to prosím později."
+  },
+  "profileFrame": {
+    "storeTitle": "Obchod s profilovými rámy",
+    "storeDesc": "Profilové rámy obklopují celé zobrazení avatara na tvém profilu. Nákupem rámů přímo podpoříš RoValra i umělce a nákup se započítá do tvé úrovně dárce. Profilové rámy nejsou součástí odměny za 3. úroveň dárce, ta zahrnuje jen rámečky avatarů.",
+    "tabBorders": "Rámečky avatarů",
+    "tabFrames": "Profilové rámy",
+    "loading": "Načítání profilových rámů...",
+    "currentPreview": "Náhled aktuálního profilového rámu",
+    "all": "Vše",
+    "new": "Nové",
+    "static": "STATICKÉ",
+    "animated": "ANIMOVANÉ",
+    "equip": "Nasadit",
+    "equipTooltip": "Nasadit tento profilový rám",
+    "equipped": "Nasazeno",
+    "unequipTooltip": "Kliknutím tento profilový rám sundáš",
+    "unequip": "Sundat",
+    "buy": "Koupit",
+    "buyFor": "Koupit za {{price}}",
+    "viewItem": "Zobrazit položku",
+    "buyTooltip": "Koupit tento profilový rám",
+    "preview": "Náhled",
+    "previewTooltip": "Vyzkoušej si tento rám na svém profilu, dokud stránku neobnovíš",
+    "previewOnProfile": "Náhled na profilu",
+    "previewBanner": "Náhled rámu {{frame}}. Vidíš ho jen ty a po obnovení stránky zmizí.",
+    "backToStore": "Zpět do obchodu",
+    "owned": "Vlastněno",
+    "ownedTooltip": "Tento profilový rám vlastníš!",
+    "free": "Zdarma",
+    "freeTooltip": "Tento profilový rám si můžeš nasadit zdarma.",
+    "localOnly": "Uloženo lokálně",
+    "localOnlyTooltip": "RoValra zatím nemohla tento rám uložit k tvému účtu, takže ho vidíš jen ty v tomto prohlížeči.",
+    "noFrames": "Nejsou dostupné žádné profilové rámy.",
+    "noFramesInTab": "Na této kartě nejsou žádné profilové rámy.",
+    "failedToLoad": "Profilové rámy se nepodařilo načíst. Zkus to prosím později."
+  },
+  "profileNotes": {
+    "ariaLabel": "Soukromá poznámka k profilu",
+    "heading": "Poznámka (vidíš ji jen ty)",
+    "headingTooltip": "Tato poznámka je uložená jen v tomto prohlížeči a nikdy se neposílá Robloxu ani RoValra.",
+    "addNote": "Kliknutím přidáš poznámku",
+    "editAriaLabel": "Upravit soukromou poznámku k profilu",
+    "addAriaLabel": "Přidat soukromou poznámku k profilu",
+    "displayTooltip": "Kliknutím poznámku upravíš. Poznámky se ukládají jen v tomto prohlížeči.",
+    "inputPlaceholder": "Přidej soukromou poznámku",
+    "inputTooltip": "Uloží se po kliknutí mimo pole. Klávesou Escape úpravu zrušíš, zkratkou Ctrl+Enter uložíš."
+  },
+  "profilePronouns": {
+    "label": "Zájmena",
+    "ariaLabel": "Zájmena: {{pronouns}}"
+  },
+  "followsYou": {
+    "label": "Sleduje tě"
+  },
+  "profileEdit": {
+    "featuresTitle": "Funkce RoValra",
+    "profilePronouns": "Zájmena na profilu",
+    "profileBadges": "Profilové odznaky",
+    "pronounsPlaceholder": "Zadej svá zájmena",
+    "donatorPerks": "Výhody pro dárce",
+    "usernameCustomizations": "Úpravy uživatelského jména"
+  },
+  "profile": {
+    "socialLinks": "Odkazy na sociální sítě",
+    "currencyTransfer": "Poslat Robuxy",
+    "currencyTransferConfirmation": "Otevře se klient Robloxu, ve kterém můžeš poslat Robuxy.",
+    "openClient": "Otevřít klienta"
+  },
+  "animations": {
+    "idle": "Nečinnost",
+    "walk": "Chůze",
+    "fall": "Pád",
+    "climb": "Šplhání",
+    "run": "Běh",
+    "jump": "Skok",
+    "swim": "Plavání"
+  },
+  "itemRender": {
+    "renderOptions": "Možnosti vykreslení",
+    "darkLighting": "Tmavé osvětlení",
+    "baseplate": "Základní deska",
+    "rotatePreview": "Otáčet náhled",
+    "itemOnly": "Zobrazit jen položku"
+  },
+  "freeBadgeQuota": {
+    "label": "Bezplatné odznaky",
+    "value": "Dnes zbývá: {{count}}",
+    "tooltip": "Počet odznaků, které tato hra ještě může vytvořit zdarma. Roblox povoluje 5 bezplatných odznaků na hru každých 24 hodin."
+  },
+  "groupFilters": {
+    "sort": {
+      "default": "Výchozí",
+      "az": "A–Z",
+      "za": "Z–A",
+      "newest": "Nejnovější",
+      "oldest": "Nejstarší"
+    },
+    "tooltip": "Řadit podle toho, kdy se uživatel připojil ke komunitě",
+    "view": {
+      "row": "Řádky",
+      "grid": "Mřížka"
+    }
+  },
+  "creatorStats": {
+    "ccu": "CCU",
+    "visits": "Návštěvy",
+    "members": "Členové",
+    "ccuTooltip": "Aktuální počet hráčů ve veřejných hrách vytvořených tímto uživatelem.",
+    "visitsTooltip": "Celkový počet návštěv veřejných her vytvořených tímto uživatelem.",
+    "membersTooltip": "Členové komunit, které tento uživatel vlastní."
+  },
+  "plus": {
+    "stats": {
+      "robux": "S Plus se ti podařilo ušetřit {{robux}}",
+      "percentOffSmall": "Položky ve hrách, avatary a další",
+      "percentOff": "Sleva {{percent}}",
+      "itemsBoughtSmall": "Položky koupené se slevou Plus",
+      "privateServersCreatedSmall": "Soukromé servery vytvořené zdarma",
+      "robuxSentSmall": "Robuxy poslané přátelům",
+      "delayNotice": "Všechny zde zobrazené údaje mají zpoždění 1 den"
+    },
+    "transferLimits": {
+      "dailyLimitLeft": "Zbývající denní limit",
+      "monthlyLimitLeft": "Zbývající měsíční limit",
+      "sentToday": "Dnes posláno",
+      "sentThisMonth": "Tento měsíc posláno",
+      "nextRefill": "Další doplnění",
+      "leftAfter": "Zbývá: {{amount}}",
+      "refillNote": "Každý převod se do měsíčního limitu počítá 30 dní, potom je možné tyto Robuxy v rámci limitu poslat znovu.",
+      "caption": "Denní limit je {{dailyLimit}}. Měsíční limit je {{monthlyLimit}}. Aktualizuje se každých 5 minut. Zbývající částky jsou odhady a nemusí být přesné."
+    },
+    "referral": {
+      "reward": "Získej 100 Robuxů zdarma a pomoz podpořit RoValra!",
+      "details": "Nárok mají jen noví uživatelé Roblox Plus. Když si předplatné pořídíš s doporučujícím kódem RoValra, dostane 100 Robuxů také RoValra.",
+      "button": "Předplatit s doporučujícím kódem RoValra"
+    },
+    "privateServerTooltip": {
+      "tooltipText": "Původní cena: <b>{{originalPrice}} Robuxů</b><br>Díky Roblox Plus se teď zobrazuje jako <b>Zdarma</b>."
+    },
+    "sendRobux": {
+      "profile": {
+        "button": "Poslat Robuxy",
+        "openInApp": "Otevřít v aplikaci"
+      },
+      "buyRobux": {
+        "deletedAccountTitle": "Robuxy nelze poslat",
+        "deletedAccountBody": "Účet tohoto uživatele byl smazán, nelze mu poslat Robuxy"
+      },
+      "popup": {
+        "shared": {
+          "title": "Poslat Robuxy",
+          "titleSilly": "poslat bobuxy :3",
+          "okBtn": "OK"
+        },
+        "step1": {
+          "robuxInputName": "Počet Robuxů k odeslání",
+          "mutedNotice": "Robuxy se posílají okamžitě a bez poplatků",
+          "minRobux": "Musíš poslat alespoň tolik Robuxů: {{robuxAmount}}",
+          "maxRobux": "Můžeš poslat nejvýše tolik Robuxů: {{robuxAmount}}",
+          "notEnoughRobux": "Nemáš dost Robuxů",
+          "nextBtn": "Další"
+        },
+        "step2": {
+          "sendBtn": "Odeslat",
+          "editBtn": "Upravit",
+          "mutedNotice": "Odeslání nelze zrušit. Může být potřeba ověření věku nebo souhlas rodiče.",
+          "transferErrorGeneric": "Došlo k neznámé chybě.",
+          "transferErrorNoMessage": "Došlo k neznámé chybě bez chybové zprávy",
+          "transferSuccessBody": "Převod proběhl úspěšně!",
+          "transferSuccessBodySilly": "převod dopadl dobře! hustý",
+          "transferSuccessOkBtnSilly": "electric boogaloo",
+          "userInfoFriendTime": "Přátelství vzniklo {{time, relativetime}}",
+          "userInfoMutualFriends_one": "Společní přátelé: {{count}}",
+          "userInfoMutualFriends_other": "Společní přátelé: {{count}}",
+          "userInfoJoin": "Registrace v roce {{year}}",
+          "paramPassedError": "Došlo k neznámé chybě! Zkontroluj konzoli a nahlas problém týmu RoValra."
+        },
+        "parentPerms": {
+          "askBtn": "Požádat",
+          "sendRobuxBody": "K posílání Robuxů potřebuješ svolení rodiče",
+          "receiveRobuxBody": "K přijímání Robuxů potřebuješ svolení rodiče",
+          "askTitle": "Žádost o svolení",
+          "askTitleSilly": "požádat rodiče o povolení",
+          "errorSending": "Došlo k neznámé chybě, zkontroluj konzoli a nahlas ji týmu RoValra",
+          "errorReceivingTitle": "Při přijímání Robuxů došlo k chybě",
+          "errorReceivingBody": "Došlo k neznámé chybě, možná byl tento převod Robuxů už přijat. Podrobnosti najdeš v konzoli.",
+          "errorReceivingOkBtnSilly": "jejda",
+          "successfulAskTitle": "Žádost odeslána",
+          "successfulAskTitleSilly": "dali jsme vědět tvým rodičům, připrav se...",
+          "successfulAskBody": "Žádost byla odeslána e-mailem tvým rodičům a zákonným zástupcům!",
+          "successfulAskOkBtnSilly": "jo, super, díky"
+        },
+        "plusNeeded": {
+          "body": "K posílání Robuxů bohužel potřebuješ Roblox Plus, je to součást tohoto předplatného.",
+          "bodySilly": "nemáš bobloc plus :c takže nemůžeš posílat lidem bobuxy, protože je potřeba 3:",
+          "buyPlusBtn": "Koupit Roblox Plus",
+          "buyPlusBtnSilly": "pořídit le bobloc plus c:",
+          "okBtnSilly": "ach jo, tak dobře :c"
+        }
+      }
+    }
+  },
+  "settingsCompat-settingChangeNote": {
+    "ui": {
+      "popup": {
+        "title": "Některá nastavení byla odstraněna nebo nahrazena"
+      },
+      "deleted": "Následující nastavení byla nedávno smazána, uzamčena nebo označena jako zastaralá:",
+      "replaced": "Následující nastavení byla nedávno nahrazena nebo změněna:"
+    }
+  },
+  "avatar": {
+    "gameOutfits": {
+      "button": "Herní outfity",
+      "title": "Outfity pro hry",
+      "hint": "Vyber outfit, který se nasadí při hraní hry s R6 nebo R15.",
+      "r6": "Hry s R6",
+      "r15": "Hry s R15",
+      "none": "Neměnit",
+      "gameTitle": "Outfit pro tuto hru",
+      "gameHint": "Přepíše outfit nastavený pro hry s R6 a R15.",
+      "useGlobal": "Použít můj výchozí"
+    },
+    "bodyColors": {
+      "addCustom": "Vybrat vlastní barvu",
+      "savedColor": "{{hex}}, odebereš kliknutím pravým tlačítkem",
+      "applyFailed": "Barvy těla se nepodařilo změnit. Zkus to za chvíli znovu."
+    },
+    "advanced": {
+      "button": "Pokročilé",
+      "title": "Pokročilý editor",
+      "loading": "Načítání...",
+      "credit": "Náhled v reálném čase vytvořen pomocí {{name}}",
+      "creditName": "RoAvatar",
+      "idle": {
+        "pause": "Pozastavit animaci nečinnosti",
+        "play": "Přehrát animaci nečinnosti"
+      },
+      "tabs": {
+        "assets": "Položky",
+        "scalable": "S nastavitelným měřítkem",
+        "thumbnails": "Miniatury"
+      },
+      "views": {
+        "free": "3D",
+        "avatar": "Celá postava",
+        "headshot": "Hlava"
+      },
+      "limits": {
+        "accessories": "Doplňky {{used}}/{{max}}",
+        "layered": "Vrstvené oblečení {{used}}/{{max}}"
+      },
+      "assets": {
+        "addPlaceholder": "Přidej položku podle názvu nebo ID assetu",
+        "noResults": "Tomuto názvu neodpovídají žádné vlastněné položky. ID assetu přidáš přímo klávesou Enter.",
+        "empty": "Nemáš na sobě žádné položky.",
+        "order": "Vrstva {{order}}",
+        "edit": "Upravit",
+        "remove": "Odebrat"
+      },
+      "asset": {
+        "back": "Zpět na položky",
+        "orderHint": "Vyšší vrstvy se nosí přes nižší.",
+        "order": "Vrstva",
+        "scale": "Měřítko",
+        "reset": "Obnovit výchozí",
+        "modes": {
+          "order": "Vrstva",
+          "scale": "Měřítko",
+          "position": "Pozice",
+          "rotation": "Otočení"
+        }
+      },
+      "thumbnails": {
+        "toggle": {
+          "Avatar": "Upravit miniaturu celé postavy",
+          "AvatarHeadShot": "Upravit miniaturu hlavy"
+        },
+        "hint": "Obě miniatury upravíš přepínáním mezi Celou postavou a Hlavou pod náhledem. Náhled celé postavy se mění živě. U hlavy se zobrazuje tvoje skutečná miniatura z Robloxu, která se změní, až ji Roblox po každé úpravě znovu vytvoří.",
+        "emote": "Emote",
+        "emotePlaceholder": "Nastav emote podle ID assetu",
+        "removeEmote": "Odebrat emote",
+        "noEmotes": "Nevlastníš žádné emoty.",
+        "fieldOfViewDeg": "Zorné pole",
+        "yRotDeg": "Otočení",
+        "distanceScale": "Vzdálenost",
+        "reset": "Obnovit miniaturu",
+        "updating": "Čeká se, až Roblox aktualizuje miniaturu..."
+      },
+      "errors": {
+        "alreadyWearing": "Tuto položku už máš na sobě.",
+        "notWearable": "Tuto položku nelze nosit.",
+        "layeredLimit": "Máš na sobě maximální počet kusů vrstveného oblečení. Pro přidání dalšího nějaký odeber.",
+        "accessoryLimit": "Máš na sobě maximální počet doplňků. Pro přidání dalšího nějaký odeber.",
+        "invalidAssetId": "Zadej platné ID assetu.",
+        "assetNotFound": "Tuto položku se nepodařilo najít.",
+        "notOwned": "Tuto položku nevlastníš.",
+        "notEmote": "Tato položka není emote.",
+        "invalidAssets": "Roblox nepovolil tyto položky: {{names}}",
+        "add": "Položku se nepodařilo přidat. Zkus to za chvíli znovu.",
+        "remove": "Položku se nepodařilo odebrat. Zkus to za chvíli znovu.",
+        "update": "Položku se nepodařilo upravit. Zkus to za chvíli znovu.",
+        "thumbnail": "Miniaturu se nepodařilo změnit. Zkus to za chvíli znovu.",
+        "loadAvatar": "Avatara se nepodařilo načíst.",
+        "preview": "3D náhled nelze na tomto zařízení spustit."
+      },
+      "scalable": {
+        "hint": "Položky, které máš na sobě a u kterých lze měnit měřítko, pozici a otočení. Kliknutím na položku ji upravíš.",
+        "searchPlaceholder": "Hledat mezi nasazenými upravitelnými položkami",
+        "all": "Vše",
+        "count_one": "Počet položek: {{formatted}}",
+        "count_other": "Počet položek: {{formatted}}",
+        "none": "Nemáš na sobě žádné upravitelné položky. Upravovat lze klobouky a doplňky na obličej, krk, ramena, přední a zadní stranu těla.",
+        "types": {
+          "Hat": "Klobouky",
+          "HairAccessory": "Vlasy",
+          "FaceAccessory": "Obličej",
+          "NeckAccessory": "Krk",
+          "ShoulderAccessory": "Ramena",
+          "FrontAccessory": "Přední strana",
+          "BackAccessory": "Záda",
+          "WaistAccessory": "Pas"
+        },
+        "noMatches": "Hledání neodpovídají žádné nasazené upravitelné položky."
+      }
+    }
+  },
+  "pinnedFriends": {
+    "pin": "Připnout nahoru",
+    "unpin": "Odepnout"
+  },
+  "channelOverlay": {
+    "title": "Kanál",
+    "collapse": "Sbalit překryv kanálu",
+    "hide": "Skrýt překryv, znovu ho otevřeš klávesou F2",
+    "live": "LIVE",
+    "unknown": "Čekání na nastavení klienta...",
+    "change": "Změnit kanál",
+    "placeholder": "LIVE nebo název kanálu",
+    "apply": "Použít",
+    "reset": "Obnovit výchozí"
+  },
+  "serverLocationOverlay": {
+    "title": "Umístění serveru",
+    "collapse": "Sbalit překryv umístění serveru",
+    "hide": "Skrýt překryv, znovu ho otevřeš klávesou F3",
+    "waiting": "Připoj se do hry a uvidíš, kde se nachází její server.",
+    "location": "Umístění",
+    "version": "Verze serveru",
+    "channel": "Kanál serveru",
+    "unknown": "Neznámé",
+    "unknownLocation": "Neznámé umístění serveru",
+    "production": "Produkční",
+    "appName": "RoValra",
+    "dismiss": "Zavřít",
+    "toastDetails": "Verze {{version}} · {{channel}}"
+  },
+  "debugOverlay": {
+    "title": "Ladění RoValra",
+    "popout": "Otevřít v samostatném okně",
+    "collapse": "Sbalit ladicí překryv",
+    "hide": "Skrýt ladicí překryv",
+    "performance": {
+      "title": "Výkon",
+      "fps": "FPS",
+      "frameTime": "Doba snímku prům. / max.",
+      "frameLow": "1% low",
+      "jank": "Trhané snímky",
+      "loopLag": "Zpoždění smyčky prům. / max.",
+      "longTasks": "Dlouhé úlohy",
+      "blocking": "Doba blokování",
+      "longFrames": "Dlouhé snímky",
+      "jsHeap": "Halda JS využito / celkem / max.",
+      "domNodes": "Uzly DOM",
+      "uptime": "Doba běhu překryvu"
+    },
+    "vitals": {
+      "title": "Web Vitals",
+      "fcp": "FCP",
+      "lcp": "LCP",
+      "cls": "CLS",
+      "inp": "Nejpomalejší interakce"
+    },
+    "loading": {
+      "title": "Načítání",
+      "readyState": "Stav připravenosti",
+      "navType": "Navigace",
+      "protocol": "Protokol",
+      "redirect": "Přesměrování",
+      "dns": "DNS",
+      "connect": "Připojení",
+      "ttfb": "TTFB",
+      "download": "Stahování",
+      "domInteractive": "DOM interactive",
+      "domContentLoaded": "DOMContentLoaded",
+      "load": "Load",
+      "documentSize": "Velikost dokumentu",
+      "pageWeight": "Velikost stránky",
+      "requests": "Požadavky",
+      "cacheHit": "Zásahy mezipaměti",
+      "slowest": "Nejpomalejší",
+      "largest": "Největší"
+    },
+    "resources": {
+      "title": "Zdroje",
+      "scripts": "Skripty",
+      "styles": "Styly",
+      "images": "Obrázky",
+      "fetchXhr": "Fetch / XHR",
+      "iframes": "Iframy",
+      "other": "Ostatní"
+    },
+    "requests": {
+      "title": "Požadavky RoValra",
+      "inFlight": "Probíhající",
+      "total": "Celkem",
+      "failed": "Neúspěšné",
+      "avgLatency": "Prům. odezva",
+      "lastRequest": "Poslední požadavek",
+      "lastFailure": "Poslední selhání"
+    },
+    "graphics": {
+      "title": "Grafika / 3D",
+      "glContexts": "Kontexty WebGL aktivní / vytvořené",
+      "glSizes": "Velikosti pláten WebGL",
+      "glPixels": "Pixely WebGL",
+      "canvases": "Prvky canvas",
+      "videos": "Prvky video",
+      "imageElements": "Prvky image",
+      "svgs": "Prvky SVG"
+    },
+    "display": {
+      "title": "Zobrazovaná oblast",
+      "viewport": "Zobrazovaná oblast",
+      "pixelRatio": "Poměr pixelů",
+      "scroll": "Posun / výška stránky"
+    },
+    "storage": {
+      "title": "Úložiště",
+      "origin": "Úložiště webu",
+      "localStorage": "localStorage",
+      "sessionStorage": "sessionStorage",
+      "cookies": "Soubory cookie",
+      "extStorage": "Úložiště RoValra"
+    },
+    "errors": {
+      "title": "Chyby",
+      "jsErrors": "Chyby skriptů",
+      "rejections": "Nezachycená zamítnutí",
+      "consoleErrors": "console.error",
+      "consoleWarns": "console.warn",
+      "lastError": "Poslední chyba"
+    },
+    "page": {
+      "title": "Stránka",
+      "pageTitle": "Titulek",
+      "url": "URL",
+      "referrer": "Odkazující stránka",
+      "charset": "Znaková sada",
+      "visibility": "Viditelnost",
+      "focus": "Má fokus",
+      "compat": "Režim kompatibility",
+      "lang": "Jazyk",
+      "theme": "Motiv Robloxu",
+      "userId": "ID uživatele",
+      "csrf": "CSRF token"
+    },
+    "rovalra": {
+      "title": "RoValra",
+      "version": "Verze",
+      "extensionId": "ID rozšíření",
+      "manifest": "Manifest",
+      "path": "Cesta"
+    },
+    "values": {
+      "worst": "{{count}} (nejhorší: {{time}})",
+      "keys": "Počet klíčů: {{count}}, {{size}}",
+      "seconds": "{{count}} s"
+    }
+  },
+  "richLinks": {
+    "by": "Od {{name}}",
+    "members": "Členové: {{count}}",
+    "playing": "Hrající: {{count}}",
+    "visits": "Návštěvy: {{count}}",
+    "loading": "Načítání...",
+    "free": "Zdarma",
+    "offSale": "Mimo prodej"
+  },
+  "privateApiDocs": {
+    "title": "RoValra API",
+    "loading": "Načítání dokumentace API...",
+    "loadFailed": "Dokumentaci API se nepodařilo načíst: {{error}}",
+    "noAccess": "K této dokumentaci nemáš přístup.",
+    "serverError": "Server odpověděl se stavem {{status}}.",
+    "invalidSpec": "Server vrátil neplatný dokument OpenAPI.",
+    "baseUrl": "Základní URL: {{url}}",
+    "apiVersion": "Verze API",
+    "openApiVersion": "Verze OpenAPI",
+    "server": "Server",
+    "sendToken": "Posílat můj přístupový token RoValra",
+    "filterLabel": "Filtrovat endpointy",
+    "filterPlaceholder": "Cesta, shrnutí nebo štítek",
+    "hideDeprecated": "Skrýt zastaralé",
+    "noEndpoints": "Nebyly nalezeny žádné endpointy.",
+    "deprecated": "Zastaralé",
+    "deprecatedTooltip": "Tento endpoint je zastaralý.",
+    "authRequired": "Vyžaduje ověření",
+    "authOptional": "Ověření je nepovinné",
+    "schemeNotSent": "Vyžaduje {{name}}, což tato stránka neposílá.",
+    "operationId": "ID operace",
+    "security": "Ověření: {{schemes}}",
+    "securityOptional": "Ověření: {{schemes}} (nepovinné)",
+    "securityTooltip": "Požadavky na zabezpečení",
+    "parameters": "Parametry",
+    "noParameters": "Žádné parametry",
+    "tryItOut": "Vyzkoušet",
+    "name": "Název",
+    "description": "Popis",
+    "required": "povinné",
+    "availableValues": "Dostupné hodnoty: {{values}}",
+    "requestBody": "Tělo požadavku",
+    "requestContentType": "Typ obsahu požadavku",
+    "exampleValue": "Ukázková hodnota",
+    "schema": "Schéma",
+    "responses": "Odpovědi",
+    "noResponses": "Žádné zdokumentované odpovědi",
+    "code": "Kód",
+    "details": "Podrobnosti",
+    "execute": "Spustit",
+    "clear": "Vymazat",
+    "missingParams": "Chybí povinné parametry: {{params}}",
+    "invalidJson": "Tělo požadavku není platný JSON: {{error}}",
+    "bodyRequired": "Je potřeba tělo požadavku.",
+    "confirmTitle": "Odeslat požadavek?",
+    "confirmMessage": "Odešle se požadavek {{method}} na {{path}}. Pokračuj, jen pokud rozumíš tomu, co udělá.",
+    "send": "Odeslat",
+    "sending": "Odesílání požadavku...",
+    "requestFailed": "Požadavek se nezdařil: {{error}}",
+    "curl": "Curl",
+    "requestUrl": "URL požadavku",
+    "serverResponse": "Odpověď serveru",
+    "responseBody": "Tělo odpovědi",
+    "responseHeaders": "Hlavičky odpovědi",
+    "emptyResponse": "(prázdná odpověď)",
+    "responseImage": "Obrázek v odpovědi",
+    "duration": "{{ms}} ms",
+    "durationTooltip": "Doba trvání požadavku",
+    "contentType": "Typ obsahu",
+    "redirected": "Přesměrováno",
+    "copy": "Kopírovat"
+  },
+  "notifications": {
+    "newTrade": "Nový obchod",
+    "tradeFrom": "Od uživatele {{name}}",
+    "tradeStats": "Hodnota: {{value}} | RAP: {{rap}}",
+    "friendPlaying": "{{name}} hraje",
+    "unknownGame": "Hra"
+  },
+  "roblox2016Theme": {
+    "games": "Hry",
+    "catalog": "Katalog",
+    "playing": "Hrající: {{count}}",
+    "attending": "Účastníci: {{count}}"
+  }
+}
