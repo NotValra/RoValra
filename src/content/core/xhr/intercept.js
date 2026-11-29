@@ -973,6 +973,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
     const SDUI_ORDER_ATTR = 'data-rovalra-sdui-order';
     const SDUI_FEED_LIST_ATTR = 'data-rovalra-sdui-feed-list';
     const SDUI_EXTRA_KEY_ATTR = 'data-rovalra-sdui-key';
+    const ROQOL_HOME_SLOT_ATTR = 'data-roqol-home-slot';
     const CONTINUE_SORT_TOPIC_ID = 100000003;
     const SDUI_FIBER_SEARCH_LIMIT = 20000;
     const SDUI_APPLY_INTERVAL_MS = 150;
@@ -1164,6 +1165,80 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
         });
     }
 
+    function getRoqolRowKey(row, slotName) {
+        const href = row
+            .querySelector('[data-testid="section-header"] a[href]')
+            ?.getAttribute('href');
+        if (href) {
+            try {
+                const path = new URL(href, window.location.origin).pathname;
+                if (path && path !== '/') return `roqol:${path}`;
+            } catch {}
+        }
+        const title = getRoqolRowTitle(row);
+        return title ? `roqol:${slotName}:${title}` : '';
+    }
+
+    function getRoqolRowTitle(row) {
+        const header = row.querySelector('[data-testid="section-header"]');
+        const text =
+            header?.querySelector('.textIconRowText')?.textContent ||
+            header?.querySelector('a')?.getAttribute('aria-label') ||
+            '';
+        return text.trim();
+    }
+
+    function attachSduiEntryElements(entries, list, elements) {
+        entries.forEach((entry) => {
+            if (entry.element) return;
+            entry.element = entry.extra
+                ? getSduiExtraRow(list, entry.key)
+                : elements.get(entry.identifier);
+        });
+    }
+
+    function insertSduiRoqolEntries(entries, list) {
+        const usedKeys = new Set(entries.map((entry) => entry.key));
+        const slots = list.querySelectorAll(
+            `:scope > [${ROQOL_HOME_SLOT_ATTR}]`,
+        );
+
+        slots.forEach((slot) => {
+            const slotName = slot.getAttribute(ROQOL_HOME_SLOT_ATTR) || '';
+            const slotEntries = [];
+            for (const row of slot.children) {
+                const key = getRoqolRowKey(row, slotName);
+                if (!key || usedKeys.has(key)) continue;
+                usedKeys.add(key);
+                slotEntries.push({
+                    key,
+                    topic: getRoqolRowTitle(row),
+                    identifier: null,
+                    extra: false,
+                    roqol: true,
+                    element: row,
+                });
+            }
+            if (!slotEntries.length) return;
+
+            let insertionIndex = 0;
+            for (
+                let sibling = slot.previousElementSibling;
+                sibling;
+                sibling = sibling.previousElementSibling
+            ) {
+                const anchorIndex = entries.findIndex(
+                    (entry) => entry.element === sibling,
+                );
+                if (anchorIndex !== -1) {
+                    insertionIndex = anchorIndex + 1;
+                    break;
+                }
+            }
+            entries.splice(insertionIndex, 0, ...slotEntries);
+        });
+    }
+
     function ensureSduiHomeLayoutStyle() {
         if (document.getElementById('rovalra-sdui-home-layout-style')) return;
         const style = document.createElement('style');
@@ -1185,12 +1260,15 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
         if (!Array.isArray(feedItems) || !feedItems.length) return;
 
         const entries = getSduiHomeEntries(feedItems);
-        dispatchSduiHomeLayoutCategories(entries);
-
         const { list, elements } = getSduiFeedItemElements(
             feedFiber,
             feedItems,
         );
+        if (list) {
+            attachSduiEntryElements(entries, list, elements);
+            insertSduiRoqolEntries(entries, list);
+        }
+        dispatchSduiHomeLayoutCategories(entries);
         if (!list) return;
         markSduiFeedList(list);
         ensureSduiHomeLayoutStyle();
@@ -1206,14 +1284,8 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
             ),
         );
         const placedEntries = entries
-            .map((entry, index) => ({
-                ...entry,
-                index,
-                element: entry.extra
-                    ? getSduiExtraRow(list, entry.key)
-                    : elements.get(entry.identifier),
-            }))
-            .filter((entry) => entry.element);
+            .map((entry, index) => ({ ...entry, index }))
+            .filter((entry) => entry.element?.isConnected);
         const sortedEntries = [...placedEntries].sort((a, b) => {
             const aOrder = orderMap.get(a.key);
             const bOrder = orderMap.get(b.key);
