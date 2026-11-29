@@ -1,4 +1,5 @@
 .rovalra-catalog-input-wrapper {
+    display: block;
     position: relative;
     overflow: visible !important;
 
@@ -42,6 +43,9 @@
         transform 200ms cubic-bezier(0, 0, 0.2, 1) 0ms;
     pointer-events: none;
     z-index: 1;
+    display: block;
+    white-space: nowrap;
+    text-align: left;
 }
 .rovalra-catalog-input-field {
     background-color: transparent !important;
@@ -49,10 +53,13 @@
 
     outline: none !important;
     box-shadow: none !important;
+    display: block;
     width: 100%;
+    height: auto;
     min-height: 40px;
     margin: 0;
     padding: 8px 14px;
+    border-radius: 0;
     position: relative;
     font-weight: 400;
     letter-spacing: normal;
@@ -85,6 +92,9 @@
 }
 
 .rovalra-catalog-input-fieldset {
+    display: block;
+    box-sizing: border-box;
+    background: transparent;
     border: 1px solid var(--rovalra-border-color);
     position: absolute;
     top: -5px;

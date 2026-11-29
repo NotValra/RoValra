@@ -240,15 +240,7 @@ export const SETTINGS_CONFIG = {
                 type: 'checkbox',
                 default: true,
             },
-            marketplaceRovalraAdsEnabled: {
-                label: 'RoValra Marketplace Ads',
-                description: [
-                    'Features a few items picked by RoValra within the first items of your Recommended For You section on the Marketplace.',
-                    'These items are marked with a RoValra pill in the top right of their thumbnail.',
-                ],
-                type: 'checkbox',
-                default: true,
-            },
+
             bonusItemEnabled: {
                 label: 'Robux Purchase Bonus Item Selector',
                 description:
@@ -2025,6 +2017,17 @@ export const SETTINGS_CONFIG = {
                 ],
                 type: 'checkbox',
                 default: true,
+            },
+            advancedAvatarTabEnabled: {
+                label: 'Advanced Avatar Tab',
+                description: [
+                    'Adds an Advanced button under your avatar in the avatar editor.',
+                    'Add items by name or ID, change the layering order of layered clothing, and adjust the position, rotation and scale of accessories.',
+                    'Also lets you customize your full body and headshot thumbnails, with every change previewed instantly using RoAvatar.',
+                ],
+                type: 'checkbox',
+                default: true,
+                storageKey: ['rovalra_advanced_avatar_prefs'],
             },
             bodyColorsEnabled: {
                 label: 'Custom Body Colors',

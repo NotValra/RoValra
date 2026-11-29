@@ -85,6 +85,7 @@ import { init as initAvatarRotator } from './features/avatar/avatarRotator.js';
 import { init as initMultiEquip } from './features/avatar/multiEquip.js';
 import { init as initBodyColors } from './features/avatar/bodyColors.js';
 import { init as initGameOutfits } from './features/avatar/gameOutfits.js';
+import { init as initAdvancedAvatarTab } from './features/avatar/advancedTab.js';
 
 // Catalog
 import { init as initBetterGraphs } from './features/catalog/betterGraphs.js';
@@ -485,6 +486,7 @@ const featureRoutes = [
             initAvatarRotator,
             initMultiEquip,
             initBodyColors,
+            initAdvancedAvatarTab,
         ],
     },
     // Roblox Plus Page

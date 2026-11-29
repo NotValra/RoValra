@@ -2756,6 +2756,104 @@
             "addCustom": "Pick a custom color",
             "savedColor": "{{hex}}, right click to remove",
             "applyFailed": "Could not update your body colors. Try again in a moment."
+        },
+        "advanced": {
+            "button": "Advanced",
+            "title": "Advanced Editor",
+            "loading": "Loading...",
+            "credit": "Real-time preview made using {{name}}",
+            "creditName": "RoAvatar",
+            "idle": {
+                "pause": "Pause idle animation",
+                "play": "Play idle animation"
+            },
+            "tabs": {
+                "assets": "Items",
+                "scalable": "Scalable",
+                "thumbnails": "Thumbnails"
+            },
+            "views": {
+                "free": "3D",
+                "avatar": "Full Body",
+                "headshot": "Headshot"
+            },
+            "limits": {
+                "accessories": "Accessories {{used}}/{{max}}",
+                "layered": "Layered Clothing {{used}}/{{max}}"
+            },
+            "assets": {
+                "addPlaceholder": "Add an item by name or asset ID",
+                "noResults": "No owned items match that name. Press Enter on an asset ID to add it directly.",
+                "empty": "You are not wearing any items.",
+                "order": "Layer {{order}}",
+                "edit": "Adjust",
+                "remove": "Remove"
+            },
+            "asset": {
+                "back": "Back to items",
+                "orderHint": "Higher layers are worn on top of lower ones.",
+                "order": "Layer",
+                "scale": "Scale",
+                "reset": "Reset to default",
+                "modes": {
+                    "order": "Layer",
+                    "scale": "Scale",
+                    "position": "Position",
+                    "rotation": "Rotation"
+                }
+            },
+            "thumbnails": {
+                "toggle": {
+                    "Avatar": "Customize full body thumbnail",
+                    "AvatarHeadShot": "Customize headshot thumbnail"
+                },
+                "hint": "Switch between Full Body and Headshot under the preview to edit each thumbnail. Full Body is previewed live; Headshot shows your real Roblox headshot, which updates once Roblox has regenerated it after each change.",
+                "emote": "Emote",
+                "emotePlaceholder": "Set an emote by asset ID",
+                "removeEmote": "Remove emote",
+                "noEmotes": "You don't own any emotes.",
+                "fieldOfViewDeg": "Field of view",
+                "yRotDeg": "Rotation",
+                "distanceScale": "Distance",
+                "reset": "Reset thumbnail",
+                "updating": "Waiting for Roblox to update the thumbnail..."
+            },
+            "errors": {
+                "alreadyWearing": "You are already wearing this item.",
+                "notWearable": "This item can't be worn.",
+                "layeredLimit": "You are wearing the maximum amount of layered clothing. Remove one to add another.",
+                "accessoryLimit": "You are wearing the maximum amount of accessories. Remove one to add another.",
+                "invalidAssetId": "Enter a valid asset ID.",
+                "assetNotFound": "Could not find that item.",
+                "notOwned": "You don't own this item.",
+                "notEmote": "That item is not an emote.",
+                "invalidAssets": "Roblox didn't allow these items: {{names}}",
+                "add": "Could not add the item. Try again in a moment.",
+                "remove": "Could not remove the item. Try again in a moment.",
+                "update": "Could not update the item. Try again in a moment.",
+                "thumbnail": "Could not update your thumbnail. Try again in a moment.",
+                "loadAvatar": "Could not load your avatar.",
+                "preview": "The 3D preview could not be started on this device."
+            },
+            "scalable": {
+                "hint": "The items you're wearing that can be scaled, moved and rotated. Click one to adjust it.",
+                "searchPlaceholder": "Search your worn scalable items",
+                "all": "All",
+                "count_one": "{{formatted}} item",
+                "count_other": "{{formatted}} items",
+                "none": "You aren't wearing any scalable items. Hats and face, neck, shoulder, front and back accessories can be adjusted.",
+                "types": {
+                    "Hat": "Hats",
+                    "HairAccessory": "Hair",
+                    "FaceAccessory": "Face",
+                    "NeckAccessory": "Neck",
+                    "ShoulderAccessory": "Shoulder",
+                    "FrontAccessory": "Front",
+                    "BackAccessory": "Back",
+                    "WaistAccessory": "Waist"
+                },
+                "noMatches": "No worn scalable items match that search."
+            }
         }
     },
     "pinnedFriends": {
