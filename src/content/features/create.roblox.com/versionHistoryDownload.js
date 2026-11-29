@@ -125,7 +125,7 @@ function createDownloadButton(version, restoreButton) {
 
         const placeId = getPlaceIdFromPath();
         if (!placeId || !version) {
-            console.error('[RoValra] Version history download: missing place ID or version');
+            console.error('RoValra: Version history download: missing place ID or version');
             return;
         }
 
@@ -135,7 +135,7 @@ function createDownloadButton(version, restoreButton) {
             const buffer = await downloadVersion(placeId, version);
             saveAsFile(buffer, buildFileName(getPlaceName(), version), 'application/octet-stream');
         } catch (err) {
-            console.error('[RoValra] Version history download failed:', err);
+            console.error('RoValra: Version history download failed:', err);
         } finally {
             downloadInFlight = false;
             setAllDownloadButtonsDisabled(false);
