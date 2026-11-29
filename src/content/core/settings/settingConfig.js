@@ -3928,15 +3928,6 @@ export const SETTINGS_CONFIG = {
                 default: true,
                 contributors: ['447170745', '126448532'],
             },
-            DownloadVersionHistoryEnabled: {
-                label: 'Adds a download button to place version history',
-                description: [
-                    'Adds a Download button to each row of the version history page on create.roblox.com. It downloads that version of the place as a .rbxl file.',
-                ],
-                type: 'checkbox',
-                default: true,
-                contributors: ['55495469'],
-            },
             offSaleCreatePageEnabled: {
                 label: 'Off-sale Creator Store pages',
                 description: [
@@ -3958,6 +3949,15 @@ export const SETTINGS_CONFIG = {
                     "These are features used mostly to develop RoValra. If you don't know what you're doing, don't touch them.",
                 ],
                 type: 'yay',
+            },
+            DownloadVersionHistoryEnabled: {
+                label: 'Place Version History Download Button',
+                description: [
+                    'This feature adds a download button next to the restore button on the place version history page.',
+                ],
+                type: 'checkbox',
+                default: false,
+                contributors: ['55495469'],
             },
             homePlaytimeEnabled: {
                 usesRovalraApi: true,

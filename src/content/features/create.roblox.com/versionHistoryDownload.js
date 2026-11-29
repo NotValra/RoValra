@@ -114,7 +114,9 @@ function createDownloadButton(version, restoreButton) {
     const container = document.createElement('span');
     if (restoreIcon?.parentElement) container.className = restoreIcon.parentElement.className;
 
-    const icon = Icon({ icon: 'arrow-down-to-line', filled: false, size: '24px' });
+    // Give the icon Restore's icon classes so it gets the same box size and spacing.
+    const iconClasses = (restoreIcon?.getAttribute('class') || '').split(' ').filter(Boolean);
+    const icon = Icon({ icon: 'arrow-down-to-line', filled: false, size: '24px', classes: iconClasses });
 
     container.appendChild(icon);
     container.appendChild(document.createTextNode(` ${ts('versionHistory.download')}`));
@@ -183,7 +185,7 @@ function addButtonToRow(row) {
 export function init() {
     if (!window.location.pathname.includes('/version-history')) return;
 
-    chrome.storage.local.get({ DownloadVersionHistoryEnabled: true }, (result) => {
+    chrome.storage.local.get({ DownloadVersionHistoryEnabled: false }, (result) => {
         if (!result.DownloadVersionHistoryEnabled) return;
 
         injectRippleStyle();
