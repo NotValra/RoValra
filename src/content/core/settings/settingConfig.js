@@ -3934,7 +3934,7 @@ export const SETTINGS_CONFIG = {
                     'Adds a download button on the place version history page.',
                 ],
                 type: 'checkbox',
-                default: false,
+                default: true,
                 contributors: ['55495469'],
             },
             offSaleCreatePageEnabled: {

@@ -158,7 +158,7 @@ function addButtonToRow(row) {
 export function init() {
     if (!window.location.pathname.includes('/version-history')) return;
 
-    chrome.storage.local.get({ DownloadVersionHistoryEnabled: false }, (result) => {
+    chrome.storage.local.get({ DownloadVersionHistoryEnabled: true }, (result) => {
         if (!result.DownloadVersionHistoryEnabled) return;
 
         observeElement(
