@@ -25,8 +25,8 @@ function buildFileName(name, version) {
         .replace(/[^\x20-\x7E]/g, '')
         .replace(/[^A-Za-z0-9 ]/g, '')
         .trim()
-        .replace(/\s+/g, '_');
-    return `${cleaned}_v${version}.rbxl`;
+        .replace(/\s+/g, '-');
+    return `${cleaned}-${version}.rbxl`;
 }
 
 function saveAsFile(data, fileName, mimeType) {
