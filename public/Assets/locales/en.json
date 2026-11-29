@@ -2180,6 +2180,13 @@
         "exitBulkMode": "Exit Bulk Mode",
         "successMessage": "Successfully left {{successCount}}/{{totalCount}} communities!"
     },
+    "pendingGroups": {
+        "joined": "Joined",
+        "pending": "Pending",
+        "loading": "Loading pending communities...",
+        "empty": "You have no pending community join requests.",
+        "loadFailed": "Failed to load pending communities."
+    },
     "purchasePrompt": {
         "balanceAfter": "Your balance after this transaction will be"
     },

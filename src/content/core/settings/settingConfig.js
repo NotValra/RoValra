@@ -1938,6 +1938,15 @@ export const SETTINGS_CONFIG = {
                     '422540285',
                 ],
             },
+            pendingGroupsTabEnabled: {
+                label: 'Pending Communities Tab',
+                description: [
+                    'Adds a Joined / Pending toggle to the communities list so you can see communities you have requested to join.',
+                ],
+                type: 'checkbox',
+                default: true,
+                contributors: ['447170745'],
+            },
             groupPlaceVisitsEnabled: {
                 label: 'Total Community Place Visits',
                 description: [
