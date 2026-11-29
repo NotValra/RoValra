@@ -4,7 +4,6 @@ import { Icon } from '../../core/ui/buildericon.js';
 import { ts } from '../../core/locale/i18n.js';
 
 const BUTTON_CLASS = 'rovalra-version-download-btn';
-const RIPPLE_STYLE_ID = 'rovalra-version-ripple-style';
 
 let downloadInFlight = false;
 
@@ -58,24 +57,11 @@ async function downloadVersion(placeId, version) {
         throw new Error('No download location in response');
     }
 
-    const fileResponse = await fetch(location);
+    const fileResponse = await fetch(location); // Verified
     if (!fileResponse.ok) {
         throw new Error(`file request failed: ${fileResponse.status}`);
     }
     return fileResponse.arrayBuffer();
-}
-
-function injectRippleStyle() {
-    if (document.getElementById(RIPPLE_STYLE_ID)) return;
-    const style = document.createElement('style');
-    style.id = RIPPLE_STYLE_ID;
-    style.textContent =
-        `.${BUTTON_CLASS} { position: relative; overflow: hidden; }` +
-        '.rovalra-version-ripple { position: absolute; border-radius: 50%; background: currentColor; ' +
-        'opacity: 0.3; transform: scale(0); pointer-events: none; ' +
-        'animation: rovalra-version-ripple 550ms ease-out forwards; }' +
-        '@keyframes rovalra-version-ripple { to { transform: scale(1); opacity: 0; } }';
-    document.head.appendChild(style);
 }
 
 function addRipple(button, event) {
@@ -175,7 +161,6 @@ export function init() {
     chrome.storage.local.get({ DownloadVersionHistoryEnabled: false }, (result) => {
         if (!result.DownloadVersionHistoryEnabled) return;
 
-        injectRippleStyle();
         observeElement(
             'tr[data-testid^="version-history-"]',
             (row) => addButtonToRow(row),
