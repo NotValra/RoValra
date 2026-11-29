@@ -151,6 +151,8 @@ async function renderTestPage(contentDiv) {
 
     container.appendChild(createItemCard(77160391072464)); // Licensed
 
+    container.appendChild(createItemCard(1004, { itemType: 'Bundle' })); // Hidden bundle
+
     const limiteduid = 16477149823;
     const limiteduitemCard = createItemCard(limiteduid);
     container.appendChild(limiteduitemCard);

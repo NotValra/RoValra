@@ -22,6 +22,7 @@ const state = {
     rotatorIndex: 0,
     bannedUserRedirects: new Map(),
     privateGameRedirects: new Map(),
+    hiddenCatalogRedirects: new Map(),
 };
 const rateLimitCooldowns = new Map();
 
@@ -269,6 +270,69 @@ function updatePrivateGameListener() {
                     } else {
                         chrome.webRequest.onBeforeRedirect.removeListener(
                             onPrivateGameRedirectHandler,
+                        );
+                    }
+                },
+            );
+        }
+    });
+}
+
+function onHiddenCatalogRedirectHandler(details) {
+    if (details.type && details.type !== 'main_frame') return;
+    const match = details.url.match(/\/(catalog|bundles)\/(\d+)/i);
+    if (!match || !match[2]) return;
+
+    let redirectPath = '';
+    try {
+        redirectPath = new URL(details.redirectUrl).pathname;
+    } catch {
+        return;
+    }
+    if (!/^(?:\/[a-z]{2}(?:-[a-z]{2})?)?\/catalog\/?$/i.test(redirectPath)) {
+        return;
+    }
+
+    state.hiddenCatalogRedirects.set(details.tabId, {
+        assetId: match[2],
+        itemType: match[1].toLowerCase() === 'bundles' ? 'Bundle' : 'Asset',
+    });
+}
+
+function updateHiddenCatalogListener() {
+    if (!chrome.webRequest) return;
+
+    chrome.permissions.contains({ permissions: ['webRequest'] }, (granted) => {
+        if (granted) {
+            chrome.storage.local.get(
+                {
+                    hiddenCatalogEnabled: true,
+                    hiddenCatalogDetectionFallbackEnabled: false,
+                },
+                (data) => {
+                    if (
+                        data.hiddenCatalogEnabled &&
+                        data.hiddenCatalogDetectionFallbackEnabled
+                    ) {
+                        if (
+                            !chrome.webRequest.onBeforeRedirect.hasListener(
+                                onHiddenCatalogRedirectHandler,
+                            )
+                        ) {
+                            chrome.webRequest.onBeforeRedirect.addListener(
+                                onHiddenCatalogRedirectHandler,
+                                {
+                                    urls: [
+                                        '*://www.roblox.com/*catalog/*',
+                                        '*://www.roblox.com/*bundles/*',
+                                    ],
+                                    types: ['main_frame'],
+                                },
+                            );
+                        }
+                    } else {
+                        chrome.webRequest.onBeforeRedirect.removeListener(
+                            onHiddenCatalogRedirectHandler,
                         );
                     }
                 },
@@ -1001,6 +1065,12 @@ chrome.storage.onChanged.addListener((changes, namespace) => {
         ) {
             updateBannedUserListener();
         }
+        if (
+            changes.hiddenCatalogEnabled ||
+            changes.hiddenCatalogDetectionFallbackEnabled
+        ) {
+            updateHiddenCatalogListener();
+        }
     }
 });
 
@@ -1012,6 +1082,7 @@ chrome.permissions.onAdded.addListener((permissions) => {
     if (permissions.permissions?.includes('webRequest')) {
         updateBannedUserListener();
         updatePrivateGameListener();
+        updateHiddenCatalogListener();
     }
 
     chrome.tabs.query({}, (tabs) => {
@@ -1206,6 +1277,16 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             const userId = state.bannedUserRedirects.get(sender.tab?.id);
             state.bannedUserRedirects.delete(sender.tab?.id);
             sendResponse({ userId });
+            return false;
+        }
+
+        case 'getHiddenCatalogRedirect': {
+            const redirect = state.hiddenCatalogRedirects.get(sender.tab?.id);
+            state.hiddenCatalogRedirects.delete(sender.tab?.id);
+            sendResponse({
+                assetId: redirect?.assetId,
+                itemType: redirect?.itemType,
+            });
             return false;
         }
 
@@ -1434,4 +1515,5 @@ updateAvatarRotator();
 setupContextMenuListener();
 updateBannedUserListener();
 updatePrivateGameListener();
+updateHiddenCatalogListener();
 setupNotifications(callRobloxApiBackground);

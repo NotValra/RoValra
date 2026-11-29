@@ -180,6 +180,26 @@ export const SETTINGS_CONFIG = {
                     },
                 },
             },
+            hiddenCatalogEnabled: {
+                label: 'View Hidden / Moderated Items',
+                description: [
+                    'This recreates the item page of avatar items and bundles that are hidden from the Marketplace, like archived, unreleased or moderated items.',
+                    'You can view them through **/hidden-catalog/ITEM_ID** and **/hidden-bundles/BUNDLE_ID**, and opening a hidden item or bundle will automatically take you there.',
+                ],
+                type: 'checkbox',
+                default: true,
+                childSettings: {
+                    hiddenCatalogDetectionFallbackEnabled: {
+                        label: 'Use Robust Hidden Item Detection',
+                        description: [
+                            "This makes sure it can identify when you're trying to view a hidden or moderated item.",
+                            'Without this, it may fail to show hidden item pages when you open their links directly.',                        ],
+                        type: 'checkbox',
+                        default: false,
+                        requiredPermissions: ['webRequest'],
+                    },
+                },
+            },
             marketplace3DRenderEnabledV2: {
                 label: 'Enable Custom 3D Marketplace Item Renderer',
                 description: [

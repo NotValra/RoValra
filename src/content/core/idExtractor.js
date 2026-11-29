@@ -182,3 +182,22 @@ export function getGroupIdFromUrl(url = window.location.href) {
 
     return null;
 }
+
+export function getCatalogItemFromUrl(url = window.location.href) {
+    try {
+        const match = new URL(url, window.location.origin).pathname.match(
+            /^(?:\/[a-z]{2}(?:-[a-z]{2})?)?\/(catalog|bundles|hidden-catalog|hidden-bundles)\/(\d+)/i,
+        );
+        if (!match) return null;
+
+        const section = match[1].toLowerCase();
+        return {
+            id: match[2],
+            itemType: section.endsWith('bundles') ? 'Bundle' : 'Asset',
+            isHidden: section.startsWith('hidden-'),
+        };
+    } catch (e) {
+        console.warn('RoValra: URL parsing failed', e);
+        return null;
+    }
+}

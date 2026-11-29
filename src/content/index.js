@@ -108,6 +108,7 @@ import { init as initImprovedAttributes } from './features/catalog/improvedAttri
 import { init as initOwnedItemPrice } from './features/catalog/ownedItemPrice.js';
 import { init as initItemRender } from './features/catalog/ItemRender.js';
 import { init as initFriendOwnership } from './features/catalog/friendOwnership.js';
+import { init as initHiddenCatalog } from './features/catalog/hiddenCatalog.js';
 
 // Games
 import { init as initBotDetector } from './features/games/about/botDetector.js';
@@ -372,6 +373,15 @@ const featureRoutes = [
     {
         paths: ['/game-pass/'],
         features: [initGamePassViewer],
+    },
+    {
+        paths: [
+            '/catalog',
+            '/bundles/',
+            '/hidden-catalog/',
+            '/hidden-bundles/',
+        ],
+        features: [initHiddenCatalog],
     },
     // Catalog and bundle pages
     {

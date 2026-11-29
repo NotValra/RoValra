@@ -7,6 +7,7 @@ import { createSerialIcon } from './serials.js';
 import { callRobloxApi } from '../../api.js';
 import { getAssets } from '../../assets.js';
 import { t, ts } from '../../locale/i18n.js';
+import { getHiddenBundleDetails } from '../../apis/catalog.js';
 
 let batchQueue = [];
 let batchTimeout = null;
@@ -211,12 +212,30 @@ async function processBatch() {
             });
         });
 
-        const developAssetMap = await fetchDevelopAssetDetails([
-            ...new Set(
-                currentBatch
-                    .filter((request) => !catalogDetailsMap.has(request.id))
-                    .map((request) => request.id),
-            ),
+        const isBundleRequest = (request) =>
+            request.config?.itemType === 'Bundle';
+        const missingRequests = currentBatch.filter(
+            (request) => !catalogDetailsMap.has(request.id),
+        );
+
+        const [developAssetMap, hiddenBundleMap] = await Promise.all([
+            fetchDevelopAssetDetails([
+                ...new Set(
+                    missingRequests
+                        .filter((request) => !isBundleRequest(request))
+                        .map((request) => request.id),
+                ),
+            ]),
+            Promise.all(
+                missingRequests
+                    .filter(isBundleRequest)
+                    .map((request) =>
+                        getHiddenBundleDetails(request.id).then((bundle) => [
+                            request.id,
+                            bundle,
+                        ]),
+                    ),
+            ).then((entries) => new Map(entries)),
         ]);
 
         await Promise.all(
@@ -305,8 +324,31 @@ async function processBatch() {
                     request.placeholder.replaceWith(realCard);
                 } else {
                     let item = null;
-                    const assetInfo = developAssetMap.get(request.id);
-                    if (assetInfo) {
+                    const assetInfo = isBundleRequest(request)
+                        ? null
+                        : developAssetMap.get(request.id);
+                    const bundleInfo = isBundleRequest(request)
+                        ? hiddenBundleMap.get(request.id)
+                        : null;
+                    if (bundleInfo) {
+                        item = {
+                            assetId: request.id,
+                            name: bundleInfo.name,
+                            recentAveragePrice: 0,
+                            itemRestrictions: [],
+                            itemType: 'Bundle',
+                            isOnHold: false,
+                            bundleId: null,
+                            priceText: ts('hiddenCatalog.offSale'),
+                        };
+                        if (bundleInfo.thumbnailUrl) {
+                            thumbMap.set(request.id, {
+                                state: 'Completed',
+                                targetId: request.id,
+                                imageUrl: bundleInfo.thumbnailUrl,
+                            });
+                        }
+                    } else if (assetInfo) {
                         item = {
                             assetId: request.id,
                             name: assetInfo.name,
