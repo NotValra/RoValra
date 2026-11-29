@@ -1170,6 +1170,7 @@ function performCardCleanup(gameLink) {
     gameLink.querySelector('.hover-background')?.remove();
     gameLink.querySelector('.play-button-overlay')?.remove();
     gameLink.classList.remove('game-tile-styles');
+    gameLink.style.removeProperty('min-height');
     gameLink
         .querySelectorAll('.quick-play-original-stats')
         .forEach((el) => el.classList.remove('quick-play-original-stats'));
@@ -1344,6 +1345,9 @@ function setupHoverCard(gameLink, settings) {
     }
 
     makeRoomForSduiHover(gameLink);
+    if (gameLink.classList.contains('sdui-game-tile-wrapper')) {
+        gameLink.style.minHeight = `${gameLink.getBoundingClientRect().height}px`;
+    }
     gameLink.classList.add('game-tile-styles');
     const isSpecialLayout = gameLink.closest(
         '.featured-game-container, .featured-grid-item-container',
