@@ -3931,7 +3931,7 @@ export const SETTINGS_CONFIG = {
             DownloadVersionHistoryEnabled: {
                 label: 'Place Version History Download Button',
                 description: [
-                    'This feature adds a download button next to the restore button on the place version history page.',
+                    'Adds a download button on the place version history page.',
                 ],
                 type: 'checkbox',
                 default: false,
