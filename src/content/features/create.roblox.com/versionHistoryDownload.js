@@ -6,16 +6,13 @@ import { ts } from '../../core/locale/i18n.js';
 const BUTTON_CLASS = 'rovalra-version-download-btn';
 const RIPPLE_STYLE_ID = 'rovalra-version-ripple-style';
 
-// Only one download at a time, across all rows.
 let downloadInFlight = false;
 
-// Place ID comes from the URL: .../places/<placeId>/version-history
 function getPlaceIdFromPath() {
     const match = window.location.pathname.match(/\/places\/(\d+)\//);
     return match ? match[1] : null;
 }
 
-// Place name shown on the page, e.g. "⚒️ Moo Dev (NEW)".
 function getPlaceName() {
     const span = document.querySelector(
         'span[class*="Typography-colorSecondary"][class*="MuiTypography-inherit"]',
@@ -23,7 +20,6 @@ function getPlaceName() {
     return span ? span.textContent.trim() : 'place';
 }
 
-// "⚒️ Moo Dev (NEW)" + version 2 -> "Moo_Dev_NEW_v2.rbxl"
 function buildFileName(name, version) {
     const cleaned = name
         .replace(/[^\x20-\x7E]/g, '')
@@ -50,7 +46,7 @@ async function downloadVersion(placeId, version) {
         subdomain: 'assetdelivery',
         endpoint: `/v2/asset?id=${encodeURIComponent(placeId)}&version=${encodeURIComponent(version)}`,
         method: 'GET',
-        noCache: true, // download links are signed and expire
+        noCache: true,
     });
     if (!response.ok) {
         throw new Error(`assetdelivery request failed: ${response.status}`);
@@ -66,11 +62,9 @@ async function downloadVersion(placeId, version) {
     if (!fileResponse.ok) {
         throw new Error(`file request failed: ${fileResponse.status}`);
     }
-    const buffer = await fileResponse.arrayBuffer();
-    return buffer;
+    return fileResponse.arrayBuffer();
 }
 
-// Click ripple, copied from Roblox's MUI ripple since our button is not a React component.
 function injectRippleStyle() {
     if (document.getElementById(RIPPLE_STYLE_ID)) return;
     const style = document.createElement('style');
@@ -106,15 +100,12 @@ function setAllDownloadButtonsDisabled(disabled) {
 function createDownloadButton(version, restoreButton) {
     const button = document.createElement('button');
     button.type = 'button';
-    // Copy Restore's classes so the button gets the same font, colour and hover effect.
     button.className = `${restoreButton ? restoreButton.className : ''} ${BUTTON_CLASS}`;
 
-    // Same structure as Restore: a text container holding an icon, then the label.
     const restoreIcon = restoreButton?.querySelector('svg[data-testid="RestoreIcon"]');
     const container = document.createElement('span');
     if (restoreIcon?.parentElement) container.className = restoreIcon.parentElement.className;
 
-    // Give the icon Restore's icon classes so it gets the same box size and spacing.
     const iconClasses = (restoreIcon?.getAttribute('class') || '').split(' ').filter(Boolean);
     const icon = Icon({ icon: 'arrow-down-to-line', filled: false, size: '24px', classes: iconClasses });
 
@@ -163,16 +154,12 @@ function addButtonToRow(row) {
     const version = cells[0].textContent.trim();
     const targetCell = cells[cells.length - 1];
 
-    // A Restore button anywhere on the page, used as the style template.
     const restoreIcon = document.querySelector('svg[data-testid="RestoreIcon"]');
     const restoreButton = restoreIcon ? restoreIcon.closest('button') : null;
     const hasRestore = targetCell.querySelector('svg[data-testid="RestoreIcon"]') !== null;
 
-    // Download goes first in the cell, so it sits left of Restore.
     targetCell.insertBefore(createDownloadButton(version, restoreButton), targetCell.firstChild);
 
-    // Rows without Restore (the current version): add an invisible copy of Restore
-    // so Download lines up with the rows that have one.
     if (!hasRestore && restoreButton) {
         const placeholder = restoreButton.cloneNode(true);
         placeholder.style.visibility = 'hidden';
