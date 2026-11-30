@@ -2376,12 +2376,76 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
         },
     };
 
+    const normalizeLaunchData = (launchData) =>
+        launchData && typeof launchData === 'object'
+            ? JSON.stringify(launchData)
+            : launchData;
+
+    const interfaceDeeplinkLaunchers = {
+        joinMultiplayerGame(params) {
+            const pId = toDeeplinkId(params?.placeId);
+            if (!pId) return false;
+            return openLaunchDeeplink({
+                placeId: pId,
+                launchData: normalizeLaunchData(params.launchData),
+            });
+        },
+        joinGameInstance(params) {
+            const pId = toDeeplinkId(params?.placeId);
+            if (!pId) return false;
+            return openLaunchDeeplink({
+                placeId: pId,
+                gameInstanceId: params.gameId,
+            });
+        },
+        joinPrivateGame(params) {
+            const pId = toDeeplinkId(params?.placeId);
+            if (!pId || (!params.accessCode && !params.linkCode)) return false;
+            return openLaunchDeeplink({
+                placeId: pId,
+                accessCode: params.accessCode,
+                linkCode: params.linkCode,
+            });
+        },
+        followPlayerIntoGame(params) {
+            const uId = toDeeplinkId(params?.userId);
+            if (!uId) return false;
+            return openLaunchDeeplink({ userId: uId });
+        },
+    };
+
+    const patchLaunchInterface = (launchInterface) =>
+        patchLaunchMethods(launchInterface, interfaceDeeplinkLaunchers);
+
     const patchGameLauncher = (launcher) => {
         if (!launcher || typeof launcher !== 'object') return;
+        patchLaunchMethods(launcher, deeplinkLaunchers);
+        patchLaunchInterface(launcher.gameLaunchInterface);
 
-        for (const [method, launchWithDeeplink] of Object.entries(
-            deeplinkLaunchers,
-        )) {
+        const originalSetInterface = launcher.setGameLaunchInterface;
+        if (
+            typeof originalSetInterface === 'function' &&
+            !originalSetInterface.__rovalra_deeplink_patched
+        ) {
+            const patchedSetInterface = function (launchInterface, ...rest) {
+                patchLaunchInterface(launchInterface);
+                return originalSetInterface.call(
+                    this,
+                    launchInterface,
+                    ...rest,
+                );
+            };
+            patchedSetInterface.__rovalra_deeplink_patched = true;
+            try {
+                launcher.setGameLaunchInterface = patchedSetInterface;
+            } catch (e) {}
+        }
+    };
+
+    function patchLaunchMethods(launcher, launchers) {
+        if (!launcher || typeof launcher !== 'object') return;
+
+        for (const [method, launchWithDeeplink] of Object.entries(launchers)) {
             const original = launcher[method];
             if (
                 typeof original !== 'function' ||
@@ -2408,18 +2472,21 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                 launcher[method] = patched;
             } catch (e) {}
         }
+    }
+
+    const patchAllLaunchers = () => {
+        patchGameLauncher(window.Roblox?.GameLauncher);
+        patchLaunchInterface(window.Roblox?.ProtocolHandlerClientInterface);
     };
 
     const setDeeplinkLaunchOverride = (enabled) => {
         deeplinkLaunchOverrideEnabled = enabled === true;
         if (deeplinkLaunchOverrideEnabled) {
-            patchGameLauncher(window.Roblox?.GameLauncher);
+            patchAllLaunchers();
         }
     };
 
-    window.addEventListener('load', () => {
-        patchGameLauncher(window.Roblox?.GameLauncher);
-    });
+    window.addEventListener('load', patchAllLaunchers);
 
     document.addEventListener('rovalra:settingsState', (event) => {
         if (typeof event.detail?.deeplinkLaunchOverrideEnabled === 'boolean') {
@@ -2448,6 +2515,21 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                     set: (val) => {
                         launcherObj = val;
                         patchGameLauncher(val);
+                    },
+                });
+            } catch (e) {}
+
+            let protocolInterfaceObj = obj.ProtocolHandlerClientInterface;
+            if (protocolInterfaceObj)
+                patchLaunchInterface(protocolInterfaceObj);
+            try {
+                Object.defineProperty(obj, 'ProtocolHandlerClientInterface', {
+                    configurable: true,
+                    enumerable: true,
+                    get: () => protocolInterfaceObj,
+                    set: (val) => {
+                        protocolInterfaceObj = val;
+                        patchLaunchInterface(val);
                     },
                 });
             } catch (e) {}
