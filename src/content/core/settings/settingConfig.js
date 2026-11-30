@@ -2090,7 +2090,7 @@ export const SETTINGS_CONFIG = {
                     devexPayoutMethod: {
                         label: 'DevEx Payment Method',
                         description:
-                            'Your DevEx portal payment method, used to take its fees, US tax withholding and currency exchange out of the DevEx estimate.',
+                            'Your DevEx portal payment method. RoValra takes its fee, your US tax withholding and the exchange fee out of DevEx estimates.',
                         type: 'select',
                         options: DEVEX_PAYOUT_METHOD_OPTIONS,
                         default: 'paypal',

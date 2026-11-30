@@ -13,7 +13,7 @@ export const DEVEX_PAYOUT_FEES = {
 };
 
 export const DEVEX_PAYOUT_METHOD_OPTIONS = [
-    { value: 'none', label: 'Do not include fees' },
+    { value: 'none', label: "Don't include fees" },
     { value: 'paypal', label: 'PayPal' },
     { value: 'ach', label: 'ACH' },
     { value: 'echeck', label: 'eCheck / bank transfer' },

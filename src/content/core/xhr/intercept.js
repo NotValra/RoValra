@@ -38,6 +38,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
         'https://apis.roblox.com/marketplace-widgets/v1/widgets/web';
     const MARKETPLACE_RFY_WIDGET_TYPE = 'AvatarItemRfyWidget';
     const MARKETPLACE_AD_SLOT_COUNT = 14;
+    const REVENUE_METRICS = ['DailyRevenue', 'PayoutRobuxV2'];
     const ANALYTICS_QUERY_API_URL =
         'https://apis.roblox.com/analytics-query-gateway/v1/metrics/resource/';
     const TOOLBOX_ASSET_API_HOST = 'apis.roblox.com';
@@ -410,7 +411,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
         return homeLayoutReadyPromise;
     }
 
-    function dispatchDailyRevenueQuery(requestBody, response) {
+    function dispatchRevenueQuery(requestBody, response) {
         let request;
         try {
             request = JSON.parse(requestBody);
@@ -418,7 +419,12 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
             return;
         }
         const query = request?.query;
-        if (query?.metric !== 'DailyRevenue' || query.breakdown?.length) return;
+        if (
+            !REVENUE_METRICS.includes(query?.metric) ||
+            query.breakdown?.length
+        ) {
+            return;
+        }
 
         response
             .clone()
@@ -426,7 +432,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
             .then((data) => {
                 if (!data?.operation?.done) return;
                 document.dispatchEvent(
-                    new CustomEvent('rovalra-daily-revenue-query', {
+                    new CustomEvent('rovalra-revenue-query', {
                         detail: {
                             universeId: request.resourceId,
                             query,
@@ -1361,7 +1367,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                 requestUrl.startsWith(ANALYTICS_QUERY_API_URL) &&
                 typeof args[1]?.body === 'string'
             ) {
-                dispatchDailyRevenueQuery(args[1].body, response);
+                dispatchRevenueQuery(args[1].body, response);
             }
             if (isUserSettingsRequest(requestUrl)) {
                 response

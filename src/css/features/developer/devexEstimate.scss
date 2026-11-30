@@ -28,3 +28,17 @@
 .rovalra-devex-estimate-tooltip {
     opacity: 0.75;
 }
+
+.rovalra-devex-estimate-collapsible-toggle .icon {
+    transition: transform 0.2s;
+}
+
+.rovalra-devex-estimate-collapsible-open
+    > .rovalra-devex-estimate-collapsible-toggle
+    .icon {
+    transform: rotate(180deg);
+}
+
+.rovalra-devex-estimate-breakdown-table {
+    table-layout: auto;
+}

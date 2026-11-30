@@ -1,6 +1,7 @@
 import { callRobloxApiJson } from '../api.js';
 import { get as getCache, set as setCache } from '../storage/cacheHandler.js';
 export {
+    DEVEX_PAYOUT_METHOD_OPTIONS,
     DEVEX_EXCHANGE_FEE_PERCENT,
     DEVEX_O18_USD_RATE,
     DEVEX_PAYOUT_FEES,
@@ -184,7 +185,7 @@ function getPayoutDetails() {
     return payoutDetailsPromise;
 }
 
-export async function getDevexPayoutUsd(
+export async function getDevexPayoutBreakdown(
     usdAmount,
     currency,
     { includeFlatFee = true } = {},
@@ -203,12 +204,35 @@ export async function getDevexPayoutUsd(
             : DEVEX_PAYOUT_FEES[method];
     if (!fees) return null;
 
-    const afterTax = usdAmount * (1 - withholdingRate);
+    const tax = usdAmount * withholdingRate;
+    const afterTax = usdAmount - tax;
     const percentFee = (afterTax * (fees.percent || 0)) / 100;
-    const fee = includeFlatFee
-        ? Math.min(fees.cap ?? Infinity, fees.flat + percentFee)
-        : percentFee;
-    const exchangeRate =
-        currency === 'USD' ? 1 : 1 - DEVEX_EXCHANGE_FEE_PERCENT / 100;
-    return Math.max(0, afterTax - fee) * exchangeRate;
+    const fee = Math.min(
+        afterTax,
+        includeFlatFee
+            ? Math.min(fees.cap ?? Infinity, fees.flat + percentFee)
+            : percentFee,
+    );
+    const exchangePercent = currency === 'USD' ? 0 : DEVEX_EXCHANGE_FEE_PERCENT;
+    const exchangeFee = ((afterTax - fee) * exchangePercent) / 100;
+
+    return {
+        method,
+        fees,
+        withholdingRate,
+        exchangePercent,
+        tax,
+        fee,
+        exchangeFee,
+        payoutUsd: afterTax - fee - exchangeFee,
+    };
+}
+
+export async function getDevexPayoutUsd(usdAmount, currency, options) {
+    const breakdown = await getDevexPayoutBreakdown(
+        usdAmount,
+        currency,
+        options,
+    );
+    return breakdown ? breakdown.payoutUsd : null;
 }
