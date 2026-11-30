@@ -5,12 +5,11 @@ import { ts } from '../../core/locale/i18n.js';
 import { createAssetIcon } from '../../core/ui/general/toast.js';
 import { getCreatorHubUniverseIdFromUrl } from '../../core/idExtractor.js';
 import {
-    DEVEX_O18_USD_RATE,
-    DEVEX_USD_RATE,
     DEVEX_PAYOUT_METHOD_OPTIONS,
     convertCurrencyAmount,
     formatDisplayCurrency,
     getDevexPayoutBreakdown,
+    getDevexRates,
     getRobuxFiatSettings,
 } from '../../core/transactions/fiat.js';
 
@@ -146,25 +145,6 @@ async function getEligibleRobux(universeId, query, periodStart) {
     );
 }
 
-async function getDevexRates(robuxAmount) {
-    const amount = Math.max(1, Math.round(robuxAmount));
-    try {
-        const data = await callRobloxApiJson({
-            subdomain: 'billing',
-            endpoint: `/v1/estimated-fiat?robuxAmount=${amount}`,
-        });
-        return {
-            standardRate: data.usdAmountMicro / 1e6 / amount || DEVEX_USD_RATE,
-            premiumRate: data.effectiveO18ToUsdRate || DEVEX_O18_USD_RATE,
-        };
-    } catch {
-        return {
-            standardRate: DEVEX_USD_RATE,
-            premiumRate: DEVEX_O18_USD_RATE,
-        };
-    }
-}
-
 async function getRewardsRobux(universeId, query, periodStart) {
     const values = await queryRevenue(universeId, {
         metric: 'PayoutRobuxV2',
@@ -190,7 +170,7 @@ async function getEstimate({ universeId, query, values }, page) {
             : pageRobux,
     ]);
     const totalRobux = spentRobux + rewardsRobux;
-    const { standardRate, premiumRate } = await getDevexRates(totalRobux);
+    const { standardRate, premiumRate } = await getDevexRates();
 
     const eligibleRobux = Object.values(eligibleByAge).reduce(
         (sum, robux) => sum + robux,

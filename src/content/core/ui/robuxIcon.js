@@ -10,7 +10,7 @@ import { addTooltip } from './tooltip.js';
 import {
     convertCurrencyAmount,
     getDevexPayoutUsd,
-    DEVEX_USD_RATE,
+    getDevexStandardRate,
     formatDisplayCurrency,
     getRobuxFiatSettings,
     ROBUX_FIAT_ESTIMATE_DEFAULT_COLOR,
@@ -429,7 +429,9 @@ function isCashOutBalance(element) {
 }
 
 function getDevexUsdAmount(robuxAmount, useEstimateApi) {
-    if (!useEstimateApi) return robuxAmount * DEVEX_USD_RATE;
+    if (!useEstimateApi) {
+        return getDevexStandardRate().then((rate) => robuxAmount * rate);
+    }
 
     if (!devexUsdCache.has(robuxAmount)) {
         devexUsdCache.set(
@@ -451,7 +453,9 @@ function getDevexUsdAmount(robuxAmount, useEstimateApi) {
                         (robuxAmount - o18Robux) * (standardUsd / robuxAmount)
                     );
                 })
-                .catch(() => robuxAmount * DEVEX_USD_RATE),
+                .catch(() =>
+                    getDevexStandardRate().then((rate) => robuxAmount * rate),
+                ),
         );
     }
     return devexUsdCache.get(robuxAmount);

@@ -1,4 +1,5 @@
 import { callRobloxApiJson } from '../api.js';
+import { getAuthenticatedUserId } from '../user.js';
 import { get as getCache, set as setCache } from '../storage/cacheHandler.js';
 export {
     DEVEX_PAYOUT_METHOD_OPTIONS,
@@ -19,7 +20,9 @@ export {
 } from './fiatConfig.js';
 import {
     DEVEX_EXCHANGE_FEE_PERCENT,
+    DEVEX_O18_USD_RATE,
     DEVEX_PAYOUT_FEES,
+    DEVEX_USD_RATE,
     ROBUX_FIAT_SETTINGS_DEFAULTS,
 } from './fiatConfig.js';
 
@@ -235,4 +238,41 @@ export async function getDevexPayoutUsd(usdAmount, currency, options) {
         options,
     );
     return breakdown ? breakdown.payoutUsd : null;
+}
+
+let devexStandardRatePromise = null;
+
+export function getDevexStandardRate() {
+    devexStandardRatePromise ??= callRobloxApiJson({
+        subdomain: 'economy',
+        endpoint: '/v1/developer-exchange/info',
+    })
+        .then((data) => data?.conversionPercent || DEVEX_USD_RATE)
+        .catch(() => DEVEX_USD_RATE);
+    return devexStandardRatePromise;
+}
+
+let devexRatesPromise = null;
+
+export function getDevexRates() {
+    devexRatesPromise ??= Promise.all([
+        getDevexStandardRate(),
+        getAuthenticatedUserId()
+            .then((userId) =>
+                callRobloxApiJson({
+                    subdomain: 'economy',
+                    endpoint: `/v1/users/${userId}/devExWatermarks`,
+                }),
+            )
+            .catch(() => null),
+    ]).then(([conversionRate, data]) => {
+        const rate = (type) =>
+            data?.watermarks?.find((tier) => tier.balanceType === type)
+                ?.conversionRatePer10KRobux / 10000;
+        return {
+            standardRate: rate('R38') || conversionRate,
+            premiumRate: rate('O18') || DEVEX_O18_USD_RATE,
+        };
+    });
+    return devexRatesPromise;
 }
