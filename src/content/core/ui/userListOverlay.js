@@ -1,4 +1,4 @@
-import { getUserProfileData } from '../apis/users.js';
+import { getUserFullData, getUserProfileData } from '../apis/users.js';
 import { isRobloxAdmin } from '../apis/robloxAdmin.js';
 import { ts } from '../locale/i18n.js';
 import { settings } from '../settings/getSettings.js';
@@ -112,14 +112,28 @@ async function fetchProfiles(ids) {
 
 function applyProfile(row, profile) {
     if (!profile) return;
-    const displayName =
-        profile.names?.displayName || profile.names?.combinedName;
-    const username = profile.names?.username;
-    if (displayName && !row.hasKnownName) {
-        row.nameText.textContent = displayName;
-        row.thumbnail.alt = displayName;
+    if (profile.isDeleted) {
+        getUserFullData(row.id).then((user) => {
+            if (!user?.name || !row.element.isConnected) return;
+            
+            const displayName = user.displayName || user.name;
+            const username = user.name;
+
+            row.nameText.textContent = displayName;
+            row.thumbnail.alt = displayName;
+
+            row.handle.textContent = `@${username}`;
+        });
+    } else {
+        const displayName =
+            profile.names?.displayName || profile.names?.combinedName;
+        const username = profile.names?.username;
+        if (displayName && !row.hasKnownName) {
+            row.nameText.textContent = displayName;
+            row.thumbnail.alt = displayName;
+        }
+        if (username) row.handle.textContent = `@${username}`;
     }
-    if (username) row.handle.textContent = `@${username}`;
     setBadge(row, 'verified', profile.isVerified === true);
     setBadge(row, 'plus', profile.hasRobloxSubscription === true);
 }
