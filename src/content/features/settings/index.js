@@ -2992,7 +2992,7 @@ async function loadTopDonators() {
 function renderAnonToggleArea(container, info) {
     container.innerHTML = '';
     container.style.cssText =
-        'display: flex; align-items: center; gap: 8px; background-color: var(--rovalra-container-background-color, rgba(0,0,0,0.1)); padding: 4px 10px; border-radius: 20px; border: 1px solid var(--rovalra-border-color);';
+        'display: flex; align-items: center; gap: 8px; background-color: var(--rovalra-container-background-color, rgba(0,0,0,0.1)); padding: 4px 10px; border-radius: 20px !important; border: 1px solid var(--rovalra-border-color);';
 
     const thumb = createThumbnailElement(info.thumb, info.name, '', {
         width: '24px',
