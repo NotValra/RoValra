@@ -4867,7 +4867,7 @@ async function renderDonatorPerks(contentContainer) {
                 const tierBadge = document.createElement('span');
                 tierBadge.dataset.rovalraSkipUsdEstimate = 'true';
                 tierBadge.style.cssText =
-                    'margin-top: 6px; display: inline-flex; align-items: center; gap: 5px; background-color: var(--rovalra-container-background-color, rgba(0,0,0,0.1)); padding: 2px 7px 2px 2px; border-radius: 16px; border: 1px solid var(--rovalra-border-color); color: var(--rovalra-main-text-color); white-space: nowrap; width: fit-content;';
+                    'margin-top: 6px; display: inline-flex; align-items: center; gap: 5px; background-color: var(--rovalra-container-background-color, rgba(0,0,0,0.1)); padding: 2px 7px 2px 2px; border-radius: 16px !important; border: 1px solid var(--rovalra-border-color); color: var(--rovalra-main-text-color); white-space: nowrap; width: fit-content;';
 
                 const img = document.createElement('img');
                 img.src = userThumbUrl;
