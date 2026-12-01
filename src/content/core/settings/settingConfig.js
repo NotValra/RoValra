@@ -3938,9 +3938,9 @@ export const SETTINGS_CONFIG = {
                 contributors: ['447170745', '126448532'],
             },
             FavoriteAssetEnabled: {
-                label: 'Adds a favorite button to Creator Hub asset pages',
+                label: 'Favorite Button on Creator Store',
                 description: [
-                    'Adds an Add to Favorites button on create.roblox.com asset pages.',
+                    'Adds a favorite button to assets on the Creator Store page.',
                 ],
                 type: 'checkbox',
                 default: true,
