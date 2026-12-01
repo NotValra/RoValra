@@ -1943,6 +1943,8 @@
     },
     "createRoblox": {
         "download": "Download",
+        "addFavorite": "Add to Favorites",
+        "removeFavorite": "Remove from Favorites",
         "downloadMesh": "Download .mesh",
         "downloadObj": "Download .obj",
         "explorer": {

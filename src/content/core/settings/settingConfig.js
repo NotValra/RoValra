@@ -3937,6 +3937,14 @@ export const SETTINGS_CONFIG = {
                 default: true,
                 contributors: ['447170745', '126448532'],
             },
+            FavoriteAssetEnabled: {
+                label: 'Adds a favorite button to Creator Hub asset pages',
+                description: [
+                    'Adds an Add to Favorites button on create.roblox.com asset pages.',
+                ],
+                type: 'checkbox',
+                default: true,
+            },
             offSaleCreatePageEnabled: {
                 label: 'Off-sale Creator Store pages',
                 description: [
