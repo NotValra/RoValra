@@ -181,6 +181,8 @@ async function getEstimate({ universeId, query, values }, page) {
     const spentUsd = premiumRobux * premiumRate + regularRobux * standardRate;
 
     return {
+        periodStart,
+        periodEnd: new Date(query.endTime),
         spentRobux,
         rewardsRobux,
         totalRobux,
@@ -418,6 +420,34 @@ function createDetails(items) {
     return list;
 }
 
+function updateRange(stats, start, end) {
+    const range = stats
+        .closest(`.${CARD_CLASS}`)
+        ?.querySelector(`.${CARD_CLASS}-range`);
+    if (!range) return;
+
+    const formatDate = (date) =>
+        new Intl.DateTimeFormat(undefined, {
+            dateStyle: 'medium',
+            timeZone: 'UTC',
+        }).format(date);
+    const days = Math.round((end - start) / DAY_MS) + 1;
+
+    const isCustom =
+        new URLSearchParams(location.search).get('rangeType') === 'Custom';
+    range.textContent = ts(
+        isCustom ? 'devexEstimate.rangeCustom' : 'devexEstimate.range',
+        { count: days },
+    );
+    range.dataset.dates = ts('devexEstimate.rangeDates', {
+        start: formatDate(start),
+        end: formatDate(end),
+        interpolation: { escapeValue: false },
+    });
+    range.setAttribute('aria-label', range.dataset.dates);
+    range.hidden = false;
+}
+
 async function renderEstimate(stats) {
     const id = ++renderId;
     const formatRobux = (amount) =>
@@ -454,6 +484,8 @@ async function renderEstimate(stats) {
             : null;
         if (id !== renderId) return;
         if (!Number.isFinite(earnings)) throw new Error('No conversion rate');
+
+        updateRange(stats, estimate.periodStart, estimate.periodEnd);
 
         tooltipRate = estimate.revenueUsd
             ? {
@@ -738,7 +770,7 @@ function addInfoTooltip(trigger, text) {
 
         const content = document.createElement('div');
         content.className = 'text-caption-medium content-inverse-default';
-        content.textContent = text;
+        content.textContent = typeof text === 'function' ? text() : text;
 
         tooltip.append(arrow, content);
         document.body.append(tooltip);
@@ -800,7 +832,13 @@ function createCard(page) {
     logo?.classList.add(`${CARD_CLASS}-logo`);
 
     title.append(...[logo, titleText, info].filter(Boolean));
-    header.append(title);
+    const range = document.createElement('span');
+    range.className = `${CARD_CLASS}-range margin-left-auto text-no-wrap text-label-medium content-default cursor-pointer`;
+    range.tabIndex = 0;
+    range.hidden = true;
+    addInfoTooltip(range, () => range.dataset.dates || '');
+
+    header.append(title, range);
 
     const body = document.createElement('div');
     body.className =
