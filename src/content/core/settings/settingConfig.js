@@ -3938,9 +3938,9 @@ export const SETTINGS_CONFIG = {
                 contributors: ['447170745', '126448532'],
             },
             FavoriteAssetEnabled: {
-                label: 'Favorite Button on Creator Store',
+                label: 'Favourite Button on Creator Store',
                 description: [
-                    'Adds a favorite button to assets on the Creator Store page.',
+                    'Adds a favourite button to assets on the Creator Store page.',
                 ],
                 type: 'checkbox',
                 default: true,
