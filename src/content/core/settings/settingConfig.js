@@ -1849,7 +1849,7 @@ export const SETTINGS_CONFIG = {
                 ],
                 type: 'checkbox',
                 default: true,
-                contributors: ['127238'],
+                contributors: ['127238', '48255812'],
             },
             homeLayoutEnabled: {
                 label: 'Home Layout',

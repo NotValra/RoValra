@@ -98,8 +98,11 @@ async function updateCard(element, context = getUserCardContext(element)) {
     state.badge = badge;
     badgeOwners.set(badge, { element, displayName });
 
+    const truncatedName = displayName.querySelector('.text-truncate-end');
     if (displayName.matches('.user-card-name > span')) {
         displayName.appendChild(badge);
+    } else if (truncatedName) {
+        truncatedName.after(badge);
     } else {
         const wrapper = document.createElement('span');
         wrapper.className = NAME_ROW_CLASS;
