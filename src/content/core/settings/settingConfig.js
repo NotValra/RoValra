@@ -3944,6 +3944,7 @@ export const SETTINGS_CONFIG = {
                 ],
                 type: 'checkbox',
                 default: true,
+                contributors: ['55495469'],
             },
             offSaleCreatePageEnabled: {
                 label: 'Off-sale Creator Store pages',
