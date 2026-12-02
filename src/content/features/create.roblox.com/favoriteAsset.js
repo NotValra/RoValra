@@ -57,6 +57,8 @@ function createFavoriteButton(assetId) {
     button.type = 'button';
     button.disabled = true;
     Object.assign(button.style, {
+        marginTop: '8px',
+        marginBottom: '8px',
         display: 'flex',
         alignItems: 'center',
         gap: '4px',
