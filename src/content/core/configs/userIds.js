@@ -48,6 +48,7 @@ export const CONTRIBUTOR_USER_IDS = [
     '4975603156', // KyoMarketing
     '112558831',
     '3420105861', //zomop
+    '55495469', // Inkthirsty
 ];
 
 export const TESTER_USER_IDS = [

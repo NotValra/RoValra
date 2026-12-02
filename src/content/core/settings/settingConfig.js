@@ -3937,6 +3937,15 @@ export const SETTINGS_CONFIG = {
                 default: true,
                 contributors: ['447170745', '126448532'],
             },
+            DownloadVersionHistoryEnabled: {
+                label: 'Place Version History Download Button',
+                description: [
+                    'Adds a download button on the place version history page.',
+                ],
+                type: 'checkbox',
+                default: true,
+                contributors: ['55495469'],
+            },
             offSaleCreatePageEnabled: {
                 label: 'Off-sale Creator Store pages',
                 description: [
