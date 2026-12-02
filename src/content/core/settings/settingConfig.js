@@ -681,6 +681,15 @@ export const SETTINGS_CONFIG = {
                 type: 'checkbox',
                 default: true,
             },
+            rolimonsGameLinkEnabled: {
+                label: 'Rolimons Button',
+                description: [
+                    'Show a Rolimons button below the stats on experience pages.',
+                ],
+                type: 'checkbox',
+                default: false,
+                contributors: ['1718514709'],
+            },
             updateHistoryEnabled: {
                 label: 'Update History',
                 description: [

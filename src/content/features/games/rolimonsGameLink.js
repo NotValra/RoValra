@@ -2,6 +2,7 @@ import { getAssets } from '../../core/assets.js';
 import { getPlaceIdFromUrl } from '../../core/idExtractor.js';
 import { observeElement } from '../../core/observer.js';
 import { t } from '../../core/locale/i18n.js';
+import { settings } from '../../core/settings/getSettings.js';
 import { addTooltip } from '../../core/ui/tooltip.js';
 import { createButton } from '../../core/ui/buttons.js';
 
@@ -43,6 +44,8 @@ function addRolimonsLink(statsContainer, labelText, tooltipText) {
 }
 
 export async function init() {
+    if (!(await settings.rolimonsGameLinkEnabled)) return;
+
     const [label, tooltip] = await Promise.all([
         t('rolimonsGameLink.label'),
         t('rolimonsGameLink.tooltip'),
