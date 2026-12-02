@@ -256,6 +256,7 @@ import { loadIconFontsForStrictCsp } from './core/ui/iconFonts.js';
 // create
 import { init as initCreateDownload } from './features/create.roblox.com/download.js';
 import { init as initOffSaleCreatePage } from './features/create.roblox.com/offSaleCreatePage.js';
+import { init as initDevexEstimate } from './features/create.roblox.com/devexEstimate.js';
 import { init as initFavoriteAsset } from './features/create.roblox.com/favoriteAsset.js';
 import { init as initVersionHistoryDownload } from './features/create.roblox.com/versionHistoryDownload.js';
 import { init as initCatalogExplorer } from './features/catalog/explorer.js';
@@ -616,6 +617,9 @@ const featureRoutes = [
     },
     // create
     {
+        paths: ['/dashboard/creations/experiences'],
+        features: [initDevexEstimate],
+    },
         paths: ['/dashboard/creations'],
         features: [initVersionHistoryDownload],
     },

@@ -226,6 +226,66 @@
         "description": "Check out the changelog to see what changed in this version.",
         "viewChangelog": "See what's new"
     },
+    "devexEstimate": {
+        "title": "Estimated DevEx earnings",
+        "tooltip": "Estimated DevEx earnings for the selected period, creator rewards included. Passes, developer products and subscriptions bought by US players aged 18+ earn a higher rate.",
+        "rewardsTooltip": "Estimated DevEx earnings for the selected period, at the standard DevEx rate.",
+        "loading": "Loading...",
+        "loadFailed": "Couldn't load the DevEx estimate.",
+        "range_one": "Last day",
+        "range_other": "Last {{count}} days",
+        "rangeCustom_one": "1 day",
+        "rangeCustom_other": "{{count}} days",
+        "rangeDates": "{{start}} to {{end}}",
+        "earnings": "Estimated earnings",
+        "payout": "You'd receive",
+        "eligibleRobux": "US 18+ Robux",
+        "standardRobux": "Other Robux",
+        "rewardsRobux": "Creator rewards",
+        "details": {
+            "show": "How it's calculated",
+            "hide": "Hide how it's calculated"
+        },
+        "breakdown": {
+            "show": "Show breakdown",
+            "hide": "Hide breakdown",
+            "details": {
+                "eligible": "{{young}} Robux came from US players aged 18-20 and {{adult}} from players 21 and over, {{percent}} of what players spent. Avatar item commissions don't count.",
+                "rewards": "Roblox's US 18+ rate only covers purchases players make, so creator rewards use the standard rate.",
+                "rates": "DevEx pays {{premium}} per Robux for US 18+ purchases and {{standard}} for the rest, depending on how much you cash out.",
+                "exchange": "Today's rate is 1 USD = {{rate}} {{currency}}.",
+                "tax": "Roblox sets your US tax withholding from your tax form.",
+                "fees": "Tipalti sets the payment fees. Pick your payment method in RoValra settings."
+            },
+            "links": {
+                "demographics": "Demographics",
+                "creatorRewards": "Creator rewards",
+                "devex": "DevEx",
+                "taxes": "Taxes",
+                "fees": "Fees",
+                "settings": "Settings",
+                "announcement": "Roblox announcement",
+                "rates": "RoValra rates"
+            },
+            "columns": {
+                "item": "Item",
+                "robux": "Robux",
+                "rate": "Rate",
+                "amount": "Amount"
+            },
+            "robux": "Creator rewards",
+            "eligibleSource": "Passes, products and subscriptions bought by US players aged 18+",
+            "otherSource": "Everything else players spent",
+            "rewardsSource": "Paid by Roblox at the standard rate",
+            "tax": "US tax withholding",
+            "taxSource": "From your Taxes page",
+            "fee": "{{method}} fee",
+            "feeSource": "Tipalti charges this once per payout",
+            "feeCap": "{{fee}}, max {{cap}}",
+            "exchange": "Currency exchange",
+            "exchangeSource": "Tipalti charges 1.9% to 3% to pay you in another currency"
+        }
+    },
     "onboarding": {
         "title": "Welcome to RoValra!",
         "thankYou": "Thank you for installing <strong>RoValra</strong>!",
