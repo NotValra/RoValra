@@ -1,0 +1,11 @@
+html[data-rovalra-hide-play-in-browser='true'] {
+    #game-details-play-button-container {
+        .stacked-play-buttons-container {
+            flex: 1 1 auto;
+        }
+
+        .play-on-web-button-container {
+            display: none !important;
+        }
+    }
+}

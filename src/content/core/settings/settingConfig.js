@@ -364,6 +364,15 @@ export const SETTINGS_CONFIG = {
     Games: {
         title: 'Experiences',
         settings: {
+            hidePlayInBrowserEnabled: {
+                label: 'Hide Play in Browser Button',
+                description: [
+                    'Hides the "Play in browser" button and its beta notice on experience pages.',
+                ],
+                type: 'checkbox',
+                default: false,
+                contributors: ['4502342102'],
+            },
             gameBookmarksEnabled: {
                 label: 'Game Bookmarks',
                 description: [
