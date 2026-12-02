@@ -1,0 +1,11 @@
+.game-badges-list {
+    .rovalra-badge-progress {
+        color: var(--rovalra-secondary-text-color);
+        font-size: 14px;
+        white-space: nowrap;
+    }
+
+    &.rovalra-show-hidden-badges .rovalra-badge-progress {
+        display: none;
+    }
+}

@@ -1918,6 +1918,9 @@
             "name": "Name (A-Z)"
         }
     },
+    "badgeProgress": {
+        "owned": "{{owned}} / {{total}} owned"
+    },
     "hiddenBadges": {
         "tabs": {
             "badges": "Badges",
