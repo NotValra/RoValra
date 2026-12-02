@@ -1849,7 +1849,7 @@ export const SETTINGS_CONFIG = {
                 ],
                 type: 'checkbox',
                 default: true,
-                contributors: ['127238'],
+                contributors: ['127238', '48255812'],
             },
             homeLayoutEnabled: {
                 label: 'Home Layout',
@@ -3940,7 +3940,15 @@ export const SETTINGS_CONFIG = {
             FavoriteAssetEnabled: {
                 label: 'Creator Store Favourite Button',
                 description: [
-                    'This feature adds a favourite button to assets on the creator store page allowing you to favourite assets like decals and models.',
+                    'This feature adds a favourite button to assets on the creator store page allowing you to favourite assets like decals and models.'],
+                type: 'checkbox',
+                default: true,
+                contributors: ['55495469'],
+                  },
+            DownloadVersionHistoryEnabled: {
+                label: 'Place Version History Download Button',
+                description: [
+                    'Adds a download button on the place version history page.',
                 ],
                 type: 'checkbox',
                 default: true,
