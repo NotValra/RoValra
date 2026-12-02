@@ -1,0 +1,21 @@
+.rovalra-version-download-btn {
+    position: relative;
+    overflow: hidden;
+}
+
+.rovalra-version-ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.3;
+    transform: scale(0);
+    pointer-events: none;
+    animation: rovalra-version-ripple 550ms ease-out forwards;
+}
+
+@keyframes rovalra-version-ripple {
+    to {
+        transform: scale(1);
+        opacity: 0;
+    }
+}

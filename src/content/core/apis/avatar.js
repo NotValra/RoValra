@@ -204,3 +204,108 @@ export async function applyOutfit(outfitId, currentAvatarType = null) {
     const responses = await Promise.all(requests);
     return responses.every((response) => response.ok);
 }
+
+export function getAuthenticatedAvatar() {
+    return callRobloxApiJson({
+        subdomain: 'avatar',
+        endpoint: '/v2/avatar/avatar',
+        noCache: true,
+    });
+}
+
+let avatarRulesPromise = null;
+
+export function getAvatarRules() {
+    if (!avatarRulesPromise) {
+        avatarRulesPromise = callRobloxApiJson({
+            subdomain: 'avatar',
+            endpoint: '/v1/avatar-rules',
+        }).catch((error) => {
+            avatarRulesPromise = null;
+            throw error;
+        });
+    }
+    return avatarRulesPromise;
+}
+
+export function setWearingAssets(assets) {
+    return callRobloxApiJson({
+        subdomain: 'avatar',
+        endpoint: '/v2/avatar/set-wearing-assets',
+        method: 'POST',
+        body: { assets },
+        noCache: true,
+    });
+}
+
+export function getThumbnailCustomizations() {
+    return callRobloxApiJson({
+        subdomain: 'avatar',
+        endpoint: '/v1/avatar/thumbnail-customizations',
+        noCache: true,
+    });
+}
+
+export function setThumbnailCustomization(customization) {
+    return callRobloxApi({
+        subdomain: 'avatar',
+        endpoint: '/v1/avatar/thumbnail-customization',
+        method: 'POST',
+        body: customization,
+        noCache: true,
+    });
+}
+
+export function getAvatarInventoryPage(assetTypeId, pageToken) {
+    const params = new URLSearchParams({
+        sortOption: '1',
+        pageLimit: '50',
+        'itemCategories[0].ItemSubType': String(assetTypeId),
+        'itemCategories[0].ItemType': 'Asset',
+    });
+    if (pageToken) params.set('pageToken', pageToken);
+
+    return callRobloxApiJson({
+        subdomain: 'avatar',
+        endpoint: `/v1/avatar-inventory?${params}`,
+    });
+}
+
+export async function userOwnsAsset(userId, assetId) {
+    try {
+        const result = await callRobloxApiJson({
+            subdomain: 'inventory',
+            endpoint: `/v1/users/${encodeURIComponent(String(userId))}/items/0/${encodeURIComponent(String(assetId))}/is-owned`,
+            noCache: true,
+        });
+        return result === true;
+    } catch {
+        return false;
+    }
+}
+
+export async function getAssetDetails(assetId) {
+    const data = await callRobloxApiJson({
+        subdomain: 'catalog',
+        endpoint: '/v1/catalog/items/details',
+        method: 'POST',
+        body: { items: [{ itemType: 'Asset', id: Number(assetId) }] },
+    });
+    return data?.data?.[0] || null;
+}
+
+export async function getAvatarThumbnail(userId, type) {
+    const path = type === 'AvatarHeadShot' ? 'avatar-headshot' : 'avatar';
+    const params = new URLSearchParams({
+        userIds: String(userId),
+        size: '420x420',
+        format: 'Png',
+        isCircular: 'false',
+    });
+    const data = await callRobloxApiJson({
+        subdomain: 'thumbnails',
+        endpoint: `/v1/users/${path}?${params}`,
+        noCache: true,
+    });
+    return data?.data?.[0] || null;
+}

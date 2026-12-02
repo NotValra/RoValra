@@ -8,6 +8,7 @@
 @use 'features/profile/pronouns.scss';
 @use 'features/profile/mutual_friends.scss';
 @use 'features/profile/friend_request_filters.scss';
+@use 'features/profile/friend_request_cards.scss';
 @use 'features/profile/profile_notes.scss';
 @use 'features/profile/showcase.scss';
 @use 'features/profile/playtime.scss';
@@ -21,6 +22,7 @@
 @use 'components/input.scss';
 @use 'components/controls.scss';
 @use 'components/tooltip.scss';
+@use 'components/menu_button.scss';
 @use 'components/item_card.scss';
 @use 'components/serials.scss';
 @use 'components/gamelaunchmodal.scss';
@@ -31,6 +33,7 @@
 @use 'features/profile/header/rap.scss';
 @use 'features/profile/header/subplace_card.scss';
 @use 'features/profile/header/badge_preview.scss';
+@use 'features/profile/header/early_access_programs.scss';
 @use 'features/games/tab/subplaces.scss';
 @use 'features/settings/settings.scss';
 @use 'features/settings/bulkUnblock.scss';
@@ -69,6 +72,8 @@
 @use 'features/catalog/rovalraAds.scss';
 @use 'features/catalog/fortyMethodIndicator.scss';
 @use 'features/catalog/friendOwnership.scss';
+@use 'features/games/friendsPlayed.scss';
+@use 'features/catalog/ownedSince.scss';
 @use 'features/trading/recentTradeItems.scss';
 @use 'features/trading/tradeQuickActions.scss';
 @use 'features/trading/tradeCompletedDate.scss';
@@ -87,11 +92,15 @@
 @use 'features/developer/devexEstimate.scss';
 @use 'features/play/channel_overlay.scss';
 @use 'features/play/server_location_overlay.scss';
+@use 'features/play/cloud_play.scss';
 @use 'features/plus/sendRobux.scss';
 @use 'features/sitewide/viewid.scss';
 @use 'features/sitewide/item_search.scss';
 @use 'features/sitewide/rich_links.scss';
+@use 'features/sitewide/account_switcher.scss';
 @use 'features/avatar/body_colors.scss';
 @use 'features/avatar/game_outfits.scss';
+@use 'features/avatar/advanced_tab.scss';
 @use 'components/dropdown.scss';
 @use 'components/user_card_tooltip.scss';
+@use 'features/create/version_history_download.scss';

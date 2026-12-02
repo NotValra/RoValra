@@ -1,5 +1,12 @@
 import { callRobloxApiJson } from '../../core/api.js';
 import { createGameCard } from '../../core/ui/games/gameCard.js';
+import { observeElement, observeResize } from '../../core/observer.js';
+import {
+    createSduiGameSlot,
+    createSduiSlotTemplate,
+    getTemplateKind,
+    loadSduiTileThumbnails,
+} from './sduiExtraSorts.js';
 
 const ACCURATE_CONTINUE_SETTING = 'AccurateContinueEnabled';
 const AUTO_REFRESH_SETTING = 'accurateContinueAutoRefreshEnabled';
@@ -17,6 +24,14 @@ const CONTINUE_CAROUSEL_SELECTOR = [
     '.game-carousel',
 ].join(',');
 const GAME_CARD_LINK_SELECTOR = 'a.game-card-link[href]';
+const CONTINUE_TOPIC_ID = 100000003;
+const SDUI_HOME_PAGE_SELECTOR = '[data-testid="home-sdui-page"]';
+const SDUI_CONTINUE_ROW_SELECTOR = `[data-rovalra-sdui-feed-key="topicId:${CONTINUE_TOPIC_ID}"]`;
+const SDUI_TRACK_SELECTOR = '[data-testid="collection-carousel-track"]';
+const SDUI_SLOT_SELECTOR = '[data-testid="collection-carousel-item-slot"]';
+const SDUI_TILE_SELECTOR = '[data-testid="sdui-game-tile"]';
+const SDUI_CLONE_CLASS = 'rovalra-live-continue-slot';
+const SDUI_HIDDEN_ATTR = 'data-rovalra-continue-hidden';
 
 let initialized = false;
 let accurateContinueEnabled = false;
@@ -28,6 +43,9 @@ let lastRefreshAt = 0;
 let launchRefreshGeneration = 0;
 let domSyncGeneration = 0;
 let continueCarousel = null;
+let sduiSyncQueued = false;
+let sduiObserversStarted = false;
+const sduiTrackState = new WeakMap();
 
 function isHomePage() {
     const path = window.location.pathname
@@ -256,6 +274,7 @@ function syncContinueDom(nextGames, previousGames, topic) {
     if (!autoRefreshEnabled || !isHomePage() || !nextGames.length) {
         return false;
     }
+    if (document.querySelector(SDUI_HOME_PAGE_SELECTOR)) return false;
 
     const carousel = findContinueCarousel(previousGames, nextGames, topic);
     if (!carousel) return false;
@@ -354,6 +373,182 @@ function syncContinueDom(nextGames, previousGames, topic) {
     return true;
 }
 
+function findSduiContinueRow() {
+    return document.querySelector(
+        `${SDUI_HOME_PAGE_SELECTOR} ${SDUI_CONTINUE_ROW_SELECTOR}`,
+    );
+}
+
+function setSduiSlotHidden(slot, hidden) {
+    if (hidden === slot.hasAttribute(SDUI_HIDDEN_ATTR)) return;
+    if (hidden) {
+        slot.setAttribute(SDUI_HIDDEN_ATTR, '');
+        slot.style.setProperty('display', 'none', 'important');
+    } else {
+        slot.removeAttribute(SDUI_HIDDEN_ATTR);
+        slot.style.removeProperty('display');
+    }
+}
+
+function resetSduiContinue() {
+    const track = findSduiContinueRow()?.querySelector(SDUI_TRACK_SELECTOR);
+    if (!track) return;
+    sduiTrackState.delete(track);
+    for (const slot of getSduiSlots(track)) {
+        if (slot.classList.contains(SDUI_CLONE_CLASS)) slot.remove();
+        else setSduiSlotHidden(slot, false);
+    }
+}
+
+function getSduiSlots(track) {
+    return [...track.children].filter((child) =>
+        child.matches(SDUI_SLOT_SELECTOR),
+    );
+}
+
+function getSduiCloneUniverseId(slot) {
+    return slot.dataset.rovalraContinueUniverseId || '';
+}
+
+function syncSduiContinue() {
+    if (!accurateContinueEnabled || !isHomePage()) {
+        resetSduiContinue();
+        return false;
+    }
+    const games = recentlyVisitedGames.filter((game) => getUniverseId(game));
+    if (!games.length) return false;
+
+    const row = findSduiContinueRow();
+    const track = row?.querySelector(SDUI_TRACK_SELECTOR);
+    if (!track) return false;
+
+    const slots = getSduiSlots(track);
+    const nativeSlots = slots.filter(
+        (slot) => !slot.classList.contains(SDUI_CLONE_CLASS),
+    );
+    const clones = slots.filter((slot) =>
+        slot.classList.contains(SDUI_CLONE_CLASS),
+    );
+    const templateSlot = nativeSlots.find((slot) =>
+        slot.querySelector(`${SDUI_TILE_SELECTOR} a[href]`),
+    );
+    const width = templateSlot?.style.width || nativeSlots[0]?.style.width;
+
+    let state = sduiTrackState.get(track);
+    if (!state) {
+        if (!templateSlot) return false;
+        state = {
+            template: createSduiSlotTemplate(templateSlot),
+            kind: getTemplateKind(templateSlot),
+            signature: '',
+        };
+        sduiTrackState.set(track, state);
+        observeResize(track, scheduleSduiSync);
+    }
+
+    nativeSlots.forEach((slot) => setSduiSlotHidden(slot, true));
+
+    const signature = games.map(getUniverseId).join(',');
+    const inPlace =
+        state.signature === signature &&
+        clones.length === games.length &&
+        clones.every(
+            (slot, index) =>
+                getSduiCloneUniverseId(slot) === getUniverseId(games[index]),
+        );
+
+    if (!inPlace) {
+        const existing = new Map(
+            clones.map((slot) => [getSduiCloneUniverseId(slot), slot]),
+        );
+        const created = [];
+        const ordered = games.map((game, index) => {
+            const universeId = getUniverseId(game);
+            let slot = existing.get(universeId);
+            if (slot) {
+                existing.delete(universeId);
+            } else {
+                const slotGame = { ...game, universeId: Number(universeId) };
+                slot = createSduiGameSlot(
+                    state.template.slotTemplate,
+                    slotGame,
+                    {
+                        index,
+                        ratingSuffix: state.template.ratingSuffix,
+                    },
+                );
+                slot.classList.add(SDUI_CLONE_CLASS);
+                slot.dataset.rovalraContinueUniverseId = universeId;
+                created.push({ slot, game: slotGame });
+            }
+            slot.querySelector(
+                '[data-testid^="sdui-carousel-item-"]',
+            )?.setAttribute('data-testid', `sdui-carousel-item-${index}`);
+            return slot;
+        });
+        existing.forEach((slot) => slot.remove());
+
+        const fragment = document.createDocumentFragment();
+        ordered.forEach((slot) => fragment.appendChild(slot));
+        track.appendChild(fragment);
+
+        const firstChange =
+            state.signature.split(',')[0] !== signature.split(',')[0];
+        state.signature = signature;
+        if (firstChange || created.length) track.scrollLeft = 0;
+
+        if (created.length) {
+            Promise.all(
+                created.map(({ slot, game }) =>
+                    loadSduiTileThumbnails(slot, [game], state.kind),
+                ),
+            ).catch((error) =>
+                console.warn(
+                    'RoValra: failed to load Continue thumbnails',
+                    error,
+                ),
+            );
+            document.dispatchEvent(
+                new CustomEvent('rovalra-sdui-home-updated'),
+            );
+        }
+    }
+
+    if (width) {
+        for (const slot of track.querySelectorAll(`.${SDUI_CLONE_CLASS}`)) {
+            if (slot.style.width !== width) slot.style.width = width;
+        }
+    }
+    return true;
+}
+
+function scheduleSduiSync() {
+    if (sduiSyncQueued) return;
+    sduiSyncQueued = true;
+    requestAnimationFrame(() => {
+        sduiSyncQueued = false;
+        try {
+            syncSduiContinue();
+        } catch (error) {
+            console.warn('RoValra: failed to sync SDUI Continue', error);
+        }
+    });
+}
+
+function startSduiObservers() {
+    if (sduiObserversStarted) return;
+    sduiObserversStarted = true;
+    document.addEventListener('rovalra-sdui-feed-ready', scheduleSduiSync);
+    observeElement(SDUI_CONTINUE_ROW_SELECTOR, scheduleSduiSync, {
+        multiple: true,
+    });
+    observeElement(
+        `${SDUI_HOME_PAGE_SELECTOR} ${SDUI_SLOT_SELECTOR}:not(.${SDUI_CLONE_CLASS})`,
+        scheduleSduiSync,
+        { multiple: true },
+    );
+}
+
 function scheduleDomSync(nextGames, previousGames, topic) {
     const generation = ++domSyncGeneration;
     let synced = false;
@@ -424,6 +619,7 @@ async function refreshAccurateContinue({ force = false } = {}) {
             recentlyVisitedTopic = result.topic;
 
             publishAccurateContinue(recentlyVisitedGames, true);
+            scheduleSduiSync();
             if (autoRefreshEnabled && isHomePage()) {
                 scheduleDomSync(
                     recentlyVisitedGames,
@@ -517,6 +713,7 @@ function initializeAutoRefreshListeners() {
             if (!accurateContinueEnabled) {
                 launchRefreshGeneration += 1;
                 publishAccurateContinue([], false);
+                scheduleSduiSync();
             }
         }
 
@@ -544,6 +741,7 @@ export async function init() {
     if (!initialized) {
         initialized = true;
         initializeAutoRefreshListeners();
+        startSduiObservers();
     }
 
     if (!accurateContinueEnabled) {

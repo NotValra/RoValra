@@ -181,6 +181,27 @@ export const SETTINGS_CONFIG = {
                     },
                 },
             },
+            hiddenCatalogEnabled: {
+                label: 'View Hidden / Moderated Items',
+                description: [
+                    'This recreates the item page of avatar items and bundles that are hidden from the Marketplace, like archived, unreleased or moderated items.',
+                    'You can view them through **/hidden-catalog/ITEM_ID** and **/hidden-bundles/BUNDLE_ID**, and opening a hidden item or bundle will automatically take you there.',
+                ],
+                type: 'checkbox',
+                default: true,
+                childSettings: {
+                    hiddenCatalogDetectionFallbackEnabled: {
+                        label: 'Use Robust Hidden Item Detection',
+                        description: [
+                            "This makes sure it can identify when you're trying to view a hidden or moderated item.",
+                            'Without this, it may fail to show hidden item pages when you open their links directly.',
+                        ],
+                        type: 'checkbox',
+                        default: false,
+                        requiredPermissions: ['webRequest'],
+                    },
+                },
+            },
             marketplace3DRenderEnabledV2: {
                 label: 'Enable Custom 3D Marketplace Item Renderer',
                 description: [
@@ -241,15 +262,7 @@ export const SETTINGS_CONFIG = {
                 type: 'checkbox',
                 default: true,
             },
-            marketplaceRovalraAdsEnabled: {
-                label: 'RoValra Marketplace Ads',
-                description: [
-                    'Features a few items picked by RoValra within the first items of your Recommended For You section on the Marketplace.',
-                    'These items are marked with a RoValra pill in the top right of their thumbnail.',
-                ],
-                type: 'checkbox',
-                default: true,
-            },
+
             bonusItemEnabled: {
                 label: 'Robux Purchase Bonus Item Selector',
                 description:
@@ -273,6 +286,15 @@ export const SETTINGS_CONFIG = {
                 description: 'Shows which of your friends own the item.',
                 type: 'checkbox',
                 default: true,
+                childSettings: {
+                    friendOwnershipOwnedSince: {
+                        label: 'Show When Friends Got the Item',
+                        description:
+                            'Shows when each friend got the item under their name, only loaded for friends you can see in the list.',
+                        type: 'checkbox',
+                        default: true,
+                    },
+                },
             },
             priceFloorEnabled: {
                 label: 'Show Price Floor',
@@ -305,6 +327,13 @@ export const SETTINGS_CONFIG = {
                 type: 'checkbox',
                 default: true,
                 contributors: ['4866259395', '447170745'],
+            },
+            ownedSinceEnabled: {
+                label: 'Owned Since on Item Pages',
+                description:
+                    'Makes the "Item Owned" label on item pages clickable, showing when you got the item.',
+                type: 'checkbox',
+                default: true,
             },
             improvedAttributesEnabled: {
                 label: 'Improved Attributes',
@@ -356,6 +385,7 @@ export const SETTINGS_CONFIG = {
                 },
             },
             PreferredRegionEnabled: {
+                usesRovalraApi: true,
                 label: 'Preferred Region Play Button',
                 description: [
                     'This adds a play button that joins your preferred region.',
@@ -427,6 +457,7 @@ export const SETTINGS_CONFIG = {
                         contributors: ['10646979010'],
                     },
                     playbuttonpreferredregionenabled: {
+                        usesRovalraApi: true,
                         label: 'Change the normal Play button to join your preferred region in Quick Play',
                         description: [
                             'This makes the Roblox Play button in the Quick Play join servers closest to you, instead of a random region.',
@@ -446,6 +477,7 @@ export const SETTINGS_CONFIG = {
                 contributors: ['2963377564', '2333236354'],
             },
             whatamIJoiningEnabled: {
+                usesRovalraApi: true,
                 label: 'What Am I Joining',
                 description: [
                     "This shows the server ID, region, if it's a private server, and more info about the server you're joining when joining an experience.",
@@ -579,6 +611,14 @@ export const SETTINGS_CONFIG = {
                 default: true,
                 contributors: ['9502859424'],
             },
+            friendsPlayedEnabled: {
+                label: 'Friends Who Played',
+                description: [
+                    'Shows which of your friends have played the experience.',
+                ],
+                type: 'checkbox',
+                default: true,
+            },
             underReviewPillEnabled: {
                 label: 'Show All-Ages Review Status',
                 description: [
@@ -618,6 +658,7 @@ export const SETTINGS_CONFIG = {
                 },
             },
             hiddenBadgesEnabled: {
+                usesRovalraApi: true,
                 label: 'Hidden Badges',
                 description: [
                     'Adds a Hidden Badges tab to experience pages.',
@@ -683,6 +724,7 @@ export const SETTINGS_CONFIG = {
                 default: true,
             },
             updateHistoryEnabled: {
+                usesRovalraApi: true,
                 label: 'Update History',
                 description: [
                     'This adds a tab to an experience page that has a heatmap showing the update history of an experience.',
@@ -702,6 +744,7 @@ export const SETTINGS_CONFIG = {
                 storageKey: 'rovalra_server_history',
             },
             TotalServersEnabled: {
+                usesRovalraApi: true,
                 label: 'Total Servers',
                 description: [
                     'This shows the total amount of servers RoValra is tracking under that experience.',
@@ -731,6 +774,7 @@ export const SETTINGS_CONFIG = {
                 dependedBy: ['spendingEnabled'],
             },
             OldestVersionEnabled: {
+                usesRovalraApi: true,
                 label: 'Oldest Server Version',
                 description: [
                     'This shows the oldest place version that servers are still running on.',
@@ -749,12 +793,14 @@ export const SETTINGS_CONFIG = {
                 default: true,
                 childSettings: {
                     RegionFiltersEnabled: {
+                        usesRovalraApi: true,
                         label: 'Region Filters',
                         description: 'Adds Region filters in the server list.',
                         type: 'checkbox',
                         default: true,
                     },
                     UptimeFiltersEnabled: {
+                        usesRovalraApi: true,
                         label: 'Uptime Filters',
                         description:
                             'Adds Server Uptime filters in the server list.',
@@ -762,6 +808,7 @@ export const SETTINGS_CONFIG = {
                         default: true,
                     },
                     VersionFiltersEnabled: {
+                        usesRovalraApi: true,
                         label: 'Place Version Filters',
                         description:
                             'Adds Place Version filters in the server list allowing you to filter by servers running a specific place version.',
@@ -812,6 +859,7 @@ export const SETTINGS_CONFIG = {
                         default: true,
                     },
                     EnableServerUptime: {
+                        usesRovalraApi: true,
                         label: 'Server Uptime',
                         description: [
                             "This shows an estimate of a server's uptime in the server list.",
@@ -821,6 +869,7 @@ export const SETTINGS_CONFIG = {
                         default: true,
                     },
                     EnableServerRegion: {
+                        usesRovalraApi: true,
                         label: 'Server Region',
                         description: [
                             "This shows the server's region or location.",
@@ -829,6 +878,7 @@ export const SETTINGS_CONFIG = {
                         default: true,
                     },
                     EnablePlaceVersion: {
+                        usesRovalraApi: true,
                         label: 'Server Version',
                         description: [
                             'This shows the version of the experience that a specific server is running.',
@@ -946,6 +996,7 @@ export const SETTINGS_CONFIG = {
                 contributors: ['9502859424'],
             },
             profilePronouns: {
+                usesRovalraApi: true,
                 label: 'Profile Pronouns',
                 description: [
                     'Displays your pronouns beside your username on your profile for other RoValra users.',
@@ -964,6 +1015,7 @@ export const SETTINGS_CONFIG = {
                 contributors: ['10646979010'],
             },
             displayAppThemeUserProfile: {
+                usesRovalraApi: true,
                 label: 'Display app theme user profiles',
                 description: ['Displays users app theme on their profile!'],
                 type: 'checkbox',
@@ -1048,6 +1100,7 @@ export const SETTINGS_CONFIG = {
                 default: false,
             },
             profileCustomizationEnabled: {
+                usesRovalraApi: true,
                 label: 'Profile Customization',
                 description: [
                     'Adds a customization button to your own profile for quickly switching avatar borders.',
@@ -1056,6 +1109,7 @@ export const SETTINGS_CONFIG = {
                 default: true,
             },
             profileShowcaseEnabled: {
+                usesRovalraApi: true,
                 label: 'Profile Showcase',
                 description: [
                     'Adds a Showcase tab to profiles for featuring a favourite experience and community.',
@@ -1065,6 +1119,7 @@ export const SETTINGS_CONFIG = {
                 default: true,
             },
             profilePlaytimeEnabled: {
+                usesRovalraApi: true,
                 label: 'Profile Playtime',
                 description: [
                     'Adds a Playtime section to the bottom of profiles with a heatmap and graph of what the user played and when.',
@@ -1087,14 +1142,6 @@ export const SETTINGS_CONFIG = {
                 },
             },
 
-            chatEligibilityTooltipEnabled: {
-                label: 'Chat Eligibility Tooltip',
-                description: [
-                    "Shows if you can or can't chat with a friend, or if they haven't completed an age check, when hovering over the chat button on their profile.",
-                ],
-                type: 'checkbox',
-                default: true,
-            },
             userSniperEnabled: {
                 label: 'Instant Joiner',
                 description: [
@@ -1254,11 +1301,19 @@ export const SETTINGS_CONFIG = {
                 description: [
                     'Adds a Filters button to your friend requests to filter them by Roblox Plus, verified and Roblox admin badges, mutual friends, friend, follower and following counts, and join date.',
                     'Requests can also be sorted by date sent, mutual friends, friend, follower and following counts, or join date.',
-                    'Shows the real number of friend requests and when each one was sent.',
+                    'Shows the real number of friend requests once the filters are opened.',
                 ],
                 type: 'checkbox',
                 default: true,
                 contributors: ['2239549101'],
+            },
+            friendRequestCardsEnabled: {
+                label: 'Improved Friend Request Cards',
+                description: [
+                    'Shows when each friend request was sent and where it was sent from on its card.',
+                ],
+                type: 'checkbox',
+                default: true,
             },
             groupRoleEnabled: {
                 label: 'Show Community Roles',
@@ -1345,6 +1400,7 @@ export const SETTINGS_CONFIG = {
                 default: true,
             },
             statusBubbleEnabled: {
+                usesRovalraApi: true,
                 label: 'Status Bubble',
                 description: [
                     'This allows you to set a status bubble on your profile that anyone with RoValra can see.',
@@ -1453,12 +1509,14 @@ export const SETTINGS_CONFIG = {
                 default: true,
             },
             RoValraBadgesEnable: {
+                usesRovalraApi: true,
                 label: 'RoValra Badges',
                 description: [
                     'Disabling this will hide any RoValra badges from profiles.',
                 ],
                 type: 'checkbox',
                 default: true,
+                contributors: ['1388867949', '447170745'],
                 childSettings: {
                     robloxGroupFeaturesEnabled: {
                         label: 'Roblox Group Badges',
@@ -1471,6 +1529,7 @@ export const SETTINGS_CONFIG = {
                 },
             },
             profileBackgroundGradientEnabled: {
+                usesRovalraApi: true,
                 label: 'Custom Profile Background Gradient',
                 description: [
                     "Shows a user's selected gradient on their profile.",
@@ -1524,6 +1583,7 @@ export const SETTINGS_CONFIG = {
                 },
             },
             avatarBorderEnabled: {
+                usesRovalraApi: true,
                 label: "Shows a user's Avatar Border",
                 description: [
                     'Shows a decorative border around avatars on friend tiles and profile pages.',
@@ -1550,6 +1610,7 @@ export const SETTINGS_CONFIG = {
                 },
             },
             profileFrameEnabled: {
+                usesRovalraApi: true,
                 label: "Shows a user's Profile Frame",
                 description: [
                     'Draws a frame around the avatar display on profile pages.',
@@ -1590,6 +1651,7 @@ export const SETTINGS_CONFIG = {
                 contributors: ['3602693727'],
             },
             displayNameGradientEnabled: {
+                usesRovalraApi: true,
                 label: 'Gradient Display Name',
                 description: [
                     'Shows three-color gradient display names on profiles to all RoValra users.',
@@ -1717,6 +1779,7 @@ export const SETTINGS_CONFIG = {
                 contributors: ['4489102289'],
             },
             underratedGamesEnabled: {
+                usesRovalraApi: true,
                 label: 'Underrated Games',
                 description: [
                     'Adds RoValra community-picked underrated games to the Home page.',
@@ -1787,7 +1850,7 @@ export const SETTINGS_CONFIG = {
                 ],
                 type: 'checkbox',
                 default: true,
-                contributors: ['127238'],
+                contributors: ['127238', '48255812'],
             },
             homeLayoutEnabled: {
                 label: 'Home Layout',
@@ -1905,6 +1968,15 @@ export const SETTINGS_CONFIG = {
                     '422540285',
                 ],
             },
+            pendingGroupsTabEnabled: {
+                label: 'Pending Communities Tab',
+                description: [
+                    'Adds a Joined / Pending toggle to the communities list so you can see communities you have requested to join.',
+                ],
+                type: 'checkbox',
+                default: true,
+                contributors: ['447170745'],
+            },
             groupPlaceVisitsEnabled: {
                 label: 'Total Community Place Visits',
                 description: [
@@ -1985,6 +2057,17 @@ export const SETTINGS_CONFIG = {
                 type: 'checkbox',
                 default: true,
             },
+            advancedAvatarTabEnabled: {
+                label: 'Advanced Avatar Tab',
+                description: [
+                    'Adds an Advanced button under your avatar in the avatar editor.',
+                    'Add items by name or ID, change the layering order of layered clothing, and adjust the position, rotation and scale of accessories.',
+                    'Also lets you customize your full body and headshot thumbnails, with every change previewed instantly using RoAvatar.',
+                ],
+                type: 'checkbox',
+                default: true,
+                storageKey: ['rovalra_advanced_avatar_prefs'],
+            },
             bodyColorsEnabled: {
                 label: 'Custom Body Colors',
                 description: [
@@ -2028,6 +2111,7 @@ export const SETTINGS_CONFIG = {
         title: 'Transactions',
         settings: {
             robuxFiatEstimatesEnabled: {
+                usesRovalraApi: true,
                 label: 'Robux Fiat Estimates',
                 description: [
                     'Shows a money estimate beside Robux values on the transactions page, group revenue pages, and related Robux UI.',
@@ -2155,6 +2239,7 @@ export const SETTINGS_CONFIG = {
         title: 'Trading',
         settings: {
             tradeValuesEnabled: {
+                usesRovalraApi: true,
                 label: 'Trade Values',
                 description: [
                     'This shows a bunch of useful information when trading, stuff like:',
@@ -2467,6 +2552,20 @@ export const SETTINGS_CONFIG = {
                 deprecated: 'Replaced by Privacy Toggles in Navigation.',
                 hidden: true,
             },
+            accountSwitcherEnabled: {
+                label: 'Account Switcher',
+                description: [
+                    'Adds a <icon>person-with-smaller-person</icon> button to the top navigation bar, next to the settings icon, or next to the sign up button when logged out.',
+                    'This lets you save multiple Roblox accounts and quickly switch between them.',
+                    'Saved accounts are stored locally in your browser and never leave your device.',
+                    "**Anyone with access to your browser could use the saved accounts, only use this on a device you trust. Don't use this feature on a shared desktop such as a school computer**",
+                ],
+                type: 'checkbox',
+                default: false,
+                requiredPermissions: ['cookies'],
+                storageKey: 'rovalra_account_switcher_accounts',
+                contributors: ['447170745'],
+            },
             rovalraStoreSidebarLinkEnabled: {
                 label: 'RoValra Store sidebar link',
                 description:
@@ -2518,7 +2617,7 @@ export const SETTINGS_CONFIG = {
                 ],
                 type: 'checkbox',
                 default: true,
-                contributors: ['2963377564'],
+                contributors: ['2963377564', '3598865306'],
                 storageKey: [
                     'rovalra_sidebar_layout_order',
                     'rovalra_sidebar_layout_hidden',
@@ -2755,6 +2854,14 @@ export const SETTINGS_CONFIG = {
                         default: false,
                         contributors: ['278039610', '476449201'],
                     },
+                    GroupFindsCombinedEnabled: {
+                        label: 'Show combined tab',
+                        description:
+                            'Shows a combined tab for community funds in the group funds page. This is useful if you have a lot of community funds and want to see them all at once.',
+                        type: 'checkbox',
+                        default: false,
+                        contributors: ['3598865306'],
+                    },
                     GroupFundsIds: {
                         label: 'Community IDs',
                         description:
@@ -2800,6 +2907,7 @@ export const SETTINGS_CONFIG = {
                 contributors: ['2239549101'],
                 childSettings: {
                     tradeNotificationsEnabled: {
+                        usesRovalraApi: true,
                         label: 'Trades',
                         description: 'Notifies you when you get a new trade.',
                         type: 'checkbox',
@@ -2856,6 +2964,15 @@ export const SETTINGS_CONFIG = {
                 type: 'checkbox',
                 default: false,
             },
+            deeplinkLaunchOverrideEnabled: {
+                label: 'Launch Roblox Through Deeplinks',
+                description: [
+                    "Overrides Roblox's launching so every join opens the client through roblox:// deeplinks instead.",
+                    'This can be less reliable than the normal launcher.',
+                ],
+                type: 'checkbox',
+                default: false,
+            },
             disableThumbnailProfileFrame: {
                 label: 'Disable Roblox Thumbnail Profile Frames',
                 description: [
@@ -2874,6 +2991,7 @@ export const SETTINGS_CONFIG = {
                 contributors: ['9502859424'],
             },
             ServerdataEnabled: {
+                usesRovalraApi: true,
                 label: "Send Server IDs and Place IDs to RoValra's API",
                 description: [
                     "This feature sends server IDs and place IDs to RoValra's API when you browse the site.",
@@ -2885,6 +3003,7 @@ export const SETTINGS_CONFIG = {
                 default: true,
             },
             ServerdataLegacyEnabled: {
+                usesRovalraApi: true,
                 label: 'Use Legacy Server Data Submission',
                 description: [
                     'Sends only server IDs and place IDs.',
@@ -2894,6 +3013,7 @@ export const SETTINGS_CONFIG = {
                 default: true,
             },
             playtimeEnabled: {
+                usesRovalraApi: true,
                 label: 'Playtime Tracking',
                 description: [
                     'Allows RoValra to track and store how long you are playing a game for which allows you to view the total playtime on that game.',
@@ -3159,7 +3279,11 @@ export const SETTINGS_CONFIG = {
                 ],
                 type: 'checkbox',
                 default: false,
-                exclusiveWith: ['spoofAsStudio', 'spoofAsOnline'],
+                exclusiveWith: [
+                    'spoofAsStudio',
+                    'spoofAsOnline',
+                    'spoofAsGame',
+                ],
                 contributors: ['447170745', '109176680'],
             },
             spoofAsStudio: {
@@ -3171,7 +3295,11 @@ export const SETTINGS_CONFIG = {
                 ],
                 type: 'checkbox',
                 default: false,
-                exclusiveWith: ['spoofAsOffline', 'spoofAsOnline'],
+                exclusiveWith: [
+                    'spoofAsOffline',
+                    'spoofAsOnline',
+                    'spoofAsGame',
+                ],
                 contributors: ['447170745', '109176680'],
             },
         },
@@ -3709,6 +3837,7 @@ export const SETTINGS_CONFIG = {
             },
 
             serverLocationOverlayEnabled: {
+                usesRovalraApi: true,
                 label: 'Server Location Overlay',
                 description: [
                     'Shows a notification on play.roblox.com with the location, version and channel of the server you joined.',
@@ -3723,6 +3852,28 @@ export const SETTINGS_CONFIG = {
                     'Adds a Web Client link below Communities in the Roblox sidebar that opens crossroads in the web client.',
                 type: 'checkbox',
                 default: false,
+            },
+            cloudPlayEnabled: {
+                label: 'Cloud Play',
+                description: [
+                    "Adds a page at roblox.com/cloudplay that streams an experience from Roblox's cloud gaming servers straight into your browser, with the device type of your choice.",
+                    'Roblox cloud gaming is still being worked on, so keyboard controls are limited and you may run into bugs.',
+                ],
+                type: 'checkbox',
+                default: false,
+                storageKey: 'rovalraCloudPlayDevice',
+                contributors: ['477516666', '447170745'],
+                experimental: 'Roblox cloud gaming is unfinished.',
+                childSettings: {
+                    cloudPlaySidebarLinkEnabled: {
+                        label: 'Cloud Play sidebar link',
+                        description: [
+                            'Adds a Cloud Play link below Communities in the Roblox sidebar.',
+                        ],
+                        type: 'checkbox',
+                        default: true,
+                    },
+                },
             },
         },
     },
@@ -3802,6 +3953,23 @@ export const SETTINGS_CONFIG = {
                 default: true,
                 contributors: ['447170745', '126448532'],
             },
+            FavoriteAssetEnabled: {
+                label: 'Creator Store Favourite Button',
+                description: [
+                    'This feature adds a favourite button to assets on the creator store page allowing you to favourite assets like decals and models.'],
+                type: 'checkbox',
+                default: true,
+                contributors: ['55495469'],
+                  },
+            DownloadVersionHistoryEnabled: {
+                label: 'Place Version History Download Button',
+                description: [
+                    'Adds a download button on the place version history page.',
+                ],
+                type: 'checkbox',
+                default: true,
+                contributors: ['55495469'],
+            },
             offSaleCreatePageEnabled: {
                 label: 'Off-sale Creator Store pages',
                 description: [
@@ -3825,12 +3993,39 @@ export const SETTINGS_CONFIG = {
                 type: 'yay',
             },
             homePlaytimeEnabled: {
+                usesRovalraApi: true,
                 label: 'Home Playtime Section',
                 description: [
                     'Adds the Playtime carousel and per-game playtime to the home page.',
                 ],
                 type: 'checkbox',
                 default: false,
+            },
+            spoofAsGame: {
+                label: 'LARP MODE ACTIVATED!',
+                description: [
+                    'Roblox has been ghosting my report on this silly for MONTHS.......',
+                ],
+                type: 'checkbox',
+                default: false,
+                allowedUserIds: ['447170745'],
+                exclusiveWith: ['spoofAsOffline', 'spoofAsStudio'],
+                childSettings: {
+                    spoofAsGamePlaceId: {
+                        label: 'Place ID',
+                        description: [''],
+                        type: 'input',
+                        default: null,
+                        placeholder: 'Enter Place ID here...',
+                    },
+                    spoofAsGameUniverseId: {
+                        label: 'Universe ID',
+                        description: [''],
+                        type: 'input',
+                        default: null,
+                        placeholder: 'Enter Universe ID here...',
+                    },
+                },
             },
             alwaysShowDeveloperSettings: {
                 label: ['Always show RoValra developer settings tab'],

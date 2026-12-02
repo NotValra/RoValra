@@ -6,7 +6,8 @@ import { t } from './core/locale/i18n.js';
 // Site wide
 import { init as initOnboarding } from './features/onboarding/onboarding.js';
 import { init as initUpdateChangelog } from './features/onboarding/updateChangelog.js';
-import { init as initWhatAmIJoining } from './features/games/revertlogo.js';
+import { init as initWhatAmIJoining } from './features/games/gameLaunch/whatAmIJoining.js';
+import { init as initRevertLogo } from './features/games/gameLaunch/revertLogo.js';
 import { init as initEasterEggLinks } from './features/sitewide/easterEggs/links.js';
 import { init as initCssFixes } from './features/sitewide/cssfixes.js';
 import { init as initServerListener } from './features/games/serverlistener.js';
@@ -58,6 +59,7 @@ import { init as initHideMessageCount } from './features/sitewide/hideMessageCou
 import { init as initDebugOverlay } from './features/developer/debugOverlay.js';
 import { init as initChannelOverlay } from './features/play/channelOverlay.js';
 import { init as initServerLocationOverlay } from './features/play/serverLocationOverlay.js';
+import { init as initCloudPlay } from './features/play/cloudPlay.js';
 import { init as initTopbarLayout } from './features/sitewide/topbarLayout.js';
 import { init as initFriendUsernames } from './features/sitewide/friendUsernames.js';
 import { init as initRobloxAdminBadges } from './features/sitewide/robloxAdminBadges.js';
@@ -70,6 +72,7 @@ import { init as initVoiceBanIndicator } from './features/sitewide/voiceBanIndic
 import { initNotificationCenter as initReceiveRobuxNotificationCenter } from './features/plus/sendRobux.js';
 import { initSitewide as initSitewideAppThemesOnProfiles } from './features/profile/appThemesOnProfiles.js';
 import { init as initQuickPrivacyTogglesNav } from './features/navigation/privacyToggles.js';
+import { init as initAccountSwitcher } from './features/navigation/accountSwitcher.js';
 import { init as initCustomScrollbar } from './features/sitewide/customScrollbar.js';
 import { init as initRoValraIncidentTracker } from './features/navigation/serviceincidentnotice.js';
 import { init as initRoGoldWarning } from './features/sitewide/roGoldWarning.js';
@@ -82,6 +85,7 @@ import { init as initAvatarRotator } from './features/avatar/avatarRotator.js';
 import { init as initMultiEquip } from './features/avatar/multiEquip.js';
 import { init as initBodyColors } from './features/avatar/bodyColors.js';
 import { init as initGameOutfits } from './features/avatar/gameOutfits.js';
+import { init as initAdvancedAvatarTab } from './features/avatar/advancedTab.js';
 
 // Catalog
 import { init as initBetterGraphs } from './features/catalog/betterGraphs.js';
@@ -99,10 +103,12 @@ import { init as initRoValraAdBadge } from './features/catalog/rovalraAdBadge.js
 import { init as initFortyMethodIndicator } from './features/catalog/fortyMethodIndicator.js';
 import { init as initItemTrading } from './features/catalog/ItemTrading.js';
 import { init as initLastEquipped } from './features/catalog/lastEquipped.js';
+import { init as initOwnedSince } from './features/catalog/ownedSince.js';
 import { init as initImprovedAttributes } from './features/catalog/improvedAttributes.js';
 import { init as initOwnedItemPrice } from './features/catalog/ownedItemPrice.js';
 import { init as initItemRender } from './features/catalog/ItemRender.js';
 import { init as initFriendOwnership } from './features/catalog/friendOwnership.js';
+import { init as initHiddenCatalog } from './features/catalog/hiddenCatalog.js';
 
 // Games
 import { init as initBotDetector } from './features/games/about/botDetector.js';
@@ -132,6 +138,7 @@ import { init as initHeatmap } from './features/games/tab/updateHistory.js';
 import { init as initTotalSpentGames } from './features/games/tab/totalSpentGames.js';
 import { init as initEvents } from './features/games/about/events.js';
 import { init as initUnderReviewPill } from './features/games/underReviewPill.js';
+import { init as initFriendsPlayed } from './features/games/friendsPlayed.js';
 // transactions
 import { init as initTotalSpent } from './features/transactions/totalspent.js';
 import { init as initSpending } from './features/transactions/spending.js';
@@ -156,6 +163,10 @@ import { init as initAntiBots } from './features/groups/Antibots.js';
 import { init as initPendingRobux } from './features/groups/pendingRobux.js';
 import { init as initDraggableGroups } from './features/groups/draggableGroups.js';
 import { init as initBulkLeaveGroups } from './features/groups/bulkLeave.js';
+import {
+    init as initPendingGroupsTab,
+    resetTabOutsideCommunities as resetPendingGroupsTab,
+} from './features/groups/pendingGroupsTab.js';
 import { init as initPlaceVisits } from './features/groups/placevisits.js';
 import { init as initGroupCreateDate } from './features/groups/createDate.js';
 import { init as initGroupPendingFunds } from './features/groups/groupPendingFunds.js';
@@ -198,6 +209,7 @@ import { init as initIdVerificationBadge } from './features/profile/header/idVer
 import { init as initAgeVerificationBadge } from './features/profile/header/ageVerificationBadge.js';
 import { init as initFriendsSince } from './features/profile/friends/friendsSince.js';
 import { init as initFriendRequestFilters } from './features/profile/friends/friendRequestFilters.js';
+import { init as initFriendRequestCards } from './features/profile/friends/friendRequestCards.js';
 import { init as initMutualFriends } from './features/profile/friends/mutualFriends.js';
 import { init as initUnfriend } from './features/profile/friends/unfriend.js';
 import { init as initUnfriendDetector } from './features/profile/friends/unfriendDetector.js';
@@ -214,7 +226,6 @@ import { init as initCurrencyTransfer } from './features/profile/currencytransfe
 import { init as initGroupFilters } from './features/profile/groupFilters.js';
 import { init as initUsernameColor } from './features/profile/header/usernameColor.js';
 import { init as initDisplayNameGradient } from './features/profile/header/displayNameGradient.js';
-import { init as initChatEligibilityTooltip } from './features/profile/header/chatEligibilityTooltip.js';
 import { init as initProfileCustomization } from './features/profile/profileCustomization.js';
 import { init as initProfileEditFeatures } from './core/profile/profileEdit.js';
 import './features/profile/profileBadges.js';
@@ -236,14 +247,18 @@ import { init as initUnderratedGamesHome } from './features/home/underratedGames
 import { init as initGameBookmarks } from './features/games/gameBookmarks.js';
 import { init as initBookmarkedGames } from './features/home/bookmarkedGames.js';
 import { init as initPlaytime } from './features/home/playtime.js';
+import { init as initSduiExtraSorts } from './features/home/sduiExtraSorts.js';
 import { init as initHideAddFriendsButton } from './features/home/hideAddFriendsButton.js';
 import { init as initFriendsCarouselRedesign } from './features/home/friendsCarouselRedesign.js';
 import { init as initHomeGreeting } from './features/home/homeGreeting.js';
 import { init as initPinnedFriends } from './features/sitewide/pinnedFriends.js';
+import { loadIconFontsForStrictCsp } from './core/ui/iconFonts.js';
 // create
 import { init as initCreateDownload } from './features/create.roblox.com/download.js';
 import { init as initOffSaleCreatePage } from './features/create.roblox.com/offSaleCreatePage.js';
 import { init as initDevexEstimate } from './features/create.roblox.com/devexEstimate.js';
+import { init as initFavoriteAsset } from './features/create.roblox.com/favoriteAsset.js';
+import { init as initVersionHistoryDownload } from './features/create.roblox.com/versionHistoryDownload.js';
 import { init as initCatalogExplorer } from './features/catalog/explorer.js';
 import {
     enforceSettingOverrides,
@@ -269,6 +284,7 @@ const featureRoutes = [
             initEasterEggLinks,
             initCssFixes,
             initWhatAmIJoining,
+            initRevertLogo,
             initServerListener,
             initOnboarding,
             initUpdateChangelog,
@@ -327,6 +343,7 @@ const featureRoutes = [
             initDebugOverlay,
             initChannelOverlay,
             initServerLocationOverlay,
+            initCloudPlay,
             initVoiceBanIndicator,
             initTopbarLayout,
             initFriendUsernames,
@@ -340,6 +357,7 @@ const featureRoutes = [
             initGameOutfits,
             initSitewideAppThemesOnProfiles,
             initQuickPrivacyTogglesNav,
+            initAccountSwitcher,
             initCustomScrollbar,
             initRoValraIncidentTracker,
             initRoGoldWarning,
@@ -360,6 +378,15 @@ const featureRoutes = [
         paths: ['/game-pass/'],
         features: [initGamePassViewer],
     },
+    {
+        paths: [
+            '/catalog',
+            '/bundles/',
+            '/hidden-catalog/',
+            '/hidden-bundles/',
+        ],
+        features: [initHiddenCatalog],
+    },
     // Catalog and bundle pages
     {
         paths: ['/catalog', '/bundles'],
@@ -372,6 +399,7 @@ const featureRoutes = [
             initParentItem,
             initItemTrading,
             initLastEquipped,
+            initOwnedSince,
             initImprovedAttributes,
             initOwnedItemPrice,
             initItemRender,
@@ -405,10 +433,14 @@ const featureRoutes = [
             initRevenue,
         ],
     },
+    {
+        paths: ['*'],
+        features: [resetPendingGroupsTab],
+    },
     // Communities list page (My Communities) — matches /communities and /communities/...
     {
         paths: ['/communities'],
-        features: [initBulkLeaveGroups],
+        features: [initBulkLeaveGroups, initPendingGroupsTab],
     },
     // Game pages
     {
@@ -432,6 +464,7 @@ const featureRoutes = [
             initAutoFriendsAllowed,
             initCatalogExplorer,
             initUnderReviewPill,
+            initFriendsPlayed,
             initGameStatTimestamps,
         ],
     },
@@ -476,6 +509,7 @@ const featureRoutes = [
             initAvatarRotator,
             initMultiEquip,
             initBodyColors,
+            initAdvancedAvatarTab,
         ],
     },
     // Roblox Plus Page
@@ -509,6 +543,7 @@ const featureRoutes = [
             initFriendsSince,
             initFriendLabelsFriendsPage,
             initFriendRequestFilters,
+            initFriendRequestCards,
             initMutualFriends,
             initUnfriend,
             initBulkBadgeRemover,
@@ -523,7 +558,6 @@ const featureRoutes = [
             initCurrencyTransfer,
             initGroupFilters,
             initAvatarDownload,
-            initChatEligibilityTooltip,
             initProfileCustomization,
             initSocialLinks,
             initSendRobuxProfileButton,
@@ -586,11 +620,15 @@ const featureRoutes = [
         paths: ['/dashboard/creations/experiences'],
         features: [initDevexEstimate],
     },
+        paths: ['/dashboard/creations'],
+        features: [initVersionHistoryDownload],
+    },
     {
         paths: ['/store/asset'],
         features: [
             initOffSaleCreatePage,
             initCreateDownload,
+            initFavoriteAsset,
             initCatalogExplorer,
         ],
     },
@@ -598,6 +636,7 @@ const featureRoutes = [
         paths: ['/home'],
         features: [
             initHomeLayout,
+            initSduiExtraSorts,
             initBookmarkedGames,
             initPlaytime,
             initUnderratedGamesHome,
@@ -783,6 +822,8 @@ async function initializePage() {
                                 settings.disableThumbnailBackground === true,
                             disableThumbnailProfileFrame:
                                 settings.disableThumbnailProfileFrame === true,
+                            deeplinkLaunchOverrideEnabled:
+                                settings.deeplinkLaunchOverrideEnabled === true,
                         },
                     }),
                 );
@@ -856,6 +897,8 @@ async function initializePage() {
             childList: true,
         });
     }
+
+    loadIconFontsForStrictCsp();
 
     if (document.body) {
         startFeatures().catch((error) =>

@@ -85,7 +85,8 @@ async function fetchAssetDetails(assetIds) {
         if (data && data.AssetId) {
             detailsMap.set(data.AssetId.toString(), {
                 name: data.Name,
-                creatorName: data.Creator?.Name || ts('catalogDependencies.unknown'),
+                creatorName:
+                    data.Creator?.Name || ts('catalogDependencies.unknown'),
                 creatorId: data.Creator?.CreatorTargetId || data.Creator?.Id,
                 creatorType: data.Creator?.CreatorType || 'User',
                 isVerified: data.Creator?.HasVerifiedBadge || false,
@@ -96,57 +97,53 @@ async function fetchAssetDetails(assetIds) {
     return detailsMap;
 }
 
-async function mountDependencyScanner(favButton) {
-    if (favButton.dataset.rovalraScanning === 'true') return;
+function getMarketplaceInsertionPoint() {
+    const pageContent = document.querySelector('.page-content.menu-shown');
+    const insertionTarget = pageContent?.querySelector(
+        '#item-dependencies, #asset-resale-data-container',
+    );
+    const contentRoot = Array.from(pageContent?.children || []).find(
+        (child) => child.id !== 'rovalra-catalog-notice-banner',
+    );
+    const parent = insertionTarget?.parentNode || contentRoot;
+    const clearfix = contentRoot
+        ? Array.from(contentRoot.children).find((child) =>
+              child.classList.contains('clearfix'),
+          )
+        : null;
+    const fallbackTarget =
+        clearfix?.parentNode === parent
+            ? clearfix.nextSibling
+            : parent?.firstChild;
 
-    if (document.getElementById('rovalra-dep-container')) return;
+    return { parent, before: insertionTarget || fallbackTarget };
+}
 
-    favButton.dataset.rovalraScanning = 'true';
-
-    const mainAssetId = Number.parseInt(getPlaceIdFromUrl(), 10);
-    if (!Number.isFinite(mainAssetId)) return;
+export async function mountDependencies(mainAssetId, getInsertionPoint) {
+    if (!Number.isFinite(mainAssetId)) return false;
+    if (document.getElementById('rovalra-dep-container')) return true;
 
     try {
         const results = await checkAssetsInBatch([mainAssetId]);
         const assetData = results[0];
 
         if (!assetData?.isValid || !assetData?.root) {
-            return;
+            return true;
         }
 
         const deps = findDependencies(assetData.root);
         if (deps.length === 0) {
-            return;
+            return true;
         }
 
-        if (document.getElementById('rovalra-dep-container')) return;
+        if (document.getElementById('rovalra-dep-container')) return true;
 
-        const pageContent = document.querySelector('.page-content.menu-shown');
-        const insertionTarget = pageContent?.querySelector(
-            '#item-dependencies, #asset-resale-data-container',
-        );
-        const contentRoot = Array.from(pageContent?.children || []).find(
-            (child) => child.id !== 'rovalra-catalog-notice-banner',
-        );
-        const parent = insertionTarget?.parentNode || contentRoot;
-        const clearfix = contentRoot
-            ? Array.from(contentRoot.children).find((child) =>
-                  child.classList.contains('clearfix'),
-              )
-            : null;
-        const fallbackTarget =
-            clearfix?.parentNode === parent
-                ? clearfix.nextSibling
-                : parent?.firstChild;
-
-        if (!parent) {
-            favButton.dataset.rovalraScanning = 'false';
-            return;
-        }
+        const { parent, before } = getInsertionPoint() || {};
+        if (!parent) return false;
 
         const uiContainer = document.createElement('div');
         uiContainer.id = 'rovalra-dep-container';
-        parent.insertBefore(uiContainer, insertionTarget || fallbackTarget);
+        parent.insertBefore(uiContainer, before || null);
 
         const dropdown = createDropdown({
             items: [],
@@ -158,8 +155,10 @@ async function mountDependencyScanner(favButton) {
         dropdown.trigger.style.height = '32px';
         uiContainer.appendChild(dropdown.element);
 
-        dropdown.trigger.querySelector('span').textContent =
-            ts('catalogDependencies.loading', { count: deps.length });
+        dropdown.trigger.querySelector('span').textContent = ts(
+            'catalogDependencies.loading',
+            { count: deps.length },
+        );
 
         const thumbnailItems = deps.map((d) => ({ id: d.assetId }));
         const rawIds = deps.map((d) => d.assetId);
@@ -304,6 +303,21 @@ async function mountDependencyScanner(favButton) {
     } catch (error) {
         console.warn('[Rovalra Scanner] Silent failure:', error);
     }
+    return true;
+}
+
+async function mountDependencyScanner(favButton) {
+    if (favButton.dataset.rovalraScanning === 'true') return;
+    if (document.getElementById('rovalra-dep-container')) return;
+
+    favButton.dataset.rovalraScanning = 'true';
+
+    const mainAssetId = Number.parseInt(getPlaceIdFromUrl(), 10);
+    const mounted = await mountDependencies(
+        mainAssetId,
+        getMarketplaceInsertionPoint,
+    );
+    if (!mounted) favButton.dataset.rovalraScanning = 'false';
 }
 
 export function init() {
