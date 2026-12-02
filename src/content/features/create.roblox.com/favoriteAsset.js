@@ -5,7 +5,6 @@ import { Icon } from '../../core/ui/buildericon.js';
 import { ts } from '../../core/locale/i18n.js';
 
 const BUTTON_ID = 'rovalra-favorite-asset-btn';
-const DOWNLOAD_BUTTON_SELECTOR = '#rovalra-download-asset-btn';
 
 function getAssetId() {
     const match = window.location.pathname.match(/\/store\/asset\/(\d+)/);
@@ -58,6 +57,7 @@ function createFavoriteButton(assetId) {
     button.type = 'button';
     button.disabled = true;
     Object.assign(button.style, {
+        order: '-1',
         display: 'flex',
         alignItems: 'center',
         gap: '4px',
@@ -134,19 +134,11 @@ function addButton(buttonContainer) {
     if (!assetId || document.getElementById(BUTTON_ID)) return;
 
     const row = buttonContainer.firstElementChild || buttonContainer;
-    const anchor = document.querySelector(DOWNLOAD_BUTTON_SELECTOR) || row.firstElementChild;
     const button = createFavoriteButton(assetId);
-    row.insertBefore(button, anchor);
+    row.insertBefore(button, row.firstElementChild);
     loadFavoriteState(button, assetId).catch((err) =>
         console.error('RoValra: Favorite button failed', err),
     );
-}
-
-function placeBeforeDownload(downloadButton) {
-    const favoriteButton = document.getElementById(BUTTON_ID);
-    if (favoriteButton && favoriteButton.nextElementSibling !== downloadButton) {
-        downloadButton.parentElement.insertBefore(favoriteButton, downloadButton);
-    }
 }
 
 export function init() {
@@ -161,6 +153,5 @@ export function init() {
         ]) {
             observeElement(selector, (buttonContainer) => addButton(buttonContainer));
         }
-        observeElement(DOWNLOAD_BUTTON_SELECTOR, placeBeforeDownload);
     });
 }
