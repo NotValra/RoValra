@@ -129,15 +129,24 @@ async function loadFavoriteState(button, assetId) {
     button.disabled = false;
 }
 
-function addButton(downloadButton) {
+function addButton(buttonContainer) {
     const assetId = getAssetId();
     if (!assetId || document.getElementById(BUTTON_ID)) return;
 
+    const row = buttonContainer.firstElementChild || buttonContainer;
+    const anchor = document.querySelector(DOWNLOAD_BUTTON_SELECTOR) || row.firstElementChild;
     const button = createFavoriteButton(assetId);
-    downloadButton.parentElement.insertBefore(button, downloadButton);
+    row.insertBefore(button, anchor);
     loadFavoriteState(button, assetId).catch((err) =>
         console.error('RoValra: Favorite button failed', err),
     );
+}
+
+function placeBeforeDownload(downloadButton) {
+    const favoriteButton = document.getElementById(BUTTON_ID);
+    if (favoriteButton && favoriteButton.nextElementSibling !== downloadButton) {
+        downloadButton.parentElement.insertBefore(favoriteButton, downloadButton);
+    }
 }
 
 export function init() {
@@ -146,8 +155,12 @@ export function init() {
     chrome.storage.local.get({ FavoriteAssetEnabled: true }, (result) => {
         if (!result.FavoriteAssetEnabled) return;
 
-        observeElement(DOWNLOAD_BUTTON_SELECTOR, (downloadButton) => {
-            addButton(downloadButton);
-        });
+        for (const selector of [
+            '[data-testid="assetButtonsDeprecatedTestId"]',
+            '[data-testid="assetButtonsTestId"]',
+        ]) {
+            observeElement(selector, (buttonContainer) => addButton(buttonContainer));
+        }
+        observeElement(DOWNLOAD_BUTTON_SELECTOR, placeBeforeDownload);
     });
 }
