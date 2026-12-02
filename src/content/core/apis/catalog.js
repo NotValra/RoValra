@@ -1,4 +1,4 @@
-import { callRobloxApiJson } from '../api.js';
+import { callRobloxApi, callRobloxApiJson } from '../api.js';
 
 const catalogItemDetailsCache = new Map();
 
@@ -319,7 +319,84 @@ export async function getCatalogItemHasResellers(itemId, itemType, options) {
     return getCatalogItemDetailField(itemId, itemType, 'hasResellers', options);
 }
 
+const hiddenBundleCache = new Map();
+
+export function getHiddenBundleDetails(bundleId) {
+    const id = Number.parseInt(bundleId, 10);
+    if (!Number.isFinite(id)) return Promise.resolve(null);
+    if (hiddenBundleCache.has(id)) return hiddenBundleCache.get(id);
+
+    const promise = (async () => {
+        const response = await callRobloxApi({
+            subdomain: 'www',
+            endpoint: `/bundles/${id}`,
+            credentials: 'omit',
+            headers: { Accept: 'text/html' },
+        });
+        if (!response.ok) return null;
+
+        const doc = new DOMParser().parseFromString(
+            await response.text(),
+            'text/html',
+        );
+        const meta = (key) =>
+            doc
+                .querySelector(`meta[property="${key}"], meta[name="${key}"]`)
+                ?.getAttribute('content') || null;
+
+        const name = meta('og:title') || meta('twitter:title');
+        if (!name) return null;
+
+        let thumbnailUrl = null;
+        let isModerated = false;
+        try {
+            const imageUrl = new URL(
+                meta('og:image') || meta('twitter:image1') || '',
+            );
+            if (
+                imageUrl.protocol === 'https:' &&
+                (imageUrl.hostname === 'rbxcdn.com' ||
+                    imageUrl.hostname.endsWith('.rbxcdn.com'))
+            ) {
+                thumbnailUrl = imageUrl.href;
+                isModerated = imageUrl.hostname !== 'tr.rbxcdn.com';
+            }
+        } catch {
+            thumbnailUrl = null;
+        }
+
+        const creatorName = (meta('twitter:creator') || '')
+            .replace(/^@/, '')
+            .trim();
+        let creator = null;
+        if (creatorName) {
+            const users = await callRobloxApiJson({
+                subdomain: 'users',
+                endpoint: '/v1/usernames/users',
+                method: 'POST',
+                body: { usernames: [creatorName], excludeBannedUsers: false },
+            }).catch(() => null);
+            const user = users?.data?.[0];
+            creator = {
+                id: user?.id || 0,
+                name: user?.name || creatorName,
+                hasVerifiedBadge: !!user?.hasVerifiedBadge,
+            };
+        }
+
+        return { id, name, thumbnailUrl, isModerated, creator };
+    })().catch((error) => {
+        hiddenBundleCache.delete(id);
+        console.warn('RoValra: Failed to read hidden bundle', error);
+        return null;
+    });
+
+    hiddenBundleCache.set(id, promise);
+    return promise;
+}
+
 export default {
+    getHiddenBundleDetails,
     getCatalogItemDetails,
     getCatalogItemDetailField,
     getCatalogItemCreatedUtc,

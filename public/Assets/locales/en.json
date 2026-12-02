@@ -226,6 +226,66 @@
         "description": "Check out the changelog to see what changed in this version.",
         "viewChangelog": "See what's new"
     },
+    "devexEstimate": {
+        "title": "Estimated DevEx earnings",
+        "tooltip": "Estimated DevEx earnings for the selected period, creator rewards included. Passes, developer products and subscriptions bought by US players aged 18+ earn a higher rate.",
+        "rewardsTooltip": "Estimated DevEx earnings for the selected period, at the standard DevEx rate.",
+        "loading": "Loading...",
+        "loadFailed": "Couldn't load the DevEx estimate.",
+        "range_one": "Last day",
+        "range_other": "Last {{count}} days",
+        "rangeCustom_one": "1 day",
+        "rangeCustom_other": "{{count}} days",
+        "rangeDates": "{{start}} to {{end}}",
+        "earnings": "Estimated earnings",
+        "payout": "You'd receive",
+        "eligibleRobux": "US 18+ Robux",
+        "standardRobux": "Other Robux",
+        "rewardsRobux": "Creator rewards",
+        "details": {
+            "show": "How it's calculated",
+            "hide": "Hide how it's calculated"
+        },
+        "breakdown": {
+            "show": "Show breakdown",
+            "hide": "Hide breakdown",
+            "details": {
+                "eligible": "{{young}} Robux came from US players aged 18-20 and {{adult}} from players 21 and over, {{percent}} of what players spent. Avatar item commissions don't count.",
+                "rewards": "Roblox's US 18+ rate only covers purchases players make, so creator rewards use the standard rate.",
+                "rates": "DevEx pays {{premium}} per Robux for US 18+ purchases and {{standard}} for the rest, depending on how much you cash out.",
+                "exchange": "Today's rate is 1 USD = {{rate}} {{currency}}.",
+                "tax": "Roblox sets your US tax withholding from your tax form.",
+                "fees": "Tipalti sets the payment fees. Pick your payment method in RoValra settings."
+            },
+            "links": {
+                "demographics": "Demographics",
+                "creatorRewards": "Creator rewards",
+                "devex": "DevEx",
+                "taxes": "Taxes",
+                "fees": "Fees",
+                "settings": "Settings",
+                "announcement": "Roblox announcement",
+                "rates": "RoValra rates"
+            },
+            "columns": {
+                "item": "Item",
+                "robux": "Robux",
+                "rate": "Rate",
+                "amount": "Amount"
+            },
+            "robux": "Creator rewards",
+            "eligibleSource": "Passes, products and subscriptions bought by US players aged 18+",
+            "otherSource": "Everything else players spent",
+            "rewardsSource": "Paid by Roblox at the standard rate",
+            "tax": "US tax withholding",
+            "taxSource": "From your Taxes page",
+            "fee": "{{method}} fee",
+            "feeSource": "Tipalti charges this once per payout",
+            "feeCap": "{{fee}}, max {{cap}}",
+            "exchange": "Currency exchange",
+            "exchangeSource": "Tipalti charges 1.9% to 3% to pay you in another currency"
+        }
+    },
     "onboarding": {
         "title": "Welcome to RoValra!",
         "thankYou": "Thank you for installing <strong>RoValra</strong>!",
@@ -362,7 +422,8 @@
         "notFound": "Not Found",
         "failedToLoad": "Failed to load",
         "onHold": "On Hold",
-        "faeItem": "FAE item"
+        "faeItem": "FAE item",
+        "licensed": "Licensed"
     },
     "inventory": {
         "openRolimons": "Open in Rolimon's",
@@ -389,7 +450,8 @@
         "loading": "Loading game…",
         "all": "All",
         "topic": "Bookmarked Games",
-        "empty": "No bookmarked games in this category."
+        "empty": "No bookmarked games in this category.",
+        "noneYet": "No bookmarked games yet"
     },
     "homeLayout": {
         "untitled": "Untitled",
@@ -491,7 +553,7 @@
         "subtitle": "Underrated games hand picked by the RoValra community.",
         "rotates": "Rotates",
         "suggestOnDiscord": "Suggest underrated games on {{discord}}",
-        "ageRestrictionWarning": "Some of these games may be locked to 16+ because of Roblox's 250 HEP requirement."
+        "ageRestrictionWarning": "Some of these games may be locked to 16+ because of Roblox's 100 HEP requirement."
     },
     "playtime": {
         "topic": "Playtime",
@@ -900,6 +962,13 @@
     "lastEquipped": {
         "label": "Last Equipped"
     },
+    "ownedSince": {
+        "title": "Ownership",
+        "ownedSince": "Owned since",
+        "copyOf": "{{index}} of {{count}}",
+        "unknown": "Couldn't find when you got this item.",
+        "error": "Couldn't load ownership info."
+    },
     "improvedAttributes": {
         "label": "Attributes",
         "attributes": {
@@ -1166,6 +1235,9 @@
                     "madeFr": "Helped make the French locale",
                     "madeZh": "Helped make the Chinese locale",
                     "madeVi": "Helped make the Vietnamese locale"
+                },
+                "ui": {
+                    "addedPreact": "Added Preact support for easier UI creation"
                 }
             },
             "ui": {
@@ -1254,6 +1326,14 @@
                 "deprecated": "Deprecated",
                 "invalidImageUrl": "Enter a valid http:// or https:// image URL.",
                 "enablePermission": "Enable {{permission}} permission"
+            },
+            "rovalraApi": {
+                "toggle": "Use the RoValra API",
+                "disableTitle": "Disable the RoValra API?",
+                "disableMessage": "RoValra will stop sending any requests to apis.rovalra.com and will stop RoValra from doing an OAuth. The following {{count}} features will be disabled:",
+                "disableFooter": "Your choices for these features are kept and come back if you turn the RoValra API on again.",
+                "disableConfirm": "Disable",
+                "disabledNotice": "Disabled because the RoValra API is turned off."
             },
             "badges": {
                 "visibility": "Toggle your donation badges visibility."
@@ -1466,6 +1546,18 @@
             "description": "We do not promise support for {{extensions}}."
         }
     },
+    "accountSwitcher": {
+        "title": "Account Switcher",
+        "currentAccount": "Current account",
+        "remove": "Remove account",
+        "addCurrent": "Add this account",
+        "addAnother": "Add another account",
+        "noAccounts": "No accounts saved yet. Add this account to get started.",
+        "permissionNeeded": "The account switcher needs the cookies permission to save and switch accounts.",
+        "grantPermission": "Grant permission",
+        "expired": "That account's session has expired. Remove it and add it again by logging in.",
+        "switchFailed": "Something went wrong, please try again."
+    },
     "privacyToggles": {
         "nav": {
             "tooltip": "Privacy Settings"
@@ -1497,6 +1589,7 @@
     "groupFunds": {
         "loading": "Loading...",
         "pending": "Pending:",
+        "combined": "Combined",
         "noPermissions": "No Permission"
     },
     "navigation": {
@@ -1507,6 +1600,32 @@
         "incidentLearnMore": "Click here to learn more.",
         "incidentHideNotice": "You can hide this notice here",
         "rovalraApi": "RoValra API"
+    },
+    "cloudPlay": {
+        "title": "Cloud Play",
+        "subtitle": "Stream a Roblox experience from Roblox's cloud servers right in your browser. THIS IS CURRENTLY EXPERIMENTAL AND IS ENABLED BY ROVALRA",
+        "notes": {
+            "experimental": "Roblox cloud gaming is still being worked on, so expect bugs. YOU MAY BE LOGGED OUT AFTER USING THIS DUE TO IT BEING EXPERIMENTAL",
+            "keyboard": "Keyboard controls are limited for now.",
+            "exit": "Use the Exit button in the top right corner to leave the session."
+        },
+        "placeId": "Place ID",
+        "device": "Device type",
+        "play": "Play",
+        "fullscreen": "Fullscreen",
+        "exit": "Exit",
+        "requesting": "Requesting a cloud server...",
+        "connecting": "Connecting...",
+        "disconnected": "The cloud session ended.",
+        "failed": "Couldn't start a cloud session: {{error}}",
+        "invalidPlaceId": "Enter a valid place ID.",
+        "logoutWarning": {
+            "title": "Before you play",
+            "message": "Cloud Play signs in to Roblox on a official Roblox cloud server with your account. When your play session ends, you may be logged out of Roblox and need to log in again. Due to account protections. If you don't trust this DON'T USE THE FEATURE",
+            "agree": "I agree"
+        },
+        "noCandidates": "Your browser didn't provide any network address for the stream. A WebRTC privacy setting (like uBlock Origin's \"Prevent WebRTC from leaking local IP addresses\" or Brave's WebRTC policy) can block it.",
+        "timedOut": "Couldn't connect to the cloud server ({{state}})."
     },
     "sidebarCollapse": {
         "collapseSidebar": "Collapse sidebar",
@@ -1563,7 +1682,15 @@
         "pillLabel": "{{count}} Friends own",
         "pillTooltip": "See which friends own this item",
         "overlayTitle": "{{count}} Friends own this item",
-        "unknownUser": "User {{id}}"
+        "unknownUser": "User {{id}}",
+        "copies": "{{count}} copies",
+        "ownedSinceHidden": "Inventory hidden"
+    },
+    "friendsPlayed": {
+        "pillLabel": "{{count}} Friends played",
+        "pillTooltip": "See which friends have played this experience",
+        "overlayTitle": "{{count}} Friends played this experience",
+        "lastPlayed": "Last played"
     },
     "regionPlayButton": {
         "ariaLabel": "Select or Join Preferred Server Region",
@@ -1885,8 +2012,13 @@
         "waitingForRoblox": "Waiting for Roblox...",
         "launching": "Launching..."
     },
+    "versionHistory": {
+        "download": "Download"
+    },
     "createRoblox": {
         "download": "Download",
+        "addFavorite": "Add to Favorites",
+        "removeFavorite": "Remove from Favorites",
         "downloadMesh": "Download .mesh",
         "downloadObj": "Download .obj",
         "explorer": {
@@ -1914,7 +2046,28 @@
             "loadingImage": "Loading image...",
             "imageLoadError": "Failed to load image.",
             "loadingMesh": "Loading mesh...",
-            "meshLoadError": "Failed to load mesh."
+            "meshLoadError": "Failed to load mesh.",
+            "imageTooltip": "Image {{id}}",
+            "meshTooltip": "Mesh {{id}}",
+            "assetFallbackName": "Asset {{id}}",
+            "keypoints_one": "{{count}} keypoint",
+            "keypoints_other": "{{count}} keypoints",
+            "points_one": "{{count}} pt",
+            "points_other": "{{count}} pts",
+            "custom": "Custom",
+            "r15": "R15",
+            "r6": "R6",
+            "rigTooltip": "Switch between the R15 (MeshPart) and R6 (classic) version of this item",
+            "previewAccessory": "Preview Accessory",
+            "previewCamera": "Preview Camera",
+            "loadingAccessory": "Loading accessory...",
+            "accessoryLoadError": "Failed to load accessory.",
+            "viewThroughCamera": "View Through {{name}}",
+            "freeCamera": "Free Camera",
+            "showMore": "Show {{count}} more ({{total}} left)",
+            "copyName": "Copy name",
+            "copyValue": "Copy value",
+            "copied": "Copied!"
         }
     },
     "priceFloor": {
@@ -1940,6 +2093,19 @@
         "userAgeVerified": "User is age checked.",
         "userNotAgeVerified": "User is not age checked.",
         "userAgeVerificationMayBeInaccurate": "This may be inaccurate"
+    },
+    "earlyAccessPrograms": {
+        "title": "Early Access Programs",
+        "description": "Roblox runs some of its development, early access and testing programs through communities. Past early access programs refer to features/programs that have ended or launched.",
+        "developmentTitle": "Development Groups",
+        "currentTitle": "Current Early Access",
+        "currentEmpty": "This user is not a part of any current early access programs.",
+        "pastTitle": "Past Early Access",
+        "rowMeta": "{{role}} · {{members}} members",
+        "error": "Couldn't load this user's programs!"
+    },
+    "friendRequestCards": {
+        "sent": "Sent"
     },
     "friendRequestFilters": {
         "title": "Request Filters",
@@ -1992,7 +2158,6 @@
             "joined": "Join Date"
         },
         "footer": {
-            "sent": "Sent",
             "joined": "Joined",
             "mutuals": "{{count}} mutual friends",
             "friends": "{{count}} friends",
@@ -2096,6 +2261,13 @@
         "bulkLeave": "Bulk Leave",
         "exitBulkMode": "Exit Bulk Mode",
         "successMessage": "Successfully left {{successCount}}/{{totalCount}} communities!"
+    },
+    "pendingGroups": {
+        "joined": "Joined",
+        "pending": "Pending",
+        "loading": "Loading pending communities...",
+        "empty": "You have no pending community join requests.",
+        "loadFailed": "Failed to load pending communities."
     },
     "purchasePrompt": {
         "balanceAfter": "Your balance after this transaction will be"
@@ -2274,6 +2446,30 @@
         "usePassIn": "Use this Pass in:",
         "rovalraNoticeDescription": "This game pass is inactive and cannot be purchased due to Roblox limitations, possibly related to account age or game visibility."
     },
+    "hiddenCatalog": {
+        "by": "By",
+        "price": "Price",
+        "type": "Type",
+        "description": "Description",
+        "created": "Created",
+        "updated": "Updated",
+        "limited": "Limited",
+        "limitedYes": "Limited",
+        "limitedUnique": "Limited U",
+        "quantity": "Quantity",
+        "offSale": "Off Sale",
+        "free": "Free",
+        "ownedItem": "Owned Item",
+        "unnamed": "Unnamed Item",
+        "unknownCreator": "Unknown",
+        "unknownType": "Unknown",
+        "bundle": "Bundle",
+        "verifiedBadge": "Verified Badge Icon",
+        "hiddenTitle": "This item is hidden",
+        "hiddenDescription": "This item is hidden from the Marketplace. Only RoValra users can view this page.",
+        "moderatedTitle": "This item is moderated",
+        "moderatedDescription": "This item was moderated by Roblox. Only RoValra users can view this page."
+    },
     "playabilityStatus": {
         "0": "This experience is unavailable",
         "1": "This experience is playable",
@@ -2320,7 +2516,8 @@
         "joinedDate": "Joined",
         "store": "Store",
         "members": "Members",
-        "accountForgotten": "Account Forgotten"
+        "accountForgotten": "Account Forgotten",
+        "likelyDeactivated": "This user has likely deactivated their account and may not be banned"
     },
     "copyId": {
         "copyId": "Copy {{type}} ID",
@@ -2672,6 +2869,104 @@
             "addCustom": "Pick a custom color",
             "savedColor": "{{hex}}, right click to remove",
             "applyFailed": "Could not update your body colors. Try again in a moment."
+        },
+        "advanced": {
+            "button": "Advanced",
+            "title": "Advanced Editor",
+            "loading": "Loading...",
+            "credit": "Real-time preview made using {{name}}",
+            "creditName": "RoAvatar",
+            "idle": {
+                "pause": "Pause idle animation",
+                "play": "Play idle animation"
+            },
+            "tabs": {
+                "assets": "Items",
+                "scalable": "Scalable",
+                "thumbnails": "Thumbnails"
+            },
+            "views": {
+                "free": "3D",
+                "avatar": "Full Body",
+                "headshot": "Headshot"
+            },
+            "limits": {
+                "accessories": "Accessories {{used}}/{{max}}",
+                "layered": "Layered Clothing {{used}}/{{max}}"
+            },
+            "assets": {
+                "addPlaceholder": "Add an item by name or asset ID",
+                "noResults": "No owned items match that name. Press Enter on an asset ID to add it directly.",
+                "empty": "You are not wearing any items.",
+                "order": "Layer {{order}}",
+                "edit": "Adjust",
+                "remove": "Remove"
+            },
+            "asset": {
+                "back": "Back to items",
+                "orderHint": "Higher layers are worn on top of lower ones.",
+                "order": "Layer",
+                "scale": "Scale",
+                "reset": "Reset to default",
+                "modes": {
+                    "order": "Layer",
+                    "scale": "Scale",
+                    "position": "Position",
+                    "rotation": "Rotation"
+                }
+            },
+            "thumbnails": {
+                "toggle": {
+                    "Avatar": "Customize full body thumbnail",
+                    "AvatarHeadShot": "Customize headshot thumbnail"
+                },
+                "hint": "Switch between Full Body and Headshot under the preview to edit each thumbnail. Full Body is previewed live; Headshot shows your real Roblox headshot, which updates once Roblox has regenerated it after each change.",
+                "emote": "Emote",
+                "emotePlaceholder": "Set an emote by asset ID",
+                "removeEmote": "Remove emote",
+                "noEmotes": "You don't own any emotes.",
+                "fieldOfViewDeg": "Field of view",
+                "yRotDeg": "Rotation",
+                "distanceScale": "Distance",
+                "reset": "Reset thumbnail",
+                "updating": "Waiting for Roblox to update the thumbnail..."
+            },
+            "errors": {
+                "alreadyWearing": "You are already wearing this item.",
+                "notWearable": "This item can't be worn.",
+                "layeredLimit": "You are wearing the maximum amount of layered clothing. Remove one to add another.",
+                "accessoryLimit": "You are wearing the maximum amount of accessories. Remove one to add another.",
+                "invalidAssetId": "Enter a valid asset ID.",
+                "assetNotFound": "Could not find that item.",
+                "notOwned": "You don't own this item.",
+                "notEmote": "That item is not an emote.",
+                "invalidAssets": "Roblox didn't allow these items: {{names}}",
+                "add": "Could not add the item. Try again in a moment.",
+                "remove": "Could not remove the item. Try again in a moment.",
+                "update": "Could not update the item. Try again in a moment.",
+                "thumbnail": "Could not update your thumbnail. Try again in a moment.",
+                "loadAvatar": "Could not load your avatar.",
+                "preview": "The 3D preview could not be started on this device."
+            },
+            "scalable": {
+                "hint": "The items you're wearing that can be scaled, moved and rotated. Click one to adjust it.",
+                "searchPlaceholder": "Search your worn scalable items",
+                "all": "All",
+                "count_one": "{{formatted}} item",
+                "count_other": "{{formatted}} items",
+                "none": "You aren't wearing any scalable items. Hats and face, neck, shoulder, front and back accessories can be adjusted.",
+                "types": {
+                    "Hat": "Hats",
+                    "HairAccessory": "Hair",
+                    "FaceAccessory": "Face",
+                    "NeckAccessory": "Neck",
+                    "ShoulderAccessory": "Shoulder",
+                    "FrontAccessory": "Front",
+                    "BackAccessory": "Back",
+                    "WaistAccessory": "Waist"
+                },
+                "noMatches": "No worn scalable items match that search."
+            }
         }
     },
     "pinnedFriends": {

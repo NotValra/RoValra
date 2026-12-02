@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "__MSG_extensionName__",
-    "version": "2.7.2",
+    "version": "2.7.4",
     "description": "__MSG_extensionDescription__",
     "default_locale": "en",
     "content_scripts": [
@@ -41,7 +41,8 @@
         "webNavigation",
         "contextMenus",
         "webRequest",
-        "notifications"
+        "notifications",
+        "cookies"
     ],
     "declarative_net_request": {
         "rule_resources": [

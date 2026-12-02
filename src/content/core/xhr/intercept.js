@@ -23,6 +23,8 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
     const TRADE_DETAILS_API_URL = 'https://trades.roblox.com/v2/trades/';
     const TRADES_LIST_API_URL = 'https://trades.roblox.com/v1/trades/';
     const GROUP_ROLES_API_HOST = 'groups.roblox.com';
+    const FRIEND_REQUESTS_API_URL =
+        'https://friends.roblox.com/v1/my/friends/requests';
     const GROUP_ROLES_API_PATH = /^\/v1\/users\/(\d+)\/groups\/roles$/;
     const PROFILE_API_URL =
         'https://apis.roblox.com/profile-platform-api/v1/profiles/get';
@@ -38,6 +40,9 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
         'https://apis.roblox.com/marketplace-widgets/v1/widgets/web';
     const MARKETPLACE_RFY_WIDGET_TYPE = 'AvatarItemRfyWidget';
     const MARKETPLACE_AD_SLOT_COUNT = 14;
+    const REVENUE_METRICS = ['DailyRevenue', 'PayoutRobuxV2'];
+    const ANALYTICS_QUERY_API_URL =
+        'https://apis.roblox.com/analytics-query-gateway/v1/metrics/resource/';
     const TOOLBOX_ASSET_API_HOST = 'apis.roblox.com';
     const TOOLBOX_ASSET_API_PATH = /^\/toolbox-service\/v2\/assets\/(\d+)\/?$/;
     const STORE_ASSET_DETAILS_TIMEOUT_MS = 3000;
@@ -106,7 +111,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                 new URL(url, window.location.origin).hostname ===
                 THUMBNAILS_API_HOST
             );
-        } catch (e) {
+        } catch {
             return false;
         }
     }
@@ -139,7 +144,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
             }
 
             return JSON.stringify(data);
-        } catch (e) {
+        } catch {
             return body;
         }
     }
@@ -161,7 +166,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                 rewrittenUrl.searchParams.set('includeProfileFrame', 'false');
             }
             return rewrittenUrl.toString();
-        } catch (e) {
+        } catch {
             return url;
         }
     }
@@ -208,7 +213,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                 }),
                 init,
             ];
-        } catch (e) {
+        } catch {
             return args;
         }
     }
@@ -216,7 +221,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
     try {
         freeRobloxPlusThemesEnabled =
             sessionStorage.getItem('rovalra_freeRobloxPlusThemes') === 'true';
-    } catch (e) {}
+    } catch {}
 
     document.addEventListener('rovalra:settingSaved', (event) => {
         if (event.detail?.name === 'robloxGroupFeaturesEnabled') {
@@ -258,7 +263,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                 'rovalra_freeRobloxPlusThemes',
                 String(freeRobloxPlusThemesEnabled),
             );
-        } catch (e) {}
+        } catch {}
     });
 
     try {
@@ -274,7 +279,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
         homeLayoutHidden = JSON.parse(
             sessionStorage.getItem('rovalra_homeLayoutHidden') || '[]',
         );
-    } catch (e) {}
+    } catch {}
 
     document.addEventListener('rovalra-streamer-mode', (e) => {
         if (typeof e.detail === 'object') {
@@ -313,7 +318,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                 'rovalra_homeLayoutHidden',
                 JSON.stringify(homeLayoutHidden),
             );
-        } catch (error) {}
+        } catch {}
     });
 
     document.addEventListener('rovalra-home-extra-sorts', (e) => {
@@ -327,6 +332,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
             homeExtraSortKeys.add(getHomeSortKey(sort)),
         );
         refreshHomeExtraSorts();
+        scheduleSduiHomeLayout();
     });
 
     document.addEventListener('rovalra-home-rendered', refreshHomeExtraSorts);
@@ -408,6 +414,39 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
         return homeLayoutReadyPromise;
     }
 
+    function dispatchRevenueQuery(requestBody, response) {
+        let request;
+        try {
+            request = JSON.parse(requestBody);
+        } catch {
+            return;
+        }
+        const query = request?.query;
+        if (
+            !REVENUE_METRICS.includes(query?.metric) ||
+            query.breakdown?.length
+        ) {
+            return;
+        }
+
+        response
+            .clone()
+            .json()
+            .then((data) => {
+                if (!data?.operation?.done) return;
+                document.dispatchEvent(
+                    new CustomEvent('rovalra-revenue-query', {
+                        detail: {
+                            universeId: request.resourceId,
+                            query,
+                            values: data.operation.queryResult?.values || [],
+                        },
+                    }),
+                );
+            })
+            .catch(() => {});
+    }
+
     function getRequestUrl(url) {
         if (typeof url === 'string') return url;
         if (url instanceof Request) return url.url;
@@ -424,7 +463,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                 /^(?:\/[a-z]{2}(?:-[a-z]{2})?)?\/(?:games|catalog|bundles|hidden-catalog|looks|library|game-pass|private-games)\/(\d+)/i,
             );
             if (match && match[1]) return match[1];
-        } catch (e) {}
+        } catch {}
 
         const match = window.location.href.match(
             /\/(?:games|catalog|bundles|hidden-catalog|looks|library|game-pass|private-games)\/(\d+)/,
@@ -450,7 +489,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
             pathParts[3] = gameId;
             requestUrl.pathname = pathParts.join('/');
             return requestUrl.toString();
-        } catch (e) {
+        } catch {
             return url;
         }
     }
@@ -458,7 +497,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
     function getChannelOverride() {
         try {
             return localStorage.getItem(CHANNEL_OVERRIDE_KEY)?.trim() || null;
-        } catch (e) {
+        } catch {
             return null;
         }
     }
@@ -466,7 +505,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
     function reportChannel(channel) {
         try {
             sessionStorage.setItem(CHANNEL_CURRENT_KEY, channel);
-        } catch (e) {}
+        } catch {}
         document.dispatchEvent(
             new CustomEvent('rovalra-channel-detected', {
                 detail: { channel },
@@ -536,7 +575,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                 }),
                 init,
             ];
-        } catch (e) {
+        } catch {
             return args;
         }
     }
@@ -580,7 +619,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                 parsedUrl.origin === endpointUrl.origin &&
                 parsedUrl.pathname === endpointUrl.pathname
             );
-        } catch (e) {
+        } catch {
             return false;
         }
     }
@@ -593,7 +632,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                 parsedUrl.origin === endpointUrl.origin &&
                 parsedUrl.pathname === endpointUrl.pathname
             );
-        } catch (e) {
+        } catch {
             return false;
         }
     }
@@ -643,7 +682,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
             }
 
             return pathMatch[1];
-        } catch (error) {
+        } catch {
             return null;
         }
     }
@@ -655,6 +694,20 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
         document.dispatchEvent(
             new CustomEvent('rovalra-group-roles-response', {
                 detail: { userId, data },
+            }),
+        );
+    }
+
+    function dispatchFriendRequestsResponse(url, data) {
+        if (!Array.isArray(data?.data)) return;
+        let cursor = null;
+        try {
+            cursor = new URL(url).searchParams.get('cursor') || null;
+        } catch (e) {}
+
+        document.dispatchEvent(
+            new CustomEvent('rovalra-friend-requests-response', {
+                detail: { cursor, data },
             }),
         );
     }
@@ -951,6 +1004,377 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
         return data.sorts.length !== previousLength;
     }
 
+    const SDUI_HOME_PAGE_SELECTOR = '[data-testid="home-sdui-page"]';
+    const SDUI_HIDDEN_ATTR = 'data-rovalra-sdui-hidden';
+    const SDUI_ORDER_ATTR = 'data-rovalra-sdui-order';
+    const SDUI_FEED_LIST_ATTR = 'data-rovalra-sdui-feed-list';
+    const SDUI_EXTRA_KEY_ATTR = 'data-rovalra-sdui-key';
+    const SDUI_FEED_KEY_ATTR = 'data-rovalra-sdui-feed-key';
+    const ROQOL_HOME_SLOT_ATTR = 'data-roqol-home-slot';
+    const CONTINUE_SORT_TOPIC_ID = 100000003;
+    const SDUI_FIBER_SEARCH_LIMIT = 20000;
+    const SDUI_APPLY_INTERVAL_MS = 150;
+    let sduiLastCategoriesSignature = '';
+    let sduiApplyTimer = null;
+    let sduiLastApplyAt = 0;
+
+    function getReactFiber(element) {
+        if (!element) return null;
+        const fiberKey = Object.keys(element).find((key) =>
+            key.startsWith('__reactFiber$'),
+        );
+        return fiberKey ? element[fiberKey] : null;
+    }
+
+    function findFiberInSubtree(rootFiber, predicate) {
+        const stack = rootFiber ? [rootFiber] : [];
+        let visited = 0;
+        while (stack.length && visited < SDUI_FIBER_SEARCH_LIMIT) {
+            const fiber = stack.pop();
+            visited += 1;
+            if (predicate(fiber)) return fiber;
+            if (fiber.sibling && fiber !== rootFiber) stack.push(fiber.sibling);
+            if (fiber.child) stack.push(fiber.child);
+        }
+        return null;
+    }
+
+    function isSduiFeedFiber(fiber) {
+        return Array.isArray(fiber?.memoizedProps?.config?.props?.feedItems);
+    }
+
+    function getFirstHostElement(fiber) {
+        const host = findFiberInSubtree(
+            fiber,
+            (node) => node.stateNode instanceof Element,
+        );
+        return host?.stateNode || null;
+    }
+
+    function getSduiFeedItemKey(item) {
+        const analyticsData = item?.analyticsContext?.analyticsData || {};
+        const id = analyticsData.collectionId ?? item?.props?.sortId;
+        if (id !== undefined && id !== null && id !== '') {
+            return `topicId:${id}`;
+        }
+        if (!item?.identifier) return '';
+        return `sdui:${String(item.identifier).replace(/-\d+$/, '')}`;
+    }
+
+    function getSduiFeedItemTitle(item) {
+        const candidates = [
+            item?.props?.headerComponent?.props?.titleText,
+            item?.props?.title,
+            item?.props?.titleText,
+        ];
+        const title = candidates.find(
+            (value) => typeof value === 'string' && value.trim(),
+        );
+        return title ? title.trim() : '';
+    }
+
+    function isSduiFriendsEntry(entry) {
+        return (
+            entry.key === `topicId:${FRIEND_CAROUSEL_TOPIC_ID}` ||
+            entry.identifier === 'friends_carousel'
+        );
+    }
+
+    function getSduiHomeEntries(feedItems) {
+        const entries = feedItems.map((item) => ({
+            key: getSduiFeedItemKey(item),
+            topic: getSduiFeedItemTitle(item),
+            identifier: item.identifier,
+            extra: false,
+        }));
+        const feedKeys = new Set(entries.map((entry) => entry.key));
+        const extraEntries = homeExtraSorts
+            .filter(canAdjustHomeSort)
+            .map((sort) => ({
+                key: getHomeSortKey(sort),
+                topic: sort.topic || '',
+                identifier: null,
+                extra: true,
+            }))
+            .filter((entry) => entry.key && !feedKeys.has(entry.key));
+
+        const continueIndex = entries.findLastIndex(
+            (entry) => entry.key === `topicId:${CONTINUE_SORT_TOPIC_ID}`,
+        );
+        const insertionIndex =
+            continueIndex === -1
+                ? Math.min(1, entries.length)
+                : continueIndex + 1;
+        entries.splice(insertionIndex, 0, ...extraEntries);
+        return entries;
+    }
+
+    function dispatchSduiHomeLayoutCategories(entries) {
+        const seenKeys = new Set();
+        const categories = [];
+        for (const entry of entries) {
+            if (!entry.key || seenKeys.has(entry.key)) continue;
+            seenKeys.add(entry.key);
+
+            const topicId = Number(entry.key.split(':')[1]);
+            categories.push({
+                key: entry.key,
+                topic: entry.topic,
+                topicId: Number.isFinite(topicId) ? topicId : null,
+                treatmentType: isSduiFriendsEntry(entry)
+                    ? FRIEND_CAROUSEL_TREATMENT_TYPE
+                    : 'Sdui',
+            });
+        }
+
+        const signature = JSON.stringify(categories);
+        if (!categories.length || signature === sduiLastCategoriesSignature) {
+            return;
+        }
+        sduiLastCategoriesSignature = signature;
+
+        document.dispatchEvent(
+            new CustomEvent('rovalra-home-layout-categories', {
+                detail: { categories },
+            }),
+        );
+    }
+
+    function getSduiFeedItemElements(feedFiber, feedItems) {
+        const identifiers = new Set(feedItems.map((item) => item.identifier));
+        const hostByIdentifier = new Map();
+
+        findFiberInSubtree(feedFiber, (fiber) => {
+            const identifier = fiber.memoizedProps?.config?.identifier;
+            if (
+                identifiers.has(identifier) &&
+                !hostByIdentifier.has(identifier)
+            ) {
+                const host = getFirstHostElement(fiber);
+                if (host) hostByIdentifier.set(identifier, host);
+            }
+            return hostByIdentifier.size === identifiers.size;
+        });
+
+        const hosts = [...hostByIdentifier.values()];
+        if (hosts.length < 2) return { list: null, elements: new Map() };
+
+        let list = hosts[0].parentElement;
+        while (list && !hosts.every((host) => list.contains(host))) {
+            list = list.parentElement;
+        }
+        if (!list) return { list: null, elements: new Map() };
+
+        const elements = new Map();
+        hostByIdentifier.forEach((host, identifier) => {
+            let wrapper = host;
+            while (wrapper && wrapper.parentElement !== list) {
+                wrapper = wrapper.parentElement;
+            }
+            if (wrapper) elements.set(identifier, wrapper);
+        });
+        return { list, elements };
+    }
+
+    function markSduiFeedList(list) {
+        if (list.hasAttribute(SDUI_FEED_LIST_ATTR)) return;
+        list.setAttribute(SDUI_FEED_LIST_ATTR, '');
+        document.dispatchEvent(new CustomEvent('rovalra-sdui-feed-ready'));
+    }
+
+    function getSduiExtraRow(list, key) {
+        return [...list.children].find(
+            (child) => child.getAttribute(SDUI_EXTRA_KEY_ATTR) === key,
+        );
+    }
+
+    function setSduiFeedItemOrder(wrapper, order) {
+        [wrapper, ...wrapper.children].forEach((target) => {
+            if (order === null) {
+                if (target.hasAttribute(SDUI_ORDER_ATTR)) {
+                    target.style.removeProperty('order');
+                    target.removeAttribute(SDUI_ORDER_ATTR);
+                }
+                return;
+            }
+            target.style.setProperty('order', String(order));
+            target.setAttribute(SDUI_ORDER_ATTR, String(order));
+        });
+    }
+
+    function getRoqolRowKey(row, slotName) {
+        const href = row
+            .querySelector('[data-testid="section-header"] a[href]')
+            ?.getAttribute('href');
+        if (href) {
+            try {
+                const path = new URL(href, window.location.origin).pathname;
+                if (path && path !== '/') return `roqol:${path}`;
+            } catch {}
+        }
+        const title = getRoqolRowTitle(row);
+        return title ? `roqol:${slotName}:${title}` : '';
+    }
+
+    function getRoqolRowTitle(row) {
+        const header = row.querySelector('[data-testid="section-header"]');
+        const text =
+            header?.querySelector('.textIconRowText')?.textContent ||
+            header?.querySelector('a')?.getAttribute('aria-label') ||
+            '';
+        return text.trim();
+    }
+
+    function attachSduiEntryElements(entries, list, elements) {
+        entries.forEach((entry) => {
+            if (entry.element) return;
+            entry.element = entry.extra
+                ? getSduiExtraRow(list, entry.key)
+                : elements.get(entry.identifier);
+        });
+    }
+
+    function insertSduiRoqolEntries(entries, list) {
+        const usedKeys = new Set(entries.map((entry) => entry.key));
+        const slots = list.querySelectorAll(
+            `:scope > [${ROQOL_HOME_SLOT_ATTR}]`,
+        );
+
+        slots.forEach((slot) => {
+            const slotName = slot.getAttribute(ROQOL_HOME_SLOT_ATTR) || '';
+            const slotEntries = [];
+            for (const row of slot.children) {
+                const key = getRoqolRowKey(row, slotName);
+                if (!key || usedKeys.has(key)) continue;
+                usedKeys.add(key);
+                slotEntries.push({
+                    key,
+                    topic: getRoqolRowTitle(row),
+                    identifier: null,
+                    extra: false,
+                    roqol: true,
+                    element: row,
+                });
+            }
+            if (!slotEntries.length) return;
+
+            let insertionIndex = 0;
+            for (
+                let sibling = slot.previousElementSibling;
+                sibling;
+                sibling = sibling.previousElementSibling
+            ) {
+                const anchorIndex = entries.findIndex(
+                    (entry) => entry.element === sibling,
+                );
+                if (anchorIndex !== -1) {
+                    insertionIndex = anchorIndex + 1;
+                    break;
+                }
+            }
+            entries.splice(insertionIndex, 0, ...slotEntries);
+        });
+    }
+
+    function ensureSduiHomeLayoutStyle() {
+        if (document.getElementById('rovalra-sdui-home-layout-style')) return;
+        const style = document.createElement('style');
+        style.id = 'rovalra-sdui-home-layout-style';
+        style.textContent = `[${SDUI_HIDDEN_ATTR}] { display: none !important; }`;
+        (document.head || document.documentElement).appendChild(style);
+    }
+
+    function applySduiHomeLayout() {
+        sduiLastApplyAt = Date.now();
+        const page = document.querySelector(SDUI_HOME_PAGE_SELECTOR);
+        if (!page) return;
+
+        const feedFiber = findFiberInSubtree(
+            getReactFiber(page),
+            isSduiFeedFiber,
+        );
+        const feedItems = feedFiber?.memoizedProps.config.props.feedItems;
+        if (!Array.isArray(feedItems) || !feedItems.length) return;
+
+        const entries = getSduiHomeEntries(feedItems);
+        const { list, elements } = getSduiFeedItemElements(
+            feedFiber,
+            feedItems,
+        );
+        if (list) {
+            attachSduiEntryElements(entries, list, elements);
+            insertSduiRoqolEntries(entries, list);
+        }
+        dispatchSduiHomeLayoutCategories(entries);
+        if (!list) return;
+        markSduiFeedList(list);
+        ensureSduiHomeLayoutStyle();
+
+        const orderMap = new Map(
+            (Array.isArray(homeLayoutOrder) ? homeLayoutOrder : []).map(
+                (key, index) => [String(key), index],
+            ),
+        );
+        const hiddenKeys = new Set(
+            (Array.isArray(homeLayoutHidden) ? homeLayoutHidden : []).map(
+                String,
+            ),
+        );
+        const placedEntries = entries
+            .map((entry, index) => ({ ...entry, index }))
+            .filter((entry) => entry.element?.isConnected);
+        const sortedEntries = [...placedEntries].sort((a, b) => {
+            const aOrder = orderMap.get(a.key);
+            const bOrder = orderMap.get(b.key);
+            if (aOrder !== undefined && bOrder !== undefined) {
+                return aOrder - bOrder || a.index - b.index;
+            }
+            if (aOrder !== undefined) return -1;
+            if (bOrder !== undefined) return 1;
+            return a.index - b.index;
+        });
+        const needsOrder = sortedEntries.some(
+            (entry) => entry.extra || orderMap.has(entry.key),
+        );
+
+        sortedEntries.forEach((entry, position) => {
+            setSduiFeedItemOrder(entry.element, needsOrder ? position : null);
+            if (!entry.extra && !entry.roqol && entry.key) {
+                if (
+                    entry.element.getAttribute(SDUI_FEED_KEY_ATTR) !== entry.key
+                ) {
+                    entry.element.setAttribute(SDUI_FEED_KEY_ATTR, entry.key);
+                }
+            }
+
+            if (!isSduiFriendsEntry(entry) && hiddenKeys.has(entry.key)) {
+                entry.element.setAttribute(SDUI_HIDDEN_ATTR, '');
+            } else {
+                entry.element.removeAttribute(SDUI_HIDDEN_ATTR);
+            }
+        });
+    }
+
+    function scheduleSduiHomeLayout() {
+        if (sduiApplyTimer) return;
+        const delay = Math.max(
+            0,
+            SDUI_APPLY_INTERVAL_MS - (Date.now() - sduiLastApplyAt),
+        );
+        sduiApplyTimer = setTimeout(() => {
+            sduiApplyTimer = null;
+            try {
+                applySduiHomeLayout();
+            } catch {}
+        }, delay);
+    }
+
+    document.addEventListener(
+        'rovalra-sdui-home-updated',
+        scheduleSduiHomeLayout,
+    );
+    document.addEventListener('rovalra-home-layout', scheduleSduiHomeLayout);
+
     function isMarketplaceWidgetsRequest(url) {
         try {
             const parsedUrl = new URL(url, window.location.origin);
@@ -959,7 +1383,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                 parsedUrl.origin === endpointUrl.origin &&
                 parsedUrl.pathname === endpointUrl.pathname
             );
-        } catch (e) {
+        } catch {
             return false;
         }
     }
@@ -1041,7 +1465,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
             return (
                 parsedUrl.pathname.match(TOOLBOX_ASSET_API_PATH)?.[1] ?? null
             );
-        } catch (e) {
+        } catch {
             return null;
         }
     }
@@ -1178,7 +1602,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                 statusText: response.statusText,
                 headers: newHeaders,
             });
-        } catch (error) {
+        } catch {
             return response;
         }
     }
@@ -1226,7 +1650,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                 if (applyAccountSettingsUiOverrides(data)) {
                     response = responseWithJson(response, data);
                 }
-            } catch (e) {}
+            } catch {}
         }
 
         if (
@@ -1299,7 +1723,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                         statusText: response.statusText,
                         headers: newHeaders,
                     });
-                } catch (e) {}
+                } catch {}
             }
         }
 
@@ -1312,7 +1736,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                 if (applyMarketplaceAds(data)) {
                     response = responseWithJson(response, data);
                 }
-            } catch (error) {}
+            } catch {}
         }
 
         if (requestUrl.includes(PROFILE_API_URL)) {
@@ -1323,10 +1747,16 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                 if (changed) {
                     response = responseWithJson(response, data);
                 }
-            } catch (error) {}
+            } catch {}
         }
 
         if (typeof requestUrl === 'string') {
+            if (
+                requestUrl.startsWith(ANALYTICS_QUERY_API_URL) &&
+                typeof args[1]?.body === 'string'
+            ) {
+                dispatchRevenueQuery(args[1].body, response);
+            }
             if (isUserSettingsRequest(requestUrl)) {
                 response
                     .clone()
@@ -1481,6 +1911,13 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                     .clone()
                     .json()
                     .then((d) => dispatchGroupRolesResponse(requestUrl, d))
+                    .catch(() => {});
+            }
+            if (requestUrl.startsWith(FRIEND_REQUESTS_API_URL)) {
+                response
+                    .clone()
+                    .json()
+                    .then((d) => dispatchFriendRequestsResponse(requestUrl, d))
                     .catch(() => {});
             }
         }
@@ -1656,7 +2093,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                         }
                         xhr._rovalra_cached_response = JSON.stringify(data);
                         return xhr._rovalra_cached_response;
-                    } catch (e) {
+                    } catch {
                         return original;
                     }
                 },
@@ -1668,7 +2105,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                     if (this.responseType === 'json') {
                         try {
                             return JSON.parse(this.responseText);
-                        } catch (e) {
+                        } catch {
                             return Object.getOwnPropertyDescriptor(
                                 XMLHttpRequest.prototype,
                                 'response',
@@ -1792,6 +2229,11 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                             url,
                             JSON.parse(xhr.responseText),
                         );
+                    if (url.startsWith(FRIEND_REQUESTS_API_URL))
+                        dispatchFriendRequestsResponse(
+                            url,
+                            JSON.parse(xhr.responseText),
+                        );
                     if (url.includes(PROFILE_API_URL))
                         dispatchProfilePlatformResponse(
                             JSON.parse(xhr.responseText),
@@ -1800,7 +2242,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                         dispatchUserSettingsResponse(
                             JSON.parse(xhr.responseText),
                         );
-                } catch (e) {}
+                } catch {}
             }
         });
 
@@ -1925,10 +2367,215 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
         console.log('RoValra: Multi-Accessory patch applied.');
     };
 
+    let deeplinkLaunchOverrideEnabled = false;
+
+    const toDeeplinkId = (value) => {
+        const id = Number.parseInt(value, 10);
+        return Number.isSafeInteger(id) && id > 0 ? String(id) : null;
+    };
+
+    const openLaunchDeeplink = (params) => {
+        const query = Object.entries(params)
+            .filter(
+                ([, value]) =>
+                    value !== null && value !== undefined && value !== '',
+            )
+            .map(
+                ([key, value]) => `${key}=${encodeURIComponent(String(value))}`,
+            )
+            .join('&');
+        window.location.href = `roblox://experiences/start?${query}`;
+        return true;
+    };
+
+    const deeplinkLaunchers = {
+        joinMultiplayerGame(placeId, ...rest) {
+            const pId = toDeeplinkId(placeId);
+            if (!pId) return false;
+            let launchData = rest[4]?.launchData;
+            if (launchData && typeof launchData === 'object') {
+                launchData = JSON.stringify(launchData);
+            }
+            return openLaunchDeeplink({ placeId: pId, launchData });
+        },
+        joinGameInstance(placeId, gameId) {
+            const pId = toDeeplinkId(placeId);
+            if (!pId) return false;
+            return openLaunchDeeplink({
+                placeId: pId,
+                gameInstanceId: gameId,
+            });
+        },
+        joinPrivateGame(placeId, accessCode, linkCode) {
+            const pId = toDeeplinkId(placeId);
+            if (!pId || (!accessCode && !linkCode)) return false;
+            return openLaunchDeeplink({ placeId: pId, accessCode, linkCode });
+        },
+        followPlayerIntoGame(userId) {
+            const uId = toDeeplinkId(userId);
+            if (!uId) return false;
+            return openLaunchDeeplink({ userId: uId });
+        },
+    };
+
+    const normalizeLaunchData = (launchData) =>
+        launchData && typeof launchData === 'object'
+            ? JSON.stringify(launchData)
+            : launchData;
+
+    const interfaceDeeplinkLaunchers = {
+        joinMultiplayerGame(params) {
+            const pId = toDeeplinkId(params?.placeId);
+            if (!pId) return false;
+            return openLaunchDeeplink({
+                placeId: pId,
+                launchData: normalizeLaunchData(params.launchData),
+            });
+        },
+        joinGameInstance(params) {
+            const pId = toDeeplinkId(params?.placeId);
+            if (!pId) return false;
+            return openLaunchDeeplink({
+                placeId: pId,
+                gameInstanceId: params.gameId,
+            });
+        },
+        joinPrivateGame(params) {
+            const pId = toDeeplinkId(params?.placeId);
+            if (!pId || (!params.accessCode && !params.linkCode)) return false;
+            return openLaunchDeeplink({
+                placeId: pId,
+                accessCode: params.accessCode,
+                linkCode: params.linkCode,
+            });
+        },
+        followPlayerIntoGame(params) {
+            const uId = toDeeplinkId(params?.userId);
+            if (!uId) return false;
+            return openLaunchDeeplink({ userId: uId });
+        },
+    };
+
+    const patchLaunchInterface = (launchInterface) =>
+        patchLaunchMethods(launchInterface, interfaceDeeplinkLaunchers);
+
+    const patchGameLauncher = (launcher) => {
+        if (!launcher || typeof launcher !== 'object') return;
+        patchLaunchMethods(launcher, deeplinkLaunchers);
+        patchLaunchInterface(launcher.gameLaunchInterface);
+
+        const originalSetInterface = launcher.setGameLaunchInterface;
+        if (
+            typeof originalSetInterface === 'function' &&
+            !originalSetInterface.__rovalra_deeplink_patched
+        ) {
+            const patchedSetInterface = function (launchInterface, ...rest) {
+                patchLaunchInterface(launchInterface);
+                return originalSetInterface.call(
+                    this,
+                    launchInterface,
+                    ...rest,
+                );
+            };
+            patchedSetInterface.__rovalra_deeplink_patched = true;
+            try {
+                launcher.setGameLaunchInterface = patchedSetInterface;
+            } catch (e) {}
+        }
+    };
+
+    function patchLaunchMethods(launcher, launchers) {
+        if (!launcher || typeof launcher !== 'object') return;
+
+        for (const [method, launchWithDeeplink] of Object.entries(launchers)) {
+            const original = launcher[method];
+            if (
+                typeof original !== 'function' ||
+                original.__rovalra_deeplink_patched
+            ) {
+                continue;
+            }
+
+            const patched = function (...args) {
+                if (deeplinkLaunchOverrideEnabled) {
+                    try {
+                        if (launchWithDeeplink(...args)) return;
+                    } catch (error) {
+                        console.error(
+                            'RoValra: Deeplink launch failed, using Roblox launcher.',
+                            error,
+                        );
+                    }
+                }
+                return original.apply(this, args);
+            };
+            patched.__rovalra_deeplink_patched = true;
+            try {
+                launcher[method] = patched;
+            } catch (e) {}
+        }
+    }
+
+    const patchAllLaunchers = () => {
+        patchGameLauncher(window.Roblox?.GameLauncher);
+        patchLaunchInterface(window.Roblox?.ProtocolHandlerClientInterface);
+    };
+
+    const setDeeplinkLaunchOverride = (enabled) => {
+        deeplinkLaunchOverrideEnabled = enabled === true;
+        if (deeplinkLaunchOverrideEnabled) {
+            patchAllLaunchers();
+        }
+    };
+
+    window.addEventListener('load', patchAllLaunchers);
+
+    document.addEventListener('rovalra:settingsState', (event) => {
+        if (typeof event.detail?.deeplinkLaunchOverrideEnabled === 'boolean') {
+            setDeeplinkLaunchOverride(
+                event.detail.deeplinkLaunchOverrideEnabled,
+            );
+        }
+    });
+    document.addEventListener('rovalra:settingSaved', (event) => {
+        if (event.detail?.name === 'deeplinkLaunchOverrideEnabled') {
+            setDeeplinkLaunchOverride(event.detail.value);
+        }
+    });
+
     const initializeHooks = () => {
         let robloxObj = window.Roblox;
 
         const defineServiceProperty = (obj) => {
+            let launcherObj = obj.GameLauncher;
+            if (launcherObj) patchGameLauncher(launcherObj);
+            try {
+                Object.defineProperty(obj, 'GameLauncher', {
+                    configurable: true,
+                    enumerable: true,
+                    get: () => launcherObj,
+                    set: (val) => {
+                        launcherObj = val;
+                        patchGameLauncher(val);
+                    },
+                });
+            } catch (e) {}
+
+            let protocolInterfaceObj = obj.ProtocolHandlerClientInterface;
+            if (protocolInterfaceObj)
+                patchLaunchInterface(protocolInterfaceObj);
+            try {
+                Object.defineProperty(obj, 'ProtocolHandlerClientInterface', {
+                    configurable: true,
+                    enumerable: true,
+                    get: () => protocolInterfaceObj,
+                    set: (val) => {
+                        protocolInterfaceObj = val;
+                        patchLaunchInterface(val);
+                    },
+                });
+            } catch (e) {}
+
             let serviceObj = obj.AvatarAccoutrementService;
             if (serviceObj) patchAvatarService(serviceObj);
 
@@ -2114,8 +2761,133 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
         );
     }
 
+    function setupPendingGroupsRenderer() {
+        const HOST_SELECTOR = '[group-react-groups-list] .groups-list-new';
+
+        function findGroupsListFibers() {
+            const host = document.querySelector(HOST_SELECTOR);
+            let fiber = getReactFiber(host);
+            let listFiber = null;
+            let wrapperFiber = null;
+
+            for (let i = 0; fiber && i < 25; i++, fiber = fiber.return) {
+                const props = fiber.memoizedProps;
+                if (
+                    !listFiber &&
+                    typeof fiber.type === 'function' &&
+                    Array.isArray(props?.groupsList)
+                ) {
+                    listFiber = fiber;
+                } else if (
+                    listFiber &&
+                    typeof fiber.type === 'function' &&
+                    props?.config
+                ) {
+                    wrapperFiber = fiber;
+                    break;
+                }
+            }
+
+            return listFiber ? { listFiber, wrapperFiber } : null;
+        }
+
+        function sanitizePendingGroup(group) {
+            const id = Number(group?.id);
+            if (!Number.isSafeInteger(id) || id <= 0) return null;
+
+            const name = String(group.name ?? '');
+            const slug =
+                name
+                    .normalize('NFKD')
+                    .replace(/[^a-zA-Z0-9]+/g, '-')
+                    .replace(/^-+|-+$/g, '') || 'unnamed';
+            const members = Number(group.members);
+
+            return {
+                id,
+                name,
+                description: String(group.description ?? ''),
+                groupUrl: `https://www.roblox.com/communities/${id}/${slug}`,
+                groupHasVerifiedBadge: group.groupHasVerifiedBadge === true,
+                ownerHasVerifiedBadge: group.ownerHasVerifiedBadge === true,
+                hasSocialModules: group.hasSocialModules !== false,
+                isOwner: false,
+                isPrimary: false,
+                members: Number.isFinite(members) && members > 0 ? members : 0,
+                role: null,
+            };
+        }
+
+        function respond(containerId, ok, error) {
+            document.dispatchEvent(
+                new CustomEvent('rovalra-pending-groups-rendered', {
+                    detail: { containerId, ok, error },
+                }),
+            );
+        }
+
+        document.addEventListener('rovalra-render-pending-groups', (e) => {
+            const { containerId, groups } = e.detail || {};
+            const container =
+                containerId && document.getElementById(containerId);
+            const React = window.React;
+            const ReactDOM = window.ReactDOM;
+
+            if (!container || !React || !ReactDOM?.render) {
+                respond(containerId, false, 'react-unavailable');
+                return;
+            }
+
+            const fibers = findGroupsListFibers();
+            if (!fibers) {
+                respond(containerId, false, 'component-not-found');
+                return;
+            }
+
+            try {
+                const { listFiber, wrapperFiber } = fibers;
+                const listElement = React.createElement(listFiber.type, {
+                    ...listFiber.memoizedProps,
+                    groupsList: (Array.isArray(groups) ? groups : [])
+                        .map(sanitizePendingGroup)
+                        .filter(Boolean),
+                    currentGroup: null,
+                    isLoadingGroups: false,
+                    loadFailure: false,
+                });
+
+                const tree = wrapperFiber
+                    ? React.createElement(
+                          wrapperFiber.type,
+                          {
+                              ...wrapperFiber.memoizedProps,
+                              children: undefined,
+                          },
+                          listElement,
+                      )
+                    : listElement;
+
+                ReactDOM.render(tree, container, () =>
+                    respond(containerId, true),
+                );
+            } catch (error) {
+                respond(containerId, false, String(error?.message || error));
+            }
+        });
+
+        document.addEventListener('rovalra-unmount-pending-groups', (e) => {
+            const container = document.getElementById(e.detail?.containerId);
+            if (container && window.ReactDOM?.unmountComponentAtNode) {
+                try {
+                    window.ReactDOM.unmountComponentAtNode(container);
+                } catch (error) {}
+            }
+        });
+    }
+
     initializeHooks();
     hookCanvasFullscreen();
+    setupPendingGroupsRenderer();
 
     console.log(
         'RoValra: Privacy Spoofing and Multi-Accessory loaded successfully.',
