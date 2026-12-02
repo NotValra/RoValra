@@ -129,13 +129,12 @@ async function loadFavoriteState(button, assetId) {
     button.disabled = false;
 }
 
-function addButton(buttonContainer) {
+function addButton(thumbnailColumn) {
     const assetId = getAssetId();
     if (!assetId || document.getElementById(BUTTON_ID)) return;
 
-    const row = buttonContainer.firstElementChild || buttonContainer;
     const button = createFavoriteButton(assetId);
-    row.insertBefore(button, row.firstElementChild);
+    thumbnailColumn.insertAdjacentElement('afterend', button);
     loadFavoriteState(button, assetId).catch((err) =>
         console.error('RoValra: Favorite button failed', err),
     );
@@ -147,11 +146,6 @@ export function init() {
     chrome.storage.local.get({ FavoriteAssetEnabled: true }, (result) => {
         if (!result.FavoriteAssetEnabled) return;
 
-        for (const selector of [
-            '[data-testid="assetButtonsDeprecatedTestId"]',
-            '[data-testid="assetButtonsTestId"]',
-        ]) {
-            observeElement(selector, (buttonContainer) => addButton(buttonContainer));
-        }
+        observeElement('[data-testid="PLAYWRIGHT_thumbnailColumn"]', (thumbnailColumn) => addButton(thumbnailColumn));
     });
 }
