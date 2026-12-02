@@ -622,6 +622,7 @@ const featureRoutes = [
         paths: ['/dashboard/creations/experiences'],
         features: [initDevexEstimate],
     },
+    {
         paths: ['/dashboard/creations'],
         features: [initVersionHistoryDownload],
     },
