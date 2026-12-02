@@ -100,6 +100,15 @@ function injectCustomCSS() {
             fill: white !important; 
             stroke: none !important;
         }
+        ${targetContainerIdSelector} .stacked-play-buttons-container:has(.${ROVALRA_BUTTON_CLASS}) {
+            width: 100% !important;
+            flex: 1 1 auto !important;
+        }
+        ${targetContainerIdSelector} .stacked-play-button-primary:has(.${ROVALRA_BUTTON_CLASS}) {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+        }
     `;
 
     const style = document.createElement('style');
@@ -223,6 +232,9 @@ function addCustomButton(container) {
     }
 
     if (!container.querySelector(playButtonSelector)) return false;
+
+    container =
+        container.querySelector('.stacked-play-button-primary') || container;
 
     try {
         const s = window.getComputedStyle(container);
