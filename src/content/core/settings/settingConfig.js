@@ -696,6 +696,15 @@ export const SETTINGS_CONFIG = {
                 default: true,
                 contributors: [546872490],
             },
+            badgeProgressEnabled: {
+                label: 'Badge Progress',
+                description: [
+                    "Shows how many of an experience's badges you own next to its badges title.",
+                ],
+                type: 'checkbox',
+                default: true,
+                contributors: ['127238'],
+            },
             badgeEarnedDateEnabled: {
                 label: 'Badge Earned Date',
                 description: [
