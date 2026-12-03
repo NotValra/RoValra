@@ -1,0 +1,32 @@
+// Mutual Communities pill in the profile header row, styled like the Mutual
+// Friends pill but with square community icons.
+.rovalra-mutual-groups-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.rovalra-mutual-groups-icons {
+    display: flex;
+    align-items: center;
+
+    img {
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+        object-fit: cover;
+        background: var(--color-surface-200);
+        box-shadow:
+            0 0 0 1.5px var(--color-shift-300),
+            0 0 0 1.5px var(--color-surface-0);
+
+        & + img {
+            margin-left: -5px;
+        }
+    }
+}
+
+.rovalra-mutual-group-tag {
+    color: var(--rovalra-secondary-text-color);
+    font-weight: 600;
+}
