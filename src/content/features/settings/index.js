@@ -3065,6 +3065,13 @@ export const buttonData = [
                                                 <icon>twitter</icon> ${ts('settings.info.x')}
                                             </a>
                                         </div>
+                                        <h2 style="margin-bottom: 10px; color: var(--rovalra-main-text-color) !important;">${ts('settings.info.otherProjectsTitle')}</h2>
+                                        <div style="margin-bottom: 20px;">
+                                            <p>${ts('settings.info.roillionDesc')}</p>
+                                            <a href="https://www.roillion.io/" target="_blank" class="rovalra-roillion-link" style="text-decoration: underline; display: inline-flex; align-items: center; gap: 6px;">
+                                                <img src="${getAssets().roillionIcon}" alt="" style="width: 16px; height: 16px;" />www.roillion.io
+                                            </a>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
