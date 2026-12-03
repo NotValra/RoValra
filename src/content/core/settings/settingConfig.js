@@ -4014,9 +4014,9 @@ export const SETTINGS_CONFIG = {
                 contributors: ['447170745', '126448532'],
                 childSettings: {
                     downloadUseAssetNameEnabled: {
-                        label: 'Name downloaded files after the asset',
+                        label: 'Use asset name',
                         description: [
-                            'Saves files as the asset name instead of its ID. Names with no letters or numbers fall back to the ID.',
+                            'Use the asset name instead of asset ID for file name.',
                         ],
                         type: 'checkbox',
                         default: true,
