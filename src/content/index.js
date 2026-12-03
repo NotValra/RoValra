@@ -261,6 +261,7 @@ import { init as initOffSaleCreatePage } from './features/create.roblox.com/offS
 import { init as initDevexEstimate } from './features/create.roblox.com/devexEstimate.js';
 import { init as initFavoriteAsset } from './features/create.roblox.com/favoriteAsset.js';
 import { init as initVersionHistoryDownload } from './features/create.roblox.com/versionHistoryDownload.js';
+import { init as initAnimatedImageDownload } from './features/create.roblox.com/animatedImageDownload.js';
 import { init as initCatalogExplorer } from './features/catalog/explorer.js';
 import {
     enforceSettingOverrides,
@@ -634,6 +635,7 @@ const featureRoutes = [
             initOffSaleCreatePage,
             initCreateDownload,
             initFavoriteAsset,
+            initAnimatedImageDownload,
             initCatalogExplorer,
         ],
     },

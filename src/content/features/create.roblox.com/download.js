@@ -3,6 +3,7 @@ import { checkAssetsInBatch } from '../../core/utils/assetStreamer.js';
 import { observeElement } from '../../core/observer.js';
 import { callRobloxApi } from '../../core/api.js';
 import { getAssets } from '../../core/assets.js';
+import { buildAnimatedImageGif } from '../../core/utils/animatedImage.js';
 import { ts } from '../../core/locale/i18n.js';
 import { createDropdownContent } from '../../core/ui/selects.js';
 import { API, fileMeshToTHREEGeometry } from 'roavatar-renderer';
@@ -89,6 +90,17 @@ async function downloadAsset(assetId, format, deliveryInfo = null) {
         return;
     }
 
+    if (assetTypeId === 95 && assetLocation) {
+        try {
+            const manifest = await (await fetch(assetLocation)).text(); // Verified
+            const gif = await buildAnimatedImageGif(manifest);
+            saveAsFile(await gif.arrayBuffer(), `${assetId}.gif`, 'image/gif');
+            return;
+        } catch (e) {
+            console.error(`[RoValra DL] Failed to build GIF:`, e);
+        }
+    }
+
     if (assetLocation) {
         try {
             const response = await fetch(assetLocation); // Verified
@@ -108,6 +120,7 @@ async function downloadAsset(assetId, format, deliveryInfo = null) {
                 24: 'rbxm',
                 38: 'rbxm',
                 40: 'mesh',
+                93: 'txt',
             };
             const ext = typeMap[assetTypeId] || 'bin';
 
