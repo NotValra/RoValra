@@ -4016,7 +4016,7 @@ export const SETTINGS_CONFIG = {
             AnimatedImageGifPreviewEnabled: {
                 label: 'Load preview for animated images',
                 description: [
-                    'Animated Image pages show a blank preview by default. This loads the animation as a GIF so you can see it on the page.',
+                    'Animated Image pages show a blank preview by default. This loads the image as a GIF so you can see it on the page.',
                 ],
                 type: 'checkbox',
                 default: true,
