@@ -411,13 +411,33 @@ function previewGif(blob) {
     });
 }
 
-async function addButton(anchor, previewEnabled) {
+const previewedAssets = new Set();
+
+// Loads the GIF into the page preview without adding a download button.
+async function showPreviewOnly(assetId, location) {
+    if (previewedAssets.has(assetId)) return;
+    previewedAssets.add(assetId);
+    try {
+        const manifest = await (await fetch(location)).text(); // Verified
+        previewGif(await buildAnimatedImageGif(manifest));
+    } catch (err) {
+        previewedAssets.delete(assetId);
+        console.error('RoValra: GIF preview failed', err);
+    }
+}
+
+async function addButton(anchor, previewEnabled, downloadEnabled) {
     const assetId = getAssetId();
     if (!assetId || document.getElementById(BUTTON_ID)) return;
 
     const info = await getAssetDeliveryInfo(assetId);
     if (info?.assetTypeId !== ANIMATED_IMAGE_TYPE_ID || !info.location) return;
     if (document.getElementById(BUTTON_ID) || !anchor.isConnected) return;
+
+    if (!downloadEnabled) {
+        if (previewEnabled) showPreviewOnly(assetId, info.location);
+        return;
+    }
 
     const button = document.createElement('button');
     button.id = BUTTON_ID;
@@ -543,10 +563,10 @@ export function init() {
     chrome.storage.local.get(
         { DownloadCreateEnabled: true, AnimatedImageGifPreviewEnabled: true },
         (result) => {
-            if (!result.DownloadCreateEnabled) return;
+            if (!result.DownloadCreateEnabled && !result.AnimatedImageGifPreviewEnabled) return;
 
             observeElement('[data-testid="PLAYWRIGHT_getAsset"]', (anchor) => {
-                addButton(anchor, result.AnimatedImageGifPreviewEnabled).catch((err) =>
+                addButton(anchor, result.AnimatedImageGifPreviewEnabled, result.DownloadCreateEnabled).catch((err) =>
                     console.error('RoValra: Animated image download button failed', err),
                 );
             });
