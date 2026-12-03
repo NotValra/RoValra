@@ -35,7 +35,6 @@ function getAssetName(assetId) {
         }
     }
 
-    // Otherwise try the title link, then the page heading, then any link to this asset.
     const candidates = [
         document.querySelector(`a[class*="assetName"][href*="/store/asset/${assetId}/"]`),
         document.querySelector('[data-testid="assetHeadingDetailsTestId"] h1'),
@@ -48,8 +47,6 @@ function getAssetName(assetId) {
     return null;
 }
 
-// Builds a file name from the asset name. Characters Windows doesn't allow are removed. If
-// nothing usable is left (or the name is a reserved Windows name), the asset ID is used.
 function fileNameFor(name, assetId, ext) {
     let base = Array.from(name || '')
         .filter((ch) => ch.charCodeAt(0) >= 32)
@@ -61,7 +58,6 @@ function fileNameFor(name, assetId, ext) {
         .slice(0, 100)
         .trim();
     const reserved = /^(con|prn|aux|nul|com\d|lpt\d)$/i;
-    // Names with no letters or numbers (like "-" or "." or only emoji) make poor file names.
     const hasWordChar = /[\p{L}\p{N}]/u.test(base);
     if (!hasWordChar || base === '..' || reserved.test(base)) {
         base = String(assetId);
@@ -141,8 +137,6 @@ async function addButton(anchor, previewEnabled) {
         anchor.parentElement.insertBefore(button, anchor);
     }
 
-    // With the preview on, build now so the page can show the animation. With it off, the
-    // build waits until the first download click.
     if (previewEnabled) {
         buildAll()
             .then(({ gif }) => previewGif(gif))

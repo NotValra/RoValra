@@ -221,7 +221,6 @@ function encodeGif(frames) {
 }
 
 
-// Asset delivery lookups (type and file location), cached per page.
 const infoCache = new Map();
 
 export function getAssetDeliveryInfo(assetId) {
@@ -282,7 +281,6 @@ async function fetchAssetDeliveryInfo(assetId) {
     };
 }
 
-// Turns an AnimatedImage manifest (frames cropped from sprite sheets) into GIF bytes.
 export async function buildAnimatedImageGif(manifestText, onProgress = () => {}) {
     const manifest = JSON.parse(manifestText);
     const clip = manifest.clips?.[0];
