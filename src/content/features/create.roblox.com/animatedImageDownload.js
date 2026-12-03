@@ -380,6 +380,11 @@ export function getAssetName(assetId) {
     return null;
 }
 
+export async function fileNameForAsset(assetId, ext) {
+    const { downloadUseAssetNameEnabled } = await chrome.storage.local.get({ downloadUseAssetNameEnabled: true });
+    return fileNameFor(downloadUseAssetNameEnabled ? getAssetName(assetId) : null, assetId, ext);
+}
+
 export function fileNameFor(name, assetId, ext) {
     let base = Array.from(name || '')
         .filter((ch) => ch.charCodeAt(0) >= 32)
@@ -484,14 +489,13 @@ async function addButton(anchor, previewEnabled) {
         saving = true;
         try {
             const { gif, manifest } = await buildAll();
-            const name = getAssetName(assetId);
-            if (format === 'json') {
+                        if (format === 'json') {
                 saveBlob(
                     new Blob([manifest], { type: 'application/json' }),
-                    fileNameFor(name, assetId, 'json'),
+                    await fileNameForAsset(assetId, "json"),
                 );
             } else {
-                saveBlob(gif, fileNameFor(name, assetId, 'gif'));
+                saveBlob(gif, await fileNameForAsset(assetId, "gif"));
             }
         } catch (err) {
             console.error('RoValra: animated image download failed', err);

@@ -4012,6 +4012,16 @@ export const SETTINGS_CONFIG = {
                 type: 'checkbox',
                 default: true,
                 contributors: ['447170745', '126448532'],
+                childSettings: {
+                    downloadUseAssetNameEnabled: {
+                        label: 'Name downloaded files after the asset',
+                        description: [
+                            'Saves files as the asset name instead of its ID. Names with no letters or numbers fall back to the ID.',
+                        ],
+                        type: 'checkbox',
+                        default: true,
+                    },
+                },
             },
             AnimatedImageGifPreviewEnabled: {
                 label: 'Load preview for animated images',
