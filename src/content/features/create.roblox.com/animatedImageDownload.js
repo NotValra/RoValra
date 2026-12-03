@@ -397,7 +397,6 @@ export function fileNameFor(name, assetId, ext) {
         .replace(/[. ]+$/, '')
         .slice(0, 100)
         .trim();
-    const reserved = /^(con|prn|aux|nul|com\d|lpt\d)$/i;
     const hasWordChar = /[\p{L}\p{N}]/u.test(base);
     if (!hasWordChar || base === '..') {
         base = String(assetId);
