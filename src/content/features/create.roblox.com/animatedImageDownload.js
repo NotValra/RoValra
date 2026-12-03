@@ -1,6 +1,5 @@
 import { observeElement } from '../../core/observer.js';
-import { getAssetDeliveryInfo } from '../../core/apis/assetInfo.js';
-import { buildAnimatedImageGif } from '../../core/utils/animatedImage.js';
+import { buildAnimatedImageGif, getAssetDeliveryInfo } from '../../core/utils/animatedImage.js';
 import { ts } from '../../core/locale/i18n.js';
 import { getAssets } from '../../core/assets.js';
 import { createDropdownContent } from '../../core/ui/selects.js';
