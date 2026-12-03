@@ -428,6 +428,15 @@ export const SETTINGS_CONFIG = {
                     },
                 },
             },
+            hidePlayInBrowserEnabled: {
+                label: 'Hide Play in Browser Button',
+                description: [
+                    'Hides the "Play in browser" button and its beta notice on experience pages.',
+                ],
+                type: 'checkbox',
+                default: false,
+                contributors: ['4502342102'],
+            },
             QuickPlayEnable: {
                 label: 'Quick Play Button',
                 description: [
@@ -1516,12 +1525,36 @@ export const SETTINGS_CONFIG = {
                 ],
                 type: 'checkbox',
                 default: true,
-                contributors: ['1388867949', '447170745'],
+                contributors: ['1388867949', '447170745', '127238'],
                 childSettings: {
                     robloxGroupFeaturesEnabled: {
                         label: 'Roblox Group Badges',
                         description: [
                             'Enables Badges for groups, like star creator program, Roblox Community feedback Program etc.',
+                        ],
+                        type: 'checkbox',
+                        default: true,
+                    },
+                    rovalraTeamBadgesEnabled: {
+                        label: 'Team Badges',
+                        description: [
+                            'Shows RoValra team badges, like the creator, contributor, translator, tester and artist badges.',
+                        ],
+                        type: 'checkbox',
+                        default: true,
+                    },
+                    donatorBadgesEnabled: {
+                        label: 'Donator Badges',
+                        description: [
+                            'Shows donator tier badges for people who donated to RoValra.',
+                        ],
+                        type: 'checkbox',
+                        default: true,
+                    },
+                    customProfileBadgesEnabled: {
+                        label: 'Custom Badges',
+                        description: [
+                            'Shows custom profile badges that donators got from RoValra.',
                         ],
                         type: 'checkbox',
                         default: true,
