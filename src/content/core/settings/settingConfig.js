@@ -567,6 +567,16 @@ export const SETTINGS_CONFIG = {
                 default: true,
                 contributors: ['2239549101'],
             },
+            gamePassTotalEnabled: {
+                label: 'Total Gamepass Cost',
+                description: [
+                    'Shows how much Robux it costs to buy every gamepass in an experience.',
+                    "If you already own some of them, it also shows how much is left for the ones you don't own.",
+                ],
+                type: 'checkbox',
+                default: true,
+                contributors: ['547433469'],
+            },
             shopWidgetsEnabled: {
                 label: 'View In-Game Shop',
                 description:

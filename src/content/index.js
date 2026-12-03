@@ -31,6 +31,7 @@ import { init as initPlaytimeTracker } from './core/utils/trackers/playtime.js';
 import { init as initPrivateGames } from './features/games/privateGames.js';
 import { init as initGamePassViewer } from './features/games/gamePassViewer.js';
 import { init as initStoreSaleFilter } from './features/games/storeSaleFilter.js';
+import { init as initGamePassTotal } from './features/games/gamePassTotal.js';
 import { init as initCopyId } from './features/sitewide/copyid.js';
 import { init as initRichRobloxLinks } from './features/sitewide/richRobloxLinks.js';
 import { init as initViewIds } from './features/sitewide/viewid.js';
@@ -488,6 +489,7 @@ const featureRoutes = [
             initBadgeEarnedDate,
             initBadgeSort,
             initStoreSaleFilter,
+            initGamePassTotal,
         ],
     },
     {
