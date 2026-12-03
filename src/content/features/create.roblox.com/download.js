@@ -3,7 +3,11 @@ import { checkAssetsInBatch } from '../../core/utils/assetStreamer.js';
 import { observeElement } from '../../core/observer.js';
 import { callRobloxApi } from '../../core/api.js';
 import { getAssets } from '../../core/assets.js';
-import { buildAnimatedImageGif } from './animatedImageDownload.js';
+import {
+    buildAnimatedImageGif,
+    fileNameFor,
+    getAssetName,
+} from './animatedImageDownload.js';
 import { ts } from '../../core/locale/i18n.js';
 import { createDropdownContent } from '../../core/ui/selects.js';
 import { API, fileMeshToTHREEGeometry } from 'roavatar-renderer';
@@ -35,7 +39,7 @@ async function downloadObj(meshAssetId) {
 
     try {
         const obj = new OBJExporter().parse(mesh);
-        saveAsFile(obj, `${meshAssetId}.obj`, 'text/plain');
+        saveAsFile(obj, fileNameFor(getAssetName(meshAssetId), meshAssetId, 'obj'), 'text/plain');
     } finally {
         geometry.dispose();
     }
@@ -94,7 +98,7 @@ async function downloadAsset(assetId, format, deliveryInfo = null) {
         try {
             const manifest = await (await fetch(assetLocation)).text(); // Verified
             const gif = await buildAnimatedImageGif(manifest);
-            saveAsFile(await gif.arrayBuffer(), `${assetId}.gif`, 'image/gif');
+            saveAsFile(await gif.arrayBuffer(), fileNameFor(getAssetName(assetId), assetId, 'gif'), 'image/gif');
             return;
         } catch (e) {
             console.error(`[RoValra DL] Failed to build GIF:`, e);
@@ -126,7 +130,7 @@ async function downloadAsset(assetId, format, deliveryInfo = null) {
 
             saveAsFile(
                 arrayBuffer,
-                `${assetId}.${ext}`,
+                fileNameFor(getAssetName(assetId), assetId, ext),
                 'application/octet-stream',
             );
 
@@ -159,7 +163,7 @@ async function downloadAsset(assetId, format, deliveryInfo = null) {
 
     saveAsFile(
         serializedData,
-        `${assetId}.${fileExtension}`,
+        fileNameFor(getAssetName(assetId), assetId, fileExtension),
         'application/octet-stream',
     );
 }

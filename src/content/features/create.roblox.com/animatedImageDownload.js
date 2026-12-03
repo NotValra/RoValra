@@ -356,7 +356,7 @@ function saveBlob(blob, fileName) {
     URL.revokeObjectURL(url);
 }
 
-function getAssetName(assetId) {
+export function getAssetName(assetId) {
     // The asset link's path ends in the asset name, e.g. /store/asset/123/BasicBackground.
     const link = document.querySelector(`a[href*="/store/asset/${assetId}/"]`);
     const match = link?.getAttribute('href')?.match(new RegExp(`/store/asset/${assetId}/([^/?#]+)`));
@@ -380,7 +380,7 @@ function getAssetName(assetId) {
     return null;
 }
 
-function fileNameFor(name, assetId, ext) {
+export function fileNameFor(name, assetId, ext) {
     let base = Array.from(name || '')
         .filter((ch) => ch.charCodeAt(0) >= 32)
         .join('')
