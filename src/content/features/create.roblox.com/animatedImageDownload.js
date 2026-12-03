@@ -2,6 +2,8 @@ import { observeElement } from '../../core/observer.js';
 import { ts } from '../../core/locale/i18n.js';
 import { getAssets } from '../../core/assets.js';
 import { createDropdownContent } from '../../core/ui/selects.js';
+
+import { settings } from '../../core/settings/getSettings.js';
 import { callRobloxApi } from '../../core/api.js';
 
 // Minimal GIF89a encoder. The palette is built from the colours in the frames
@@ -381,8 +383,8 @@ export function getAssetName(assetId) {
 }
 
 export async function fileNameForAsset(assetId, ext) {
-    const { downloadUseAssetNameEnabled } = await chrome.storage.local.get({ downloadUseAssetNameEnabled: true });
-    return fileNameFor(downloadUseAssetNameEnabled ? getAssetName(assetId) : null, assetId, ext);
+    const useName = await settings.downloadUseAssetNameEnabled;
+    return fileNameFor(useName ? getAssetName(assetId) : null, assetId, ext);
 }
 
 export function fileNameFor(name, assetId, ext) {
@@ -557,19 +559,16 @@ async function addButton(anchor, previewEnabled, downloadEnabled) {
     });
 }
 
-export function init() {
+export async function init() {
     if (!getAssetId()) return;
 
-    chrome.storage.local.get(
-        { DownloadCreateEnabled: true, AnimatedImageGifPreviewEnabled: true },
-        (result) => {
-            if (!result.DownloadCreateEnabled && !result.AnimatedImageGifPreviewEnabled) return;
+    const downloadEnabled = await settings.DownloadCreateEnabled;
+    const previewEnabled = await settings.AnimatedImageGifPreviewEnabled;
+    if (!downloadEnabled && !previewEnabled) return;
 
-            observeElement('[data-testid="PLAYWRIGHT_getAsset"]', (anchor) => {
-                addButton(anchor, result.AnimatedImageGifPreviewEnabled, result.DownloadCreateEnabled).catch((err) =>
-                    console.error('RoValra: Animated image download button failed', err),
-                );
-            });
-        },
-    );
+    observeElement('[data-testid="PLAYWRIGHT_getAsset"]', (anchor) => {
+        addButton(anchor, previewEnabled, downloadEnabled).catch((err) =>
+            console.error('RoValra: Animated image download button failed', err),
+        );
+    });
 }
