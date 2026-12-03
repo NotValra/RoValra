@@ -3,7 +3,7 @@ import { checkAssetsInBatch } from '../../core/utils/assetStreamer.js';
 import { observeElement } from '../../core/observer.js';
 import { callRobloxApi } from '../../core/api.js';
 import { getAssets } from '../../core/assets.js';
-import { buildAnimatedImageGif } from '../../core/utils/animatedImage.js';
+import { buildAnimatedImageGif } from './animatedImageDownload.js';
 import { ts } from '../../core/locale/i18n.js';
 import { createDropdownContent } from '../../core/ui/selects.js';
 import { API, fileMeshToTHREEGeometry } from 'roavatar-renderer';
