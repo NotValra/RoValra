@@ -560,33 +560,51 @@ async function addHeaderBadges(container) {
             robloxGroupFeaturesEnabled,
             disabledRuntimeBadges,
         });
+        const teamBadgesEnabled =
+            (await settings.rovalraTeamBadgesEnabled) !== false;
+        const donatorBadgesEnabled =
+            (await settings.donatorBadgesEnabled) !== false;
+        const customBadgesEnabled =
+            (await settings.customProfileBadgesEnabled) !== false;
 
         container
             .querySelectorAll('.rovalra-header-badge, .rovalra-text-badge')
             .forEach((b) => b.remove());
 
         const badgesToRender = [];
-        for (const key in BADGE_CONFIG) {
-            const b = BADGE_CONFIG[key];
-            if (b.type === 'header' && b.userIds.includes(currentUserId)) {
-                badgesToRender.push({ isIcon: true, config: b });
+        if (teamBadgesEnabled) {
+            for (const key in BADGE_CONFIG) {
+                const b = BADGE_CONFIG[key];
+                if (b.type === 'header' && b.userIds.includes(currentUserId)) {
+                    badgesToRender.push({ isIcon: true, config: b });
+                }
             }
         }
 
-        DONATOR_BADGE_KEYS.forEach((name) => {
-            const config = createDirectImageBadgeConfig(
-                name,
-                data.donatorBadges?.[name],
-                true,
-            );
-            if (config) badgesToRender.push({ isIcon: true, config });
-        });
+        if (donatorBadgesEnabled) {
+            DONATOR_BADGE_KEYS.forEach((name) => {
+                const config = createDirectImageBadgeConfig(
+                    name,
+                    data.donatorBadges?.[name],
+                    true,
+                );
+                if (config) badgesToRender.push({ isIcon: true, config });
+            });
+        }
 
-        Object.entries(data.donatorBadges || {}).forEach(([name, imageUrl]) => {
-            if (DONATOR_BADGE_KEYS.includes(name)) return;
-            const config = createDirectImageBadgeConfig(name, imageUrl, true);
-            if (config) badgesToRender.push({ isIcon: true, config });
-        });
+        if (customBadgesEnabled) {
+            Object.entries(data.donatorBadges || {}).forEach(
+                ([name, imageUrl]) => {
+                    if (DONATOR_BADGE_KEYS.includes(name)) return;
+                    const config = createDirectImageBadgeConfig(
+                        name,
+                        imageUrl,
+                        true,
+                    );
+                    if (config) badgesToRender.push({ isIcon: true, config });
+                },
+            );
+        }
 
         if (previewBadgeImage) {
             badgesToRender.push({
@@ -776,6 +794,9 @@ export function init() {
                 ![
                     'robloxGroupFeaturesEnabled',
                     'videoStarBadgeEnabled',
+                    'rovalraTeamBadgesEnabled',
+                    'donatorBadgesEnabled',
+                    'customProfileBadgesEnabled',
                 ].includes(event.detail?.name)
             ) {
                 return;
