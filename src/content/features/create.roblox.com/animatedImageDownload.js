@@ -3,6 +3,7 @@ import { getAssetDeliveryInfo } from '../../core/apis/assetInfo.js';
 import { buildAnimatedImageGif } from '../../core/utils/animatedImage.js';
 import { ts } from '../../core/locale/i18n.js';
 import { getAssets } from '../../core/assets.js';
+import { createDropdownContent } from '../../core/ui/selects.js';
 
 const BUTTON_ID = 'rovalra-animated-download-btn';
 const ANIMATED_IMAGE_TYPE_ID = 95;
@@ -24,15 +25,49 @@ function saveBlob(blob, fileName) {
 }
 
 function getAssetName(assetId) {
-    // The page title link has the asset name as its text. Fall back to any link to this asset.
-    const title = document.querySelector(`a[class*="assetName"][href*="/store/asset/${assetId}/"]`);
-    const link = title || document.querySelector(`a[href^="/store/asset/${assetId}/"]`);
-    return link?.textContent?.trim() || null;
+    // The asset link's path ends in the asset name, e.g. /store/asset/123/BasicBackground.
+    const link = document.querySelector(`a[href*="/store/asset/${assetId}/"]`);
+    const match = link?.getAttribute('href')?.match(new RegExp(`/store/asset/${assetId}/([^/?#]+)`));
+    if (match) {
+        try {
+            return decodeURIComponent(match[1]);
+        } catch {
+            return match[1];
+        }
+    }
+
+    // Otherwise try the title link, then the page heading, then any link to this asset.
+    const candidates = [
+        document.querySelector(`a[class*="assetName"][href*="/store/asset/${assetId}/"]`),
+        document.querySelector('[data-testid="assetHeadingDetailsTestId"] h1'),
+        document.querySelector(`a[href^="/store/asset/${assetId}/"]`),
+    ];
+    for (const el of candidates) {
+        const text = el?.textContent?.trim();
+        if (text) return text;
+    }
+    return null;
 }
 
-function fileNameFor(name, assetId) {
-    const cleaned = (name || '').replace(/[/:*?"<>|]/g, '').trim();
-    return `${cleaned || assetId}.gif`;
+// Builds a file name from the asset name. Characters Windows doesn't allow are removed. If
+// nothing usable is left (or the name is a reserved Windows name), the asset ID is used.
+function fileNameFor(name, assetId, ext) {
+    let base = Array.from(name || '')
+        .filter((ch) => ch.charCodeAt(0) >= 32)
+        .join('')
+        .replace(/[/\\:*?"<>|]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .replace(/[. ]+$/, '')
+        .slice(0, 100)
+        .trim();
+    const reserved = /^(con|prn|aux|nul|com\d|lpt\d)$/i;
+    // Names with no letters or numbers (like "-" or "." or only emoji) make poor file names.
+    const hasWordChar = /[\p{L}\p{N}]/u.test(base);
+    if (!hasWordChar || base === '..' || reserved.test(base)) {
+        base = String(assetId);
+    }
+    return `${base}.${ext}`;
 }
 
 function previewGif(blob) {
@@ -68,7 +103,7 @@ async function addButton(anchor, previewEnabled) {
         fontFamily: 'inherit',
     });
 
-    const label = ts('createRoblox.downloadGif');
+    const label = ts('createRoblox.download');
     const assets = getAssets();
     const icon = document.createElement('div');
     Object.assign(icon.style, {
@@ -83,19 +118,21 @@ async function addButton(anchor, previewEnabled) {
     text.textContent = label;
     button.append(icon, text);
 
-    // The GIF is built once when the page loads, and reused when the button is clicked.
-    let gifPromise = null;
-    const buildGif = () => {
-        if (!gifPromise) {
-            gifPromise = (async () => {
+    // The GIF and its manifest are built once and reused. A download before the build
+    // finishes waits for the same build, so the button never has to be locked.
+    let buildPromise = null;
+    const buildAll = () => {
+        if (!buildPromise) {
+            buildPromise = (async () => {
                 const manifest = await (await fetch(info.location)).text(); // Verified
-                return buildAnimatedImageGif(manifest);
+                const gif = await buildAnimatedImageGif(manifest);
+                return { gif, manifest };
             })();
-            gifPromise.catch(() => {
-                gifPromise = null;
+            buildPromise.catch(() => {
+                buildPromise = null;
             });
         }
-        return gifPromise;
+        return buildPromise;
     };
 
     const row = anchor.closest('[data-testid="asset-details-header-buttons"]');
@@ -105,27 +142,67 @@ async function addButton(anchor, previewEnabled) {
         anchor.parentElement.insertBefore(button, anchor);
     }
 
-    // The GIF builds in the background. A click before it finishes waits for the same build,
-    // then downloads, so the button never has to be locked.
-    buildGif()
-        .then((gif) => {
-            if (previewEnabled) previewGif(gif);
-        })
-        .catch((err) => {
-            console.error('RoValra: GIF build failed', err);
-        });
+    // With the preview on, build now so the page can show the animation. With it off, the
+    // build waits until the first download click.
+    if (previewEnabled) {
+        buildAll()
+            .then(({ gif }) => previewGif(gif))
+            .catch((err) => {
+                console.error('RoValra: GIF build failed', err);
+            });
+    }
 
     let saving = false;
-    button.addEventListener('click', async () => {
+    const download = async (format) => {
         if (saving) return;
         saving = true;
         try {
-            const gif = await buildGif();
-            saveBlob(gif, fileNameFor(getAssetName(assetId), assetId));
+            const { gif, manifest } = await buildAll();
+            const name = getAssetName(assetId);
+            if (format === 'json') {
+                saveBlob(
+                    new Blob([manifest], { type: 'application/json' }),
+                    fileNameFor(name, assetId, 'json'),
+                );
+            } else {
+                saveBlob(gif, fileNameFor(name, assetId, 'gif'));
+            }
         } catch (err) {
-            console.error('RoValra: GIF download failed', err);
+            console.error('RoValra: animated image download failed', err);
         } finally {
             saving = false;
+        }
+    };
+
+    button.setAttribute('role', 'combobox');
+    button.setAttribute('aria-haspopup', 'listbox');
+    button.setAttribute('aria-expanded', 'false');
+
+    const { element: dropdownPanel, toggleVisibility } = createDropdownContent(
+        button,
+        [
+            { value: 'gif', label: ts('createRoblox.downloadGif') },
+            { value: 'json', label: ts('createRoblox.downloadJson') },
+        ],
+        null,
+        (format) => download(format),
+        () => {},
+    );
+
+    button.onclick = (event) => {
+        event.stopPropagation();
+        toggleVisibility();
+    };
+    dropdownPanel.addEventListener('click', (event) => {
+        event.stopPropagation();
+    });
+    document.addEventListener('click', (event) => {
+        if (
+            !dropdownPanel.contains(event.target) &&
+            !button.contains(event.target) &&
+            dropdownPanel.getAttribute('data-state') === 'open'
+        ) {
+            toggleVisibility(false);
         }
     });
 }
