@@ -170,6 +170,13 @@ async function addAnotherAccount(currentUserId) {
     return { success: true };
 }
 
+async function signOut(currentUserId) {
+    const saved = await saveCurrentAccount(currentUserId);
+    if (!saved.success) return saved;
+    await removeRobloxCookie();
+    return { success: true };
+}
+
 async function syncCurrentAccount(userId, verified) {
     userId = Number(userId);
     if (!userId) return { success: true, updated: false };
@@ -237,6 +244,7 @@ const HANDLERS = {
     'accountSwitcher:switch': (request) =>
         switchAccount(request.userId, request.currentUserId),
     'accountSwitcher:restore': () => restoreAccount(),
+    'accountSwitcher:signOut': (request) => signOut(request.currentUserId),
     'accountSwitcher:remove': (request) => removeAccount(request.userId),
     'accountSwitcher:updateProfiles': (request) =>
         updateProfiles(request.profiles),

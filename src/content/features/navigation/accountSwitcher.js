@@ -135,7 +135,9 @@ function createIconRow(iconName, labelText, onClick) {
         flexShrink: '0',
         color: 'var(--rovalra-main-text-color)',
     });
-    iconWrap.appendChild(Icon({ icon: iconName, size: 'medium' }));
+    iconWrap.appendChild(
+        Icon({ icon: iconName, filled: false, size: 'medium' }),
+    );
 
     const label = document.createElement('span');
     label.className = 'text-body-emphasis';
@@ -528,6 +530,29 @@ async function buildMenu(listRes, currentUserId) {
             },
         ),
     );
+
+    if (currentAccount) {
+        footer.appendChild(
+            createIconRow(
+                'arrow-right-from-portrait-rectangle',
+                await t('accountSwitcher.signOut'),
+                async () => {
+                    if (isLoading) return;
+                    isLoading = true;
+                    const res = await sendMessage({
+                        action: 'accountSwitcher:signOut',
+                        currentUserId,
+                    });
+                    if (res.success) {
+                        window.location.href = 'https://www.roblox.com/login';
+                        return;
+                    }
+                    isLoading = false;
+                    showStatus(await t('accountSwitcher.switchFailed'));
+                },
+            ),
+        );
+    }
 
     menu.panel.classList.remove(LOADING_CLASS);
     menu.panel.replaceChildren(header, list, footer);
