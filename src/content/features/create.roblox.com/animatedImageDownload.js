@@ -2,6 +2,7 @@ import { observeElement } from '../../core/observer.js';
 import { ts } from '../../core/locale/i18n.js';
 import { getAssets } from '../../core/assets.js';
 import { createDropdownContent } from '../../core/ui/selects.js';
+import { encodeApng } from '../../core/utils/apng.js';
 
 import { settings } from '../../core/settings/getSettings.js';
 import { callRobloxApi } from '../../core/api.js';
@@ -287,7 +288,8 @@ async function fetchAssetDeliveryInfo(assetId) {
     };
 }
 
-export async function buildAnimatedImageGif(manifestText, onProgress = () => {}) {
+// Returns the animation's frames as full RGBA images, ready for any encoder.
+export async function decodeAnimatedFrames(manifestText, onProgress = () => {}) {
     const manifest = JSON.parse(manifestText);
     const clip = manifest.clips?.[0];
     if (!clip) throw new Error('AnimatedImage has no clip');
@@ -319,10 +321,21 @@ export async function buildAnimatedImageGif(manifestText, onProgress = () => {})
         return { width, height, rgba, delayMs: duration };
     });
 
-    onProgress(0.95);
+    return frames;
+}
+
+export async function buildAnimatedImageGif(manifestText, onProgress = () => {}) {
+    const frames = await decodeAnimatedFrames(manifestText, onProgress);
     const bytes = encodeGif(frames);
     onProgress(1);
     return new Blob([bytes], { type: 'image/gif' });
+}
+
+export async function buildAnimatedImageApng(manifestText, onProgress = () => {}) {
+    const frames = await decodeAnimatedFrames(manifestText, onProgress);
+    const bytes = await encodeApng(frames);
+    onProgress(1);
+    return new Blob([bytes], { type: 'image/png' });
 }
 
 function assetIdFrom(assetUrl) {
@@ -420,10 +433,10 @@ async function showPreviewOnly(assetId, location) {
     previewedAssets.add(assetId);
     try {
         const manifest = await (await fetch(location)).text(); // Verified
-        previewGif(await buildAnimatedImageGif(manifest));
+        previewGif(await buildAnimatedImageApng(manifest));
     } catch (err) {
         previewedAssets.delete(assetId);
-        console.error('RoValra: GIF preview failed', err);
+        console.error('RoValra: animated image preview failed', err);
     }
 }
 
@@ -472,15 +485,16 @@ async function addButton(anchor, previewEnabled, downloadEnabled) {
     text.textContent = label;
     button.append(icon, text);
 
-    // The GIF and its manifest are built once and reused. A download before the build
-    // finishes waits for the same build, so the button never has to be locked.
+    // The frames and manifest are decoded once and reused by the preview and every download
+    // format. A download before the decode finishes waits for the same work, so the button
+    // never has to be locked.
     let buildPromise = null;
     const buildAll = () => {
         if (!buildPromise) {
             buildPromise = (async () => {
                 const manifest = await (await fetch(info.location)).text(); // Verified
-                const gif = await buildAnimatedImageGif(manifest);
-                return { gif, manifest };
+                const frames = await decodeAnimatedFrames(manifest);
+                return { frames, manifest };
             })();
             buildPromise.catch(() => {
                 buildPromise = null;
@@ -496,11 +510,12 @@ async function addButton(anchor, previewEnabled, downloadEnabled) {
         anchor.parentElement.insertBefore(button, anchor);
     }
 
+    // The preview is an APNG (full colour and alpha, unlike GIF).
     if (previewEnabled) {
         buildAll()
-            .then(({ gif }) => previewGif(gif))
+            .then(async ({ frames }) => previewGif(new Blob([await encodeApng(frames)], { type: 'image/png' })))
             .catch((err) => {
-                console.error('RoValra: GIF build failed', err);
+                console.error('RoValra: animated image preview failed', err);
             });
     }
 
@@ -509,14 +524,22 @@ async function addButton(anchor, previewEnabled, downloadEnabled) {
         if (saving) return;
         saving = true;
         try {
-            const { gif, manifest } = await buildAll();
-                        if (format === 'json') {
+            const { frames, manifest } = await buildAll();
+            if (format === 'json') {
                 saveBlob(
                     new Blob([manifest], { type: 'application/json' }),
-                    await fileNameForAsset(assetId, "json"),
+                    await fileNameForAsset(assetId, 'json'),
+                );
+            } else if (format === 'apng') {
+                saveBlob(
+                    new Blob([await encodeApng(frames)], { type: 'image/png' }),
+                    await fileNameForAsset(assetId, 'apng'),
                 );
             } else {
-                saveBlob(gif, await fileNameForAsset(assetId, "gif"));
+                saveBlob(
+                    new Blob([encodeGif(frames)], { type: 'image/gif' }),
+                    await fileNameForAsset(assetId, 'gif'),
+                );
             }
         } catch (err) {
             console.error('RoValra: animated image download failed', err);
@@ -532,6 +555,7 @@ async function addButton(anchor, previewEnabled, downloadEnabled) {
     const { element: dropdownPanel, toggleVisibility } = createDropdownContent(
         button,
         [
+            { value: 'apng', label: ts('createRoblox.downloadApng') },
             { value: 'gif', label: ts('createRoblox.downloadGif') },
             { value: 'json', label: ts('createRoblox.downloadJson') },
         ],

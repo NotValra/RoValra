@@ -2023,6 +2023,7 @@
         "removeFavorite": "Remove from Favorites",
         "downloadMesh": "Download .mesh",
         "downloadObj": "Download .obj",
+        "downloadApng": "Download .apng",
         "downloadGif": "Download .gif",
         "downloadJson": "Download .json",
         "explorer": {
