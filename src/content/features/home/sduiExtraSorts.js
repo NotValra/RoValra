@@ -146,7 +146,9 @@ function getRatingSuffix(slot) {
     const text =
         slot.querySelector('[data-testid="tile-footer-left"] [data-sdui-text]')
             ?.textContent || '';
-    return text.replace(/^[^%]*%/, '');
+    const percentIndex = text.indexOf('%');
+    if (percentIndex !== -1) return text.slice(percentIndex + 1);
+    return text.replace(/^\s*-+/, '');
 }
 
 function getRatingText(game, suffix) {
