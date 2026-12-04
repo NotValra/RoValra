@@ -178,7 +178,12 @@ $roblox-left-nav-breakpoint: 768px;
 }
 
 .left-nav[data-rovalra-sidebar-layout-active='true'] nav li:first-child:has(> button) {
-    padding-right: 48px;
+    padding-right: 40px;
+    gap: 4px;
+
+    > a {
+        gap: 8px;
+    }
 }
 
 .left-nav[data-rovalra-sidebar-collapsed='true'][data-rovalra-sidebar-layout-active='true']:not(
