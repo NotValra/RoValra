@@ -1605,7 +1605,7 @@
     },
     "cloudPlay": {
         "title": "Cloud Play",
-        "subtitle": "Stream a Roblox experience from Roblox's cloud servers right in your browser. THIS IS CURRENTLY EXPERIMENTAL AND IS ENABLED BY ROVALRA",
+        "subtitle": "Stream a Roblox experience from Roblox's cloud servers right in your browser. THIS IS CURRENTLY EXPERIMENTAL AND IS ENABLED BY ROVALRA. Your cookie is technically sent to a server controlled by Roblox, RoValra is unable to read the cookie but the Roblox server hosting the cloud play is. If you dont trust that DO NOT USE THIS FEATURE!",
         "notes": {
             "experimental": "Roblox cloud gaming is still being worked on, so expect bugs. YOU MAY BE LOGGED OUT AFTER USING THIS DUE TO IT BEING EXPERIMENTAL",
             "keyboard": "Keyboard controls are limited for now.",
