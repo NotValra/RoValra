@@ -213,6 +213,7 @@ import { init as initFriendsSince } from './features/profile/friends/friendsSinc
 import { init as initFriendRequestFilters } from './features/profile/friends/friendRequestFilters.js';
 import { init as initFriendRequestCards } from './features/profile/friends/friendRequestCards.js';
 import { init as initMutualFriends } from './features/profile/friends/mutualFriends.js';
+import { init as initMutualGroups } from './features/profile/mutualGroups.js';
 import { init as initUnfriend } from './features/profile/friends/unfriend.js';
 import { init as initUnfriendDetector } from './features/profile/friends/unfriendDetector.js';
 import { init as initBulkBadgeRemover } from './features/profile/badges/bulkRemover.js';
@@ -549,6 +550,7 @@ const featureRoutes = [
             initFriendRequestFilters,
             initFriendRequestCards,
             initMutualFriends,
+            initMutualGroups,
             initUnfriend,
             initBulkBadgeRemover,
             initLastPlayed,
