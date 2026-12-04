@@ -45,14 +45,11 @@ import {
     withLayeredMeta,
 } from './advanced/assetLogic.js';
 import {
-    DEFAULT_THUMBNAIL_CAMERA,
     mountPreview,
     unmountPreview,
     setPreviewAvatar,
     setPreviewPaused,
     setPreviewIdle,
-    setPreviewMode,
-    setFullBodyThumbnail,
     previewAccessoryMeta,
     showAdjustGuide,
     hideAdjustGuide,
@@ -85,11 +82,21 @@ function savePrefs(prefs) {
 
 const THUMBNAIL_TYPE_IDS = { AvatarHeadShot: 1, Avatar: 2 };
 
+const DEFAULT_THUMBNAIL_CAMERA = {
+    fieldOfViewDeg: 30,
+    yRotDeg: -3,
+    distanceScale: -1,
+};
+
 const RESET_THUMBNAIL_CAMERA = {
     distanceScale: 1,
     fieldOfViewDeg: 30,
     yRotDeg: 0,
 };
+const DEFAULT_ENABLED_THUMBNAIL_CAMERA = RESET_THUMBNAIL_CAMERA;
+
+const IDLE_ANIMATION_ASSET_TYPE_ID = 51;
+const POSE_ASSET_TYPE_IDS = [EMOTE_ASSET_TYPE_ID, IDLE_ANIMATION_ASSET_TYPE_ID];
 
 const THUMBNAIL_LIMITS = {
     Avatar: {
@@ -310,21 +317,31 @@ async function searchInventory(keyword, wornAssets) {
     }));
 }
 
-async function listOwnedEmotes() {
-    const emotes = [];
+async function listOwnedAssetsOfType(assetTypeId) {
+    const assets = [];
     let pageToken;
     for (let page = 0; page < EMOTE_PAGE_LIMIT; page++) {
-        const data = await getAvatarInventoryPage(
-            EMOTE_ASSET_TYPE_ID,
-            pageToken,
-        );
+        const data = await getAvatarInventoryPage(assetTypeId, pageToken);
         for (const item of data?.avatarInventoryItems || []) {
-            emotes.push({ id: Number(item.itemId), name: item.itemName });
+            assets.push({
+                id: Number(item.itemId),
+                name: item.itemName,
+                assetTypeId,
+            });
         }
         pageToken = data?.nextPageToken;
         if (!pageToken) break;
     }
-    return emotes;
+    return assets;
+}
+
+async function listOwnedPoseAnimations() {
+    const lists = await Promise.all(
+        POSE_ASSET_TYPE_IDS.map((typeId) =>
+            listOwnedAssetsOfType(typeId).catch(() => []),
+        ),
+    );
+    return lists.flat();
 }
 
 async function openAdvancedTab() {
@@ -343,7 +360,6 @@ async function openAdvancedTab() {
         tab: startTab,
         editingAssetId: null,
         refinementField: null,
-        previewMode: startTab === 'thumbnails' ? thumbnailView : '3D',
         thumbnailView,
         scalableType: 'all',
         scalableSearch: '',
@@ -388,9 +404,7 @@ async function openAdvancedTab() {
     thumbStatus.hidden = true;
     thumbView.append(thumbImage, thumbStatus);
     thumbView.hidden = true;
-    const bodyFrame = el('div', 'rovalra-advanced-thumb-frame');
-    bodyFrame.hidden = true;
-    previewBox.append(previewStatus, thumbView, bodyFrame);
+    previewBox.append(previewStatus, thumbView);
     const viewToggleSlot = el('div', 'rovalra-advanced-view-toggle');
 
     let idleEnabled = prefs.idleAnimation !== false;
@@ -452,41 +466,37 @@ async function openAdvancedTab() {
         if (state.avatar) setPreviewAvatar(previewAvatarJson(), immediate);
     };
 
-    const HEADSHOT = 'AvatarHeadShot';
-    let headshotUrl = '';
-    let headshotToken = 0;
-    let headshotLoading = false;
-
-    function syncFullBodyPreview() {
-        const config = state.thumbnailConfigs.Avatar;
-        setFullBodyThumbnail(config.camera, config.emoteAssetId || null);
-    }
+    const thumbnails = {
+        Avatar: { url: '', token: 0, loading: false },
+        AvatarHeadShot: { url: '', token: 0, loading: false },
+    };
+    const showingThumbnails = () => state.tab === 'thumbnails';
 
     function updateThumbnailView() {
-        const mode = state.previewMode;
-        const headshot = mode === HEADSHOT;
-        thumbView.hidden = !headshot;
-        bodyFrame.hidden = mode !== 'Avatar';
-        setPreviewPaused(headshot);
-        setPreviewMode(mode === 'Avatar' ? 'Avatar' : '3D');
-        if (!headshot) return;
+        const showing = showingThumbnails();
+        thumbView.hidden = !showing;
+        setPreviewPaused(showing);
+        if (!showing) return;
 
-        thumbView.dataset.shape = 'circle';
-        if (headshotUrl) thumbImage.src = headshotUrl;
+        const view = state.thumbnailView;
+        const thumb = thumbnails[view];
+        thumbView.dataset.shape = view === 'AvatarHeadShot' ? 'circle' : '';
+        if (thumb.url) thumbImage.src = thumb.url;
         else thumbImage.removeAttribute('src');
-        thumbStatus.hidden = !headshotLoading;
+        thumbStatus.hidden = !thumb.loading;
         thumbStatus.textContent = ts(
-            headshotUrl
+            thumb.url
                 ? 'avatar.advanced.thumbnails.updating'
                 : 'avatar.advanced.loading',
         );
-        if (!headshotUrl && !headshotLoading) loadHeadshot();
+        if (!thumb.url && !thumb.loading) loadThumbnail(view);
     }
 
-    async function loadHeadshot(waitForChange = false) {
-        const token = ++headshotToken;
-        const previousUrl = headshotUrl;
-        headshotLoading = true;
+    async function loadThumbnail(view, waitForChange = false) {
+        const thumb = thumbnails[view];
+        const token = ++thumb.token;
+        const previousUrl = thumb.url;
+        thumb.loading = true;
         updateThumbnailView();
 
         const userId = await getAuthenticatedUserId();
@@ -496,66 +506,66 @@ async function openAdvancedTab() {
                     setTimeout(resolve, THUMBNAIL_POLL_INTERVAL),
                 );
             }
-            if (token !== headshotToken) return;
+            if (token !== thumb.token) return;
 
-            const data = await getAvatarThumbnail(userId, HEADSHOT).catch(
+            const data = await getAvatarThumbnail(userId, view).catch(
                 () => null,
             );
-            if (token !== headshotToken) return;
+            if (token !== thumb.token) return;
 
             const ready = data?.state === 'Completed' && data.imageUrl;
             if (!ready) continue;
-            headshotUrl = data.imageUrl;
+            thumb.url = data.imageUrl;
             if (!waitForChange || data.imageUrl !== previousUrl) break;
         }
 
-        headshotLoading = false;
+        thumb.loading = false;
         if (!root.isConnected) return;
         updateThumbnailView();
     }
 
-    function refreshHeadshotAfterSave() {
-        if (state.previewMode === HEADSHOT) {
-            loadHeadshot(true);
-        } else {
-            headshotToken++;
-            headshotLoading = false;
-            headshotUrl = '';
+    function refreshThumbnailsAfterSave(views = THUMBNAIL_VIEWS) {
+        for (const view of views) {
+            if (showingThumbnails() && state.thumbnailView === view) {
+                loadThumbnail(view, true);
+            } else {
+                const thumb = thumbnails[view];
+                thumb.token++;
+                thumb.loading = false;
+                thumb.url = '';
+            }
         }
     }
 
-    const setMode = (mode) => {
-        state.previewMode = mode;
-        if (state.tab === 'thumbnails' && THUMBNAIL_VIEWS.includes(mode)) {
-            state.thumbnailView = mode;
-            prefs.thumbnailView = mode;
-            savePrefs(prefs);
-        }
+    const setThumbnailView = (view) => {
+        state.thumbnailView = view;
+        prefs.thumbnailView = view;
+        savePrefs(prefs);
         renderViewToggle();
-        if (state.tab === 'thumbnails') renderContent();
+        renderContent();
     };
 
     function renderViewToggle() {
         updateThumbnailView();
-        idleSlot.hidden = state.previewMode !== '3D';
-        const options = [
-            { text: ts('avatar.advanced.views.avatar'), value: 'Avatar' },
-            {
-                text: ts('avatar.advanced.views.headshot'),
-                value: 'AvatarHeadShot',
-            },
-        ];
-        if (state.tab !== 'thumbnails') {
-            options.unshift({
-                text: ts('avatar.advanced.views.free'),
-                value: '3D',
-            });
+        idleSlot.hidden = showingThumbnails();
+        if (!showingThumbnails()) {
+            viewToggleSlot.replaceChildren();
+            return;
         }
         viewToggleSlot.replaceChildren(
             createPillToggle({
-                options,
-                initialValue: state.previewMode,
-                onChange: setMode,
+                options: [
+                    {
+                        text: ts('avatar.advanced.views.avatar'),
+                        value: 'Avatar',
+                    },
+                    {
+                        text: ts('avatar.advanced.views.headshot'),
+                        value: 'AvatarHeadShot',
+                    },
+                ],
+                initialValue: state.thumbnailView,
+                onChange: setThumbnailView,
             }),
         );
     }
@@ -576,9 +586,6 @@ async function openAdvancedTab() {
                 state.editingAssetId = null;
                 prefs.tab = tab;
                 savePrefs(prefs);
-                if (tab === 'thumbnails') {
-                    state.previewMode = state.thumbnailView;
-                }
                 renderTabs();
                 renderViewToggle();
                 renderContent();
@@ -625,7 +632,7 @@ async function openAdvancedTab() {
             }
             state.savedAssets = newAssets;
             state.assetsChanged = true;
-            refreshHeadshotAfterSave();
+            refreshThumbnailsAfterSave();
         } catch (error) {
             console.warn('RoValra: advanced avatar save failed', error);
             state.assets = previous;
@@ -1082,8 +1089,7 @@ async function openAdvancedTab() {
         prefs.tab = 'assets';
         savePrefs(prefs);
         renderTabs();
-        if (state.previewMode !== '3D') setMode('3D');
-        else renderViewToggle();
+        renderViewToggle();
         renderContent();
     };
 
@@ -1202,7 +1208,6 @@ async function openAdvancedTab() {
         const previous =
             state.savedThumbnailConfigs[type] || state.thumbnailConfigs[type];
         state.thumbnailConfigs[type] = config;
-        syncFullBodyPreview();
         state.busy = true;
         renderContent();
 
@@ -1214,7 +1219,7 @@ async function openAdvancedTab() {
             });
             if (!response.ok) throw new Error(String(response.status));
             state.savedThumbnailConfigs[type] = config;
-            if (type === HEADSHOT) refreshHeadshotAfterSave();
+            refreshThumbnailsAfterSave([type]);
             if (config.camera.distanceScale !== -1) {
                 prefs.lastCameras[type] = config.camera;
                 savePrefs(prefs);
@@ -1222,7 +1227,6 @@ async function openAdvancedTab() {
         } catch (error) {
             console.warn('RoValra: thumbnail customization failed', error);
             state.thumbnailConfigs[type] = previous;
-            syncFullBodyPreview();
             showSystemAlert(ts('avatar.advanced.errors.thumbnail'), 'warning');
         } finally {
             state.busy = false;
@@ -1249,7 +1253,7 @@ async function openAdvancedTab() {
             ]);
             if (!details)
                 state.emoteError = ts('avatar.advanced.errors.assetNotFound');
-            else if (details.assetType !== EMOTE_ASSET_TYPE_ID)
+            else if (!POSE_ASSET_TYPE_IDS.includes(Number(details.assetType)))
                 state.emoteError = ts('avatar.advanced.errors.notEmote');
             else if (!(await userOwnsAsset(userId, assetId)))
                 state.emoteError = ts('avatar.advanced.errors.notOwned');
@@ -1283,10 +1287,11 @@ async function openAdvancedTab() {
             const emote = state.emotes?.find(
                 (item) => item.id === config.emoteAssetId,
             );
+            const typeId = emote?.assetTypeId || EMOTE_ASSET_TYPE_ID;
             const header = createAssetHeader({
                 id: config.emoteAssetId,
                 name: emote?.name || `#${config.emoteAssetId}`,
-                assetType: { id: EMOTE_ASSET_TYPE_ID, name: 'EmoteAnimation' },
+                assetType: { id: typeId, name: getAssetTypeName(typeId) },
             });
             const actions = el('div', 'rovalra-advanced-asset-actions');
             actions.append(
@@ -1334,7 +1339,7 @@ async function openAdvancedTab() {
                     ts('avatar.advanced.loading'),
                 ),
             );
-            listOwnedEmotes()
+            listOwnedPoseAnimations()
                 .then((emotes) => {
                     state.emotes = emotes;
                 })
@@ -1354,7 +1359,26 @@ async function openAdvancedTab() {
                 ),
             );
         } else {
+            let lastTypeId = null;
+            const showGroups =
+                new Set(state.emotes.map((emote) => emote.assetTypeId)).size >
+                1;
             for (const emote of state.emotes) {
+                if (showGroups && emote.assetTypeId !== lastTypeId) {
+                    lastTypeId = emote.assetTypeId;
+                    grid.append(
+                        el(
+                            'div',
+                            'rovalra-advanced-emote-group text-label-medium',
+                            ts(
+                                emote.assetTypeId ===
+                                    IDLE_ANIMATION_ASSET_TYPE_ID
+                                    ? 'avatar.advanced.thumbnails.idleAnimations'
+                                    : 'avatar.advanced.thumbnails.emotes',
+                            ),
+                        ),
+                    );
+                }
                 const card = el('button', 'rovalra-advanced-emote');
                 card.type = 'button';
                 card.title = emote.name;
@@ -1389,10 +1413,7 @@ async function openAdvancedTab() {
     }
 
     function renderThumbnails() {
-        const type =
-            state.previewMode === 'AvatarHeadShot'
-                ? 'AvatarHeadShot'
-                : 'Avatar';
+        const type = state.thumbnailView;
         const config = state.thumbnailConfigs[type];
         const enabled = config.camera.distanceScale !== -1;
         const limits = THUMBNAIL_LIMITS[type];
@@ -1425,7 +1446,7 @@ async function openAdvancedTab() {
                     const camera = checked
                         ? remembered && remembered.distanceScale !== -1
                             ? { ...remembered }
-                            : { ...config.camera, distanceScale: 1 }
+                            : { ...DEFAULT_ENABLED_THUMBNAIL_CAMERA }
                         : { ...config.camera, distanceScale: -1 };
                     saveThumbnailConfig(type, { ...config, camera });
                 },
@@ -1450,55 +1471,71 @@ async function openAdvancedTab() {
                 classList: ['rovalra-advanced-link'],
             },
         );
-        resetButton.addEventListener('click', () =>
+        resetButton.addEventListener('click', () => {
+            delete prefs.lastCameras[type];
+            savePrefs(prefs);
             saveThumbnailConfig(type, {
                 ...config,
                 emoteAssetId: 0,
                 camera: { ...RESET_THUMBNAIL_CAMERA },
-            }),
-        );
+            });
+        });
         resetRow.append(resetButton);
 
         const cameraSection = el('div', 'rovalra-advanced-section');
-        if (!enabled) cameraSection.classList.add('rovalra-advanced-disabled');
+        const activeCamera = () => {
+            const camera = state.thumbnailConfigs[type].camera;
+            if (camera.distanceScale !== -1) return camera;
+            const remembered = prefs.lastCameras[type];
+            return {
+                ...camera,
+                distanceScale:
+                    remembered && remembered.distanceScale !== -1
+                        ? remembered.distanceScale
+                        : 1,
+            };
+        };
 
         const previewCamera = (key, value) => {
-            const camera = {
-                ...state.thumbnailConfigs[type].camera,
-                [key]: value,
-            };
             state.thumbnailConfigs[type] = {
                 ...state.thumbnailConfigs[type],
-                camera,
+                camera: { ...activeCamera(), [key]: value },
             };
-            if (type === 'Avatar') syncFullBodyPreview();
         };
         const commitCamera = (key, value) => {
-            const current = state.thumbnailConfigs[type];
             saveThumbnailConfig(type, {
-                ...current,
-                camera: { ...current.camera, [key]: value },
+                ...state.thumbnailConfigs[type],
+                camera: { ...activeCamera(), [key]: value },
             });
         };
 
+        const shownCamera = activeCamera();
         for (const key of ['fieldOfViewDeg', 'yRotDeg', 'distanceScale']) {
             const [min, max] = limits[key];
             const isDistance = key === 'distanceScale';
-            const value = isDistance && !enabled ? 1 : config.camera[key];
             cameraSection.append(
                 createSlider({
                     label: ts(`avatar.advanced.thumbnails.${key}`),
                     min,
                     max,
                     step: isDistance ? 0.01 : 1,
-                    value: clamp(value, min, max),
+                    value: clamp(shownCamera[key], min, max),
                     displayMultiplier: isDistance ? 100 : 1,
                     unit: isDistance ? '%' : '°',
-                    disabled: !enabled || min === max,
+                    disabled: min === max,
                     onInput: (newValue) => previewCamera(key, newValue),
                     onChange: (newValue) => commitCamera(key, newValue),
                 }),
             );
+            if (isDistance && min === max) {
+                cameraSection.append(
+                    el(
+                        'div',
+                        'rovalra-advanced-hint text-body-small',
+                        ts('avatar.advanced.thumbnails.distanceFixed'),
+                    ),
+                );
+            }
         }
         wrap.append(cameraSection, resetRow);
 
@@ -1575,7 +1612,6 @@ async function openAdvancedTab() {
                     state.thumbnailConfigs[type];
             }
             state.thumbnailConfigsLoaded = true;
-            syncFullBodyPreview();
             savePrefs(prefs);
             if (state.tab === 'thumbnails') renderContent();
         });
