@@ -136,11 +136,29 @@ for (const hostPermission of ['*://*.rovalra.com/*', '*://*.rbxcdn.com/*']) {
 }
 
 // addons.mozilla.org's linter can't parse files over 5MB, and content.js is bigger
-// unminified. So for Firefox the Draco decoder build.js prepends to content.js is
-// moved into its own content script (loaded right before it, so it shares the same
-// sandbox), and content.js is minified. keepNames keeps function/class names.
-function splitAndMinifyContentScript() {
+// than that even minified. So for Firefox, content.js is rebuilt from source with
+// roavatar-renderer and three (about 2MB) split into their own content script,
+// VENDOR_FILE, which puts their modules on globalThis.__rovalraVendor. The Draco
+// decoder that build.js prepends to content.js gets its own file as well. All three
+// load in order (Draco, vendor, content) and share the same content script sandbox.
+// Everything is minified; keepNames keeps function/class names.
+const DRACO_FILE = 'draco_decoder.js';
+const VENDOR_FILE = 'rovalra-vendor.js';
+const VENDOR_GLOBAL = '__rovalraVendor';
+const VENDOR_IMPORT = /^(roavatar-renderer|three)(\/.*)?$/;
+
+const minifyOptions = {
+    minify: true,
+    keepNames: true,
+    legalComments: 'inline',
+    charset: 'utf8',
+};
+
+async function splitAndMinifyContentScript() {
     const contentPath = path.join(outDir, 'content.js');
+    const banner =
+        fs.readFileSync(contentPath, 'utf8').match(/^\/\*![\s\S]*?\*\//)?.[0] ||
+        '';
     const dracoSource = fs.readFileSync(
         path.join(
             root,
@@ -154,40 +172,96 @@ function splitAndMinifyContentScript() {
         ),
         'utf8',
     );
-    let content = fs.readFileSync(contentPath, 'utf8');
+    fs.writeFileSync(
+        path.join(outDir, DRACO_FILE),
+        esbuild.transformSync(dracoSource, minifyOptions).code,
+    );
 
-    const DRACO_FILE = 'draco_decoder.js';
-    if (content.includes(dracoSource)) {
-        content = content.replace(dracoSource, '');
-        fs.writeFileSync(
-            path.join(outDir, DRACO_FILE),
-            esbuild.transformSync(dracoSource, {
-                minify: true,
-                legalComments: 'inline',
-                charset: 'utf8',
-            }).code,
-        );
-        const contentScript = manifest.content_scripts.find((script) =>
-            script.js?.includes('content.js'),
-        );
-        contentScript.js.splice(
-            contentScript.js.indexOf('content.js'),
-            0,
-            DRACO_FILE,
-        );
-    }
+    const vendorImports = new Set();
+    const vendorPlugin = {
+        name: 'rovalra-vendor-globals',
+        setup(build) {
+            build.onResolve({ filter: VENDOR_IMPORT }, (args) => {
+                vendorImports.add(args.path);
+                return { path: args.path, namespace: 'rovalra-vendor' };
+            });
+            build.onLoad(
+                { filter: /.*/, namespace: 'rovalra-vendor' },
+                (args) => ({
+                    contents: `module.exports = globalThis.${VENDOR_GLOBAL}[${JSON.stringify(args.path)}];`,
+                    loader: 'js',
+                }),
+            );
+        },
+    };
 
+    const contentResult = await esbuild.build({
+        entryPoints: [path.join(root, 'src', 'content', 'index.js')],
+        bundle: true,
+        write: false,
+        outfile: contentPath,
+        inject: [path.join(root, 'src', 'shared', 'preact-inject.js')],
+        loader: { '.js': 'jsx' },
+        jsx: 'automatic',
+        jsxImportSource: 'preact',
+        banner: { js: banner },
+        plugins: [vendorPlugin],
+        logLevel: 'warning',
+        ...minifyOptions,
+    });
     fs.writeFileSync(
         contentPath,
-        esbuild.transformSync(content, {
-            minify: true,
-            keepNames: true,
-            legalComments: 'inline',
-            charset: 'utf8',
-        }).code,
+        contentResult.outputFiles[0].text.replaceAll(
+            CHROME_REVIEW_URL,
+            FIREFOX_REVIEW_URL,
+        ),
     );
+
+    const specifiers = [...vendorImports].sort();
+    await esbuild.build({
+        stdin: {
+            contents: [
+                ...specifiers.map(
+                    (specifier, index) =>
+                        `import * as m${index} from ${JSON.stringify(specifier)};`,
+                ),
+                `globalThis.${VENDOR_GLOBAL} = {`,
+                ...specifiers.map(
+                    (specifier, index) =>
+                        `    ${JSON.stringify(specifier)}: m${index},`,
+                ),
+                '};',
+            ].join('\n'),
+            resolveDir: root,
+            loader: 'js',
+        },
+        bundle: true,
+        outfile: path.join(outDir, VENDOR_FILE),
+        banner: { js: banner },
+        logLevel: 'warning',
+        ...minifyOptions,
+    });
+
+    const contentScript = manifest.content_scripts.find((script) =>
+        script.js?.includes('content.js'),
+    );
+    contentScript.js.splice(
+        contentScript.js.indexOf('content.js'),
+        0,
+        DRACO_FILE,
+        VENDOR_FILE,
+    );
+
+    const MAX_PARSE_SIZE = 5 * 1024 * 1024;
+    for (const file of [DRACO_FILE, VENDOR_FILE, 'content.js']) {
+        const size = fs.statSync(path.join(outDir, file)).size;
+        if (size > MAX_PARSE_SIZE) {
+            throw new Error(
+                `${file} is ${size} bytes, over the 5MB addons.mozilla.org parse limit`,
+            );
+        }
+    }
 }
-splitAndMinifyContentScript();
 
 manifest.browser_specific_settings = {
     gecko: {
@@ -215,10 +289,15 @@ manifest.browser_specific_settings = {
     },
 };
 
-// Pretty-printed so the Firefox manifest is easy to read and diff
-fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 4)}\n`);
-
-addFirefoxScrollbarCss()
+splitAndMinifyContentScript()
+    .then(() => {
+        // Pretty-printed so the Firefox manifest is easy to read and diff
+        fs.writeFileSync(
+            manifestPath,
+            `${JSON.stringify(manifest, null, 4)}\n`,
+        );
+        return addFirefoxScrollbarCss();
+    })
     .then(() => console.log('Built Firefox extension: dist -> dist-firefox'))
     .catch((error) => {
         console.error('Failed to build Firefox extension', error);

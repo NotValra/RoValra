@@ -23,18 +23,15 @@ const EARLY_ACCESS_PROGRAMS = [
     { groupId: 35848446, name: 'Internal Roblox Studio', category: 'development' },
     { groupId: 126758615, name: 'HubSearch', category: 'development' },
     { groupId: 233413002, name: 'Animation Testing Group', category: 'development' },
-    { groupId: 176848777, name: 'Passkey Testers', category: 'development' },
     { groupId: 1026663720, name: 'Procedural Bone Testing', category: 'development' },
     { groupId: 3253689, name: 'AvLab', category: 'development' },
     { groupId: 6821794, name: 'Alpha Strike Group', category: 'development' },
     { groupId: 14716024, name: 'Iris-Group', category: 'development' },
-    { groupId: 4582200, name: 'Clothing Permissions Test', category: 'development' },
     { groupId: 15155030, name: 'Vid2Animation', category: 'development' },
     { groupId: 9170755, name: 'LuoBu Review Team', category: 'development' },
     { groupId: 14773498, name: 'Studio Collaborative Learning Group', category: 'development' },
     { groupId: 36048786, name: 'Creator Game Solutions', category: 'development' },
     { groupId: 14649879, name: 'Collaborative Tools Dev Group', category: 'development' },
-    { groupId: 17169245, name: 'WebRTC in 3D', category: 'development' },
     { groupId: 602077369, name: 'Roblox Innovation Studio', category: 'development' },
     { groupId: 8554431, name: 'Assessment Tools', category: 'development' },
     { groupId: 160690462, name: 'ContentGuardians', category: 'development' },
@@ -61,7 +58,6 @@ const EARLY_ACCESS_PROGRAMS = [
     { groupId: 34186039, name: 'Flex Layout QA Test Group', category: 'past' },
     { groupId: 35110384, name: 'UI Layouts Test Group', category: 'past' },
     { groupId: 35466458, name: 'cube3D', category: 'past' },
-    { groupId: 14538942, name: 'betacollabgroup', category: 'past' },
 ];
 
 const PROGRAM_GROUP_IDS = new Set(EARLY_ACCESS_PROGRAMS.map((p) => p.groupId));
