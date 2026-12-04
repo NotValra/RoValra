@@ -485,6 +485,16 @@ export const SETTINGS_CONFIG = {
                 default: true,
                 contributors: ['2963377564', '2333236354'],
             },
+            searchFiltersEnabled: {
+                label: 'Search Filters',
+                description: [
+                    'Adds a Filters button to experience search results so you can sort and filter games by players, visits, rating, server size, genre, maturity and update or release date.',
+                ],
+                type: 'checkbox',
+                default: true,
+                storageKey: ['rovalra_search_filters'],
+                contributors: ['127238'],
+            },
             whatamIJoiningEnabled: {
                 usesRovalraApi: true,
                 label: 'What Am I Joining',
