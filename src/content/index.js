@@ -56,6 +56,7 @@ import { init as initSidebarCollapse } from './features/sitewide/sidebarCollapse
 import { init as initSidebarLayout } from './features/sitewide/sidebarLayout.js';
 import { init as initHideFriendRequestCount } from './features/sitewide/hideFriendRequestCount.js';
 import { init as initHideMessageCount } from './features/sitewide/hideMessageCount.js';
+import { init as initCompactChat } from './features/sitewide/compactChat.js';
 import { init as initDebugOverlay } from './features/developer/debugOverlay.js';
 import { init as initChannelOverlay } from './features/play/channelOverlay.js';
 import { init as initServerLocationOverlay } from './features/play/serverLocationOverlay.js';
@@ -342,6 +343,7 @@ const featureRoutes = [
             initSidebarLayout,
             initHideFriendRequestCount,
             initHideMessageCount,
+            initCompactChat,
             initDebugOverlay,
             initChannelOverlay,
             initServerLocationOverlay,
