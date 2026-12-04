@@ -2661,6 +2661,15 @@ export const SETTINGS_CONFIG = {
                         default: false,
                         contributors: [],
                     },
+                    compactFriendChatEnabled: {
+                        label: 'Compact Friend Chat',
+                        description: [
+                            "Removes the extra space between a friend's name and the settings gear in their minimized chat window.",
+                        ],
+                        type: 'checkbox',
+                        default: true,
+                        contributors: [],
+                    },
                 },
             },
             sidebarLayoutEnabled: {
@@ -4036,11 +4045,12 @@ export const SETTINGS_CONFIG = {
             FavoriteAssetEnabled: {
                 label: 'Creator Store Favourite Button',
                 description: [
-                    'This feature adds a favourite button to assets on the creator store page allowing you to favourite assets like decals and models.'],
+                    'This feature adds a favourite button to assets on the creator store page allowing you to favourite assets like decals and models.',
+                ],
                 type: 'checkbox',
                 default: true,
                 contributors: ['55495469'],
-                  },
+            },
             DownloadVersionHistoryEnabled: {
                 label: 'Place Version History Download Button',
                 description: [
