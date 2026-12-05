@@ -384,6 +384,17 @@ export const SETTINGS_CONFIG = {
                     },
                 },
             },
+            playAsEnabled: {
+                label: 'Play As',
+                description: [
+                    'Adds a <icon>person-with-smaller-person</icon> button next to the Play button on experience pages.',
+                    "It lets you join the experience as another account from Roblox's own account switcher, while the website stays on your current account.",
+                    'The website switches to that account for a moment to start the game, then switches straight back.',
+                ],
+                type: 'checkbox',
+                default: true,
+                contributors: ['1301248749'],
+            },
             PreferredRegionEnabled: {
                 usesRovalraApi: true,
                 label: 'Preferred Region Play Button',

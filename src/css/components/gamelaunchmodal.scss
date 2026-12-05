@@ -311,3 +311,32 @@ body.rovalra-hide-roblox-dialogs {
     justify-content: center;
     background-color: rgba(0, 0, 0, 0.6);
 }
+
+// Play As: the joining account, inline after "Joining Server as".
+.rovalra-gamelaunch-account {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    vertical-align: middle;
+}
+
+.rovalra-gamelaunch-account-avatar {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(
+        --rovalra-secondary-background-color,
+        rgba(128, 128, 128, 0.2)
+    );
+}
+
+.rovalra-gamelaunch-account-name {
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
