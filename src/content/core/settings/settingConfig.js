@@ -2652,7 +2652,7 @@ export const SETTINGS_CONFIG = {
                 ],
                 type: 'checkbox',
                 default: true,
-                contributors: ['2963377564', '3598865306'],
+                contributors: ['2963377564', '3598865306', '1689054610'],
                 storageKey: [
                     'rovalra_sidebar_layout_order',
                     'rovalra_sidebar_layout_hidden',
