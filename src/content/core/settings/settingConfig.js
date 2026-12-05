@@ -2222,6 +2222,18 @@ export const SETTINGS_CONFIG = {
                 type: 'checkbox',
                 default: true,
             },
+            balanceHistoryEnabled: {
+                label: 'Robux Balance History',
+                description: [
+                    'Shows a graph of your Robux balance over the past month, 3 months, 6 months or year on the transactions page.',
+                    'It is rebuilt from your transaction history, so you can hover or click a day to see what made your balance go up or down.',
+                    'Transactions load slowly because of Roblox rate limits, but they are saved so later visits are quick.',
+                ],
+                type: 'checkbox',
+                default: true,
+                storageKey: 'rovalra_balance_history_v2',
+                contributors: ['1301248749'],
+            },
             spendingEnabled: {
                 label: 'Spending Breakdown',
                 description: [
