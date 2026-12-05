@@ -118,6 +118,7 @@ import { init as initBadgeLayoutToggle } from './features/games/badgeLayoutToggl
 import { init as initBadgeOwnership } from './features/games/badgeOwnership.js';
 import { init as initBadgeEarnedDate } from './features/games/badgeEarnedDate.js';
 import { init as initBadgeSort } from './features/games/badgeSort.js';
+import { init as initSearchFilters } from './features/games/searchFilters.js';
 import { init as initGameStatTimestamps } from './features/games/gameStatTimestamps.js';
 import { init as initFreeBadgeQuota } from './features/games/freeBadgeQuota.js';
 import { init as initServerList } from './features/games/serverlist/serverlist.js';
@@ -493,6 +494,10 @@ const featureRoutes = [
     {
         paths: ['/badges/'],
         features: [initBadgeEarnedDate],
+    },
+    {
+        paths: ['/discover'],
+        features: [initSearchFilters],
     },
     // Donation store page
     {
