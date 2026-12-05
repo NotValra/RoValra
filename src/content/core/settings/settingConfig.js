@@ -2114,6 +2114,15 @@ export const SETTINGS_CONFIG = {
                 storageKey: ['rovalra_body_color_presets'],
                 contributors: ['4489102289'],
             },
+            bodyCategoriesEnabled: {
+                label: 'Extra Body Categories',
+                description: [
+                    'Adds Eyebrows, Eyelashes, Mood Animations, and Dynamic Heads (Asset) subcategories to the Body tab in the avatar editor.',
+                ],
+                type: 'checkbox',
+                default: true,
+                contributors: ['4502342102'],
+            },
             gameOutfitsEnabled: {
                 label: 'Outfits Per Experience',
                 description: [

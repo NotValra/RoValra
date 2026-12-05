@@ -84,6 +84,7 @@ import { init as initR6Warning } from './features/avatar/R6Warning.js';
 import { init as initAvatarRotator } from './features/avatar/avatarRotator.js';
 import { init as initMultiEquip } from './features/avatar/multiEquip.js';
 import { init as initBodyColors } from './features/avatar/bodyColors.js';
+import { init as initBodyCategories } from './features/avatar/bodyCategories.js';
 import { init as initGameOutfits } from './features/avatar/gameOutfits.js';
 import { init as initAdvancedAvatarTab } from './features/avatar/advancedTab.js';
 
@@ -514,6 +515,7 @@ const featureRoutes = [
             initAvatarRotator,
             initMultiEquip,
             initBodyColors,
+    initBodyCategories,
             initAdvancedAvatarTab,
         ],
     },

@@ -2876,6 +2876,15 @@
             "savedColor": "{{hex}}, right click to remove",
             "applyFailed": "Could not update your body colors. Try again in a moment."
         },
+        "bodyCategories": {
+            "eyebrows": "Eyebrows",
+            "eyelashes": "Eyelashes",
+            "moodAnimation": "Mood Animations",
+            "dynamicHeads": "Dynamic Heads (Asset)",
+            "body": "Body",
+            "bodyParts": "Body Parts",
+            "head": "Head"
+        },
         "advanced": {
             "button": "Advanced",
             "title": "Advanced Editor",
