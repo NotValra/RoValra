@@ -7,15 +7,15 @@ import { createShimmerBlock } from '../../core/ui/shimmer.js';
 import { getAssets } from '../../core/assets.js';
 import { settings } from '../../core/settings/getSettings.js';
 import { ts } from '../../core/locale/i18n.js';
+import * as indexedDb from '../../core/storage/indexedDb.js';
 import {
     createThumbnailElement,
     getQueuedThumbnail,
 } from '../../core/thumbnail/thumbnails.js';
 import { ROW_SELECTOR } from './spending.js';
 
-// v2 saves which thumbnail each transaction shows.
-const STORAGE_KEY = 'rovalra_balance_history_v2';
-const OLD_STORAGE_KEYS = ['rovalra_balance_history'];
+// Saved transactions, one entry per user.
+const STORE = 'balanceHistory';
 const SECTION_MARKER = 'data-rovalra-balance-history';
 // Roblox rate limits transaction history hard, so go slowly and back off.
 const REQUEST_DELAY_MS = 2500;
@@ -104,16 +104,11 @@ async function requestWithRetry(options, scan = {}) {
 }
 
 async function loadCache(userId) {
-    chrome.storage.local.remove(OLD_STORAGE_KEYS);
-    const stored = (await chrome.storage.local.get(STORAGE_KEY))[STORAGE_KEY];
-    return stored?.[userId] || { types: {} };
+    return (await indexedDb.get(STORE, userId)) || { types: {} };
 }
 
-async function saveCache(userId, cache) {
-    const stored =
-        (await chrome.storage.local.get(STORAGE_KEY))[STORAGE_KEY] || {};
-    stored[userId] = cache;
-    await chrome.storage.local.set({ [STORAGE_KEY]: stored });
+function saveCache(userId, cache) {
+    return indexedDb.set(STORE, userId, cache);
 }
 
 async function getTransactionTypes(userId, scan) {

@@ -2231,7 +2231,7 @@ export const SETTINGS_CONFIG = {
                 ],
                 type: 'checkbox',
                 default: true,
-                storageKey: 'rovalra_balance_history_v2',
+                indexedDbStore: 'balanceHistory',
                 contributors: ['1301248749'],
             },
             spendingEnabled: {
