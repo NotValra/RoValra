@@ -1912,6 +1912,8 @@ export const SETTINGS_CONFIG = {
                 type: 'checkbox',
                 default: false,
                 experimental: 'May cause issues',
+                locked: 'Disabled due to it not fitting the vision of the extension and it being extremely broken.',
+                isPermanent: true,
                 contributors: ['10646979010'],
                 childSettings: {
                     currentlyPlayingSubplaceHomeEnabled: {
