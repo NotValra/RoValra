@@ -14,8 +14,12 @@ import {
     fetchPrivateServerOwner,
 } from '../../../core/games/joinDialog/joinInfo.js';
 import { getCustomLaunchLogo } from './revertLogo.js';
+import { isPlayAsLaunch } from '../../../core/games/joinDialog/playAsLaunch.js';
 
 async function handleGameLaunch(launch) {
+    // Play As already shows its own joining screen for its launches.
+    if (isPlayAsLaunch(launch)) return;
+
     const dialog = openJoinDialog({
         customLogo: await getCustomLaunchLogo(),
         closeOnBackgroundClick: await settings.closeUiByClickingTheBackground,

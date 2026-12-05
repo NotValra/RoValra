@@ -19,6 +19,25 @@ let currentDialog = null;
 class JoinDialog {
     #active = true;
     #cleanups = new Set();
+    #account = null;
+
+    // The account that is joining, when it isn't the one signed in (Play As).
+    setLaunchAccount(account) {
+        if (this.#active) this.#account = account || null;
+    }
+
+    // "Joining Server", or "Joining Server as <account>" for Play As.
+    showJoiningStatus() {
+        if (!this.#active) return;
+        if (this.#account) {
+            updateLoadingOverlayText(
+                ts('revertLogo.joiningServerAs'),
+                this.#account,
+            );
+        } else {
+            updateLoadingOverlayText(ts('revertLogo.joiningServer'));
+        }
+    }
 
     get isActive() {
         return this.#active;
@@ -70,7 +89,7 @@ class JoinDialog {
             onClientFound: () => {
                 if (!this.#active) return;
                 showLoadingOverlaySpinner();
-                this.setStatus(ts('revertLogo.joiningServer'));
+                this.showJoiningStatus();
             },
         });
         this.addCleanup(stopWatching);

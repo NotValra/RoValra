@@ -1,0 +1,146 @@
+// Play As: dropdown next to the Play button on experience pages.
+.rovalra-play-as-panel {
+    width: 260px !important;
+    min-width: 260px !important;
+    max-width: 260px !important;
+    display: flex !important;
+    flex-direction: column;
+    overflow: hidden !important;
+
+    &.rovalra-play-as-loading {
+        height: 200px !important;
+    }
+}
+
+.rovalra-play-as-header {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px 6px;
+    font-weight: 700;
+
+    img {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+    }
+}
+
+.rovalra-play-as-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.rovalra-play-as-footer {
+    flex: 0 0 auto;
+}
+
+.rovalra-play-as-spinner {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.rovalra-play-as-name-line {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+}
+
+.rovalra-play-as-name {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+// Square button next to the Play button, same look as Roblox's own.
+.rovalra-play-as-button {
+    position: relative;
+    width: var(--rovalra-play-as-size, 48px) !important;
+    min-width: var(--rovalra-play-as-size, 48px) !important;
+    height: var(--rovalra-play-as-size, 48px) !important;
+    margin-left: 5px !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    order: 6 !important;
+    border: none !important;
+    border-radius: 12px;
+    background-color: var(--rovalra-playbutton-color) !important;
+    color: #fff !important;
+    cursor: pointer;
+    transition:
+        filter 0.15s ease,
+        transform 0.1s ease;
+
+    &:hover {
+        filter: brightness(1.08);
+    }
+
+    &:active {
+        transform: scale(0.96);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--color-stroke-focus, #fff);
+        outline-offset: 2px;
+    }
+
+    &[aria-expanded='true'] {
+        filter: brightness(0.92);
+    }
+
+    span,
+    svg {
+        color: #fff !important;
+        fill: #fff;
+    }
+}
+
+#game-details-play-button-container
+    .stacked-play-button-primary:has(.rovalra-play-as-button) {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+}
+
+.rovalra-play-as-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background-color 0.12s ease;
+
+    .rovalra-play-as-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        overflow: hidden;
+        flex-shrink: 0;
+        background: var(--rovalra-container-background-color);
+    }
+
+    .rovalra-play-as-text {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .rovalra-play-as-username {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+.rovalra-play-as-message {
+    padding: 4px 12px 10px;
+}
