@@ -3246,7 +3246,12 @@ export const SETTINGS_CONFIG = {
                 default: false,
                 experimental:
                     "This may cause some issues since it tricks Roblox into thinking your private info is something it isn't.",
-                contributors: ['447170745', '48255812', '3050364170'],
+                contributors: [
+                    '447170745',
+                    '48255812',
+                    '3050364170',
+                    '127238',
+                ],
                 childSettings: {
                     settingsPageInfo: {
                         label: 'Hide Private Information on the settings page',
@@ -3261,6 +3266,7 @@ export const SETTINGS_CONFIG = {
                         label: 'Hide Robux',
                         description: [
                             "Simply hides your Robux by changing it to 'Hidden'.",
+                            'Also blurs the amounts on the transactions page, your Total Spent, Total Earned and pending Robux stats, what you spent in an experience, and your RAP on your own profile.',
                         ],
                         type: 'checkbox',
                         default: false,
@@ -3278,6 +3284,46 @@ export const SETTINGS_CONFIG = {
                             value: true,
                             hide: false,
                         },
+                    },
+                    hideMyName: {
+                        label: 'Hide my name',
+                        description: [
+                            'Blurs your username and display name everywhere they show up, like the top bar, sidebar, home greeting, your profile and the transactions page.',
+                        ],
+                        type: 'checkbox',
+                        default: false,
+                    },
+                    hideFriendNames: {
+                        label: "Hide friends' names",
+                        description: [
+                            "Blurs your friends' usernames and display names wherever they show up, like the friends list, Home, chat and game pages.",
+                        ],
+                        type: 'checkbox',
+                        default: false,
+                    },
+                    blurFriendAvatars: {
+                        label: "Blur friends' avatars",
+                        description: [
+                            "Blurs your friends' avatars in the friends list, the Home friends row and anywhere else that links to a friend's profile.",
+                        ],
+                        type: 'checkbox',
+                        default: false,
+                    },
+                    hideFriendRequestNames: {
+                        label: 'Hide friend request names',
+                        description: [
+                            'Blurs the names of people sending you friend requests, so nobody can get their name on stream by spamming requests.',
+                        ],
+                        type: 'checkbox',
+                        default: false,
+                    },
+                    hideBlockedList: {
+                        label: 'Hide blocked users',
+                        description: [
+                            "Blurs the names of people you've blocked, like in the blocked list in settings and in Bulk Unblock.",
+                        ],
+                        type: 'checkbox',
+                        default: false,
                     },
                 },
             },

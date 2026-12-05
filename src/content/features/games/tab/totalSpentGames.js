@@ -59,7 +59,8 @@ export function init() {
 
                 const robuxIcon = createRobuxIcon({ size: '17px' });
                 const amountText = document.createElement('span');
-                amountText.className = 'text-robux';
+                amountText.className =
+                    'text-robux rovalra-streamer-robux-value';
                 amountText.textContent =
                     gameSpending.totalSpent.toLocaleString();
 
