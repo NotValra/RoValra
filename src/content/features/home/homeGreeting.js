@@ -206,7 +206,7 @@ function getGreetingUserSettings(userId) {
     });
 }
 
-async function applyNameGradient(nameEl, userSettingsPromise, hoverHost) {
+async function applyNameGradient(nameEl, userSettingsPromise) {
     if (!(await settings.displayNameGradientEnabled)) return;
 
     const userSettings = await userSettingsPromise;
@@ -214,8 +214,7 @@ async function applyNameGradient(nameEl, userSettingsPromise, hoverHost) {
 
     try {
         applyDisplayNameGradientToElement(nameEl, userSettings, {
-            animate: false,
-            hoverHost,
+            animate: true,
         });
     } catch (error) {
         console.warn('RoValra: Failed to apply home greeting gradient', error);
@@ -271,7 +270,7 @@ async function addGreeting(header) {
         const nameText = document.createElement('span');
         nameText.textContent = displayName;
         text.append(nameText, part);
-        applyNameGradient(nameText, userSettingsPromise, text);
+        applyNameGradient(nameText, userSettingsPromise);
     });
 
     const usernameText = document.createElement('span');
