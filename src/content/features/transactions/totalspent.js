@@ -657,7 +657,7 @@ function onElementFound(container) {
                     try {
                         const data = await callRobloxApiJson({
                             subdomain: 'apis',
-                            endpoint: `/transaction-records/v1/users/${state.userId}/transactions?cursor=${cursor}&limit=100&transactionType=${task.type}&itemPricingType=PaidAndLimited`,
+                            endpoint: `/transaction-records/v1/users/${state.userId}/transactions?cursor=${encodeURIComponent(cursor)}&limit=100&transactionType=${task.type}&itemPricingType=PaidAndLimited`,
                         });
 
                         state.retryCount = 0;
