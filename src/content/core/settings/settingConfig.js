@@ -4012,6 +4012,26 @@ export const SETTINGS_CONFIG = {
                 type: 'checkbox',
                 default: true,
                 contributors: ['447170745', '126448532'],
+                childSettings: {
+                    downloadUseAssetNameEnabled: {
+                        label: 'Use asset name',
+                        description: [
+                            'Use the asset name instead of asset ID for file name.',
+                        ],
+                        type: 'checkbox',
+                        default: true,
+                        contributors: ['55495469'],
+                    },
+                },
+            },
+            AnimatedImageGifPreviewEnabled: {
+                label: 'Load preview for animated images',
+                description: [
+                    'Animated Image pages show a blank preview by default. This loads the image as a GIF so you can see it on the page.',
+                ],
+                type: 'checkbox',
+                default: true,
+                contributors: ['55495469'],
             },
             FavoriteAssetEnabled: {
                 label: 'Creator Store Favourite Button',
