@@ -1,0 +1,22 @@
+.item-card-thumb-container:has(> .rovalra-toy-label),
+.item-details-thumbnail-container:has(> .rovalra-toy-label) {
+    position: relative;
+}
+
+.rovalra-toy-label {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: 2;
+    height: 14px;
+    padding: 0 12px 0 4px;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 100%, 0 100%);
+    background-color: #f68802;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 14px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: auto;
+}

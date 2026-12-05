@@ -181,6 +181,16 @@ export const SETTINGS_CONFIG = {
                     },
                 },
             },
+            toyItemLabelEnabled: {
+                label: 'Toy Code Item Label',
+                description: [
+                    'Shows a **TOY CODE** label on items and bundles that come from Roblox toy codes, in the same spot as the Limited label.',
+                    'Works on the Marketplace, inventories, the avatar editor and item pages. The list of toy items is built from the Roblox Wiki and ships with the extension.',
+                ],
+                type: 'checkbox',
+                default: false,
+                contributors: ['1301248749'],
+            },
             hiddenCatalogEnabled: {
                 label: 'View Hidden / Moderated Items',
                 description: [
