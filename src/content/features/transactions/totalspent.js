@@ -13,6 +13,14 @@ import {
     ROBUX_FIAT_RATE_MODE_DEVEX,
 } from '../../core/transactions/fiat.js';
 
+// Monthly Premium prices in USD, by the Robux each plan pays out. Roblox's
+// products API no longer lists the subscriptions, so stipends need these.
+const PREMIUM_PLAN_PRICES_USD = {
+    450: 4.99,
+    1000: 9.99,
+    2200: 19.99,
+};
+
 function onElementFound(container) {
     const buttonIdentifier = 'rovalra-total-spent-btn';
     if (container.querySelector(`.${buttonIdentifier}`)) return;
@@ -183,7 +191,9 @@ function onElementFound(container) {
                 );
             if (moneySpentEl) {
                 delete moneySpentEl.dataset.rovalraUsdAmount;
-                moneySpentEl.textContent = formatCurrency(state.totalMoneySpent);
+                moneySpentEl.textContent = formatCurrency(
+                    state.totalMoneySpent,
+                );
             }
 
             if (itemTypeBreakdownEl) {
@@ -255,9 +265,9 @@ function onElementFound(container) {
                         const total = product
                             ? formatCurrency(product.price * count)
                             : ts('totalSpent.na');
-                        const name = product
-                            ? product.name
-                            : `${formatRobux(amount)} ${ts('totalSpent.stipend')}`;
+                        const name =
+                            product?.name ||
+                            `${formatRobux(amount)} ${ts('totalSpent.stipend')}`;
                         return `<li>
                                 <span class="rovalra-breakdown-amount">${name}</span>
                                 <span class="rovalra-breakdown-count">x${count}</span>
@@ -400,6 +410,10 @@ function onElementFound(container) {
                     <div class="rovalra-breakdown-section">
                         <span class="rovalra-stat-label">${ts('totalSpent.purchaseBreakdown')}</span>
                         <div id="rovalra-purchase-breakdown-container"></div>
+                    </div>
+                    <div class="rovalra-breakdown-section">
+                        <span class="rovalra-stat-label">${ts('totalSpent.premiumBreakdown')}</span>
+                        <div id="rovalra-premium-breakdown-container"></div>
                     </div>
                 `;
             }
@@ -598,6 +612,28 @@ function onElementFound(container) {
                             );
                         }
                     }),
+                );
+
+                await Promise.all(
+                    Object.entries(PREMIUM_PLAN_PRICES_USD).map(
+                        async ([robux, usd]) => {
+                            const robuxAmount = Number(robux);
+                            const map =
+                                animationController.premiumRobuxToProductMap;
+                            if (map.has(robuxAmount)) return;
+                            map.set(robuxAmount, {
+                                price:
+                                    state.moneyRateMode ===
+                                    ROBUX_FIAT_RATE_MODE_DEVEX
+                                        ? robuxAmount * state.devexPerRobux
+                                        : await convertCurrencyAmount(
+                                              usd,
+                                              'USD',
+                                              state.currencyCode,
+                                          ),
+                            });
+                        },
+                    ),
                 );
 
                 if (!animationController.robuxToPriceMap.has(80)) {
