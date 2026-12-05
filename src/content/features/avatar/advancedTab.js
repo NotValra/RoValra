@@ -95,6 +95,12 @@ const RESET_THUMBNAIL_CAMERA = {
 };
 const DEFAULT_ENABLED_THUMBNAIL_CAMERA = RESET_THUMBNAIL_CAMERA;
 
+const LEGACY_AVATAR_THUMBNAIL_CAMERA = {
+    distanceScale: -1,
+    fieldOfViewDeg: 28.751935958862305,
+    yRotDeg: 0,
+};
+
 const IDLE_ANIMATION_ASSET_TYPE_ID = 51;
 const POSE_ASSET_TYPE_IDS = [EMOTE_ASSET_TYPE_ID, IDLE_ANIMATION_ASSET_TYPE_ID];
 
@@ -1481,6 +1487,24 @@ async function openAdvancedTab() {
             });
         });
         resetRow.append(resetButton);
+
+        if (type === 'Avatar') {
+            const legacyButton = createFoundationButton(
+                ts('avatar.advanced.thumbnails.resetLegacy'),
+                {
+                    variant: 'utility',
+                    classList: ['rovalra-advanced-link'],
+                },
+            );
+            legacyButton.addEventListener('click', () => {
+                saveThumbnailConfig(type, {
+                    ...config,
+                    emoteAssetId: 0,
+                    camera: { ...LEGACY_AVATAR_THUMBNAIL_CAMERA },
+                });
+            });
+            resetRow.append(legacyButton);
+        }
 
         const cameraSection = el('div', 'rovalra-advanced-section');
         const activeCamera = () => {

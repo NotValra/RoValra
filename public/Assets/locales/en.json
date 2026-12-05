@@ -2938,6 +2938,7 @@
                 "distanceScale": "Distance",
                 "distanceFixed": "Roblox always uses 100% distance for full body thumbnails.",
                 "reset": "Reset thumbnail",
+                "resetLegacy": "Reset to legacy position",
                 "updating": "Waiting for Roblox to update the thumbnail..."
             },
             "errors": {
