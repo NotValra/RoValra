@@ -194,7 +194,6 @@ import { init as initAutoFriendsAllowed } from './features/games/autoFriendsAllo
 import { init as initPreviousPrice } from './features/sitewide/PreviousPrice.js';
 import { init as initCategorizeWearing } from './features/profile/categorizeWearing.js';
 import { init as initBannedUsers } from './features/profile/bannedusers.js';
-import { init as initTrustedFriends } from './features/profile/trustedfriends.js';
 import { init as initProfileRender } from './features/profile/header/ProfileRender.js';
 import { init as initProfileTestTab } from './features/profile/testTab.js';
 import { init as initProfileShowcase } from './features/profile/showcase.js';
@@ -537,7 +536,6 @@ const featureRoutes = [
             initOutfits,
             initPrivateServers,
             initUserGames,
-            initTrustedFriends,
             initProfileRender,
             initProfileTestTab,
             initProfileShowcase,

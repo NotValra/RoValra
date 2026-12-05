@@ -1259,19 +1259,6 @@ export const SETTINGS_CONFIG = {
                 default: true,
                 storageKey: 'rovalra_group_filters_view',
             },
-            trustedConnectionsEnabledv3: {
-                label: 'Trusted Friends',
-                description: [
-                    'This feature allows you to accept, request and remove trusted friends on the site by pressing the (...) on their profile, this will only work for eligible friends.',
-                    'Trusted Friends might not be available in some regions.',
-                    '**Note:** Roblox uses an algorithm that may prevent adding someone even if they meet these requirements. [Learn more here.](https://en.help.roblox.com/hc/en-us/articles/46158344285204)',
-                ],
-                type: 'checkbox',
-                default: true,
-                //isPermanent: true,
-                //locked: 'Seemingly broke after a Roblox update. And Roblox is rolling out their own version of it.',
-            },
-
             lastOnlineEnabled: {
                 label: 'Show Last Online / Last Seen',
                 description: [
