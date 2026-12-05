@@ -1,0 +1,89 @@
+/* Compact Chat Button. Toggled by data attributes on <html>, set by
+   src/content/features/sitewide/compactChat.js */
+html[data-rovalra-compact-chat]
+    section.react-chat-top-radius[aria-label='Chat']:has(
+        > [role='button'][aria-expanded='false']
+    ) {
+    width: fit-content !important;
+    min-width: 0 !important;
+}
+html[data-rovalra-compact-chat]
+    section.react-chat-top-radius[aria-label='Chat']
+    > [role='button'][aria-expanded='false'] {
+    width: auto !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    padding-left: 16px !important;
+}
+html[data-rovalra-compact-chat]
+    section.react-chat-top-radius[aria-label='Chat']
+    > [role='button'][aria-expanded='false']
+    > div.grow-1 {
+    flex-grow: 0 !important;
+}
+html[data-rovalra-compact-chat][data-rovalra-compact-chat-hide-new-group]
+    section.react-chat-top-radius[aria-label='Chat']
+    > [role='button'][aria-expanded='false']
+    > button {
+    display: none !important;
+}
+html[data-rovalra-compact-chat][data-rovalra-compact-chat-hide-new-group]
+    section.react-chat-top-radius[aria-label='Chat']
+    > [role='button'][aria-expanded='false'] {
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+}
+
+/* Roblox positions the friend chat windows (and their tray) with a hardcoded
+   offset of 286px (the width of the full Chat window). When the Chat button
+   is shrunk, that leaves a gap, so we shift them by the measured difference. */
+html[data-rovalra-compact-chat]
+    .react-chat-root
+    > div.fixed:not(.react-chat-tray-area),
+html[data-rovalra-compact-chat] .react-chat-root > .react-chat-tray-area {
+    transform: translateX(var(--rovalra-chat-shift, 0px));
+}
+html[data-rovalra-compact-chat] .react-chat-root > .react-chat-tray-area {
+    transform: translateX(
+        calc(var(--rovalra-chat-shift, 0px) + var(--rovalra-friend-shift, 0px))
+    );
+}
+
+/* Compact Friend Chat: minimized friend chat bar only takes the space it needs,
+   so the settings gear sits right next to the name. */
+html[data-rovalra-compact-chat][data-rovalra-compact-friend-chat]
+    section.react-chat-dialog-shell:has(
+        > .react-chat-dialog-header[aria-expanded='false']
+    ) {
+    width: fit-content !important;
+    min-width: 0 !important;
+}
+html[data-rovalra-compact-chat][data-rovalra-compact-friend-chat]
+    .react-chat-dialog-header[aria-expanded='false'] {
+    width: auto !important;
+    gap: 12px !important;
+}
+html[data-rovalra-compact-chat][data-rovalra-compact-friend-chat]
+    .react-chat-dialog-header[aria-expanded='false']
+    > .react-chat-dialog-header-main,
+html[data-rovalra-compact-chat][data-rovalra-compact-friend-chat]
+    .react-chat-dialog-header[aria-expanded='false']
+    .react-chat-dialog-title {
+    flex-grow: 0 !important;
+}
+/* Roblox gives the name min-width:0 + overflow hidden, which collapses it to
+   nothing once the bar is sized to its content. Keep it at its natural width. */
+html[data-rovalra-compact-chat][data-rovalra-compact-friend-chat]
+    .react-chat-dialog-header[aria-expanded='false']
+    > .react-chat-dialog-header-main {
+    min-width: max-content !important;
+    max-width: 200px !important;
+}
+html[data-rovalra-compact-chat][data-rovalra-compact-friend-chat]
+    .react-chat-dialog-header[aria-expanded='false']
+    .react-chat-dialog-title {
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+    max-width: 130px !important;
+    white-space: nowrap !important;
+}

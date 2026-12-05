@@ -2643,6 +2643,35 @@ export const SETTINGS_CONFIG = {
                 default: false,
                 contributors: ['4502342102'],
             },
+            compactChatEnabled: {
+                label: 'Compact Chat Button',
+                description: [
+                    'Shrinks the minimized Chat button so it only takes up as much space as it needs. The chat window looks normal when opened.',
+                ],
+                type: 'checkbox',
+                default: false,
+                contributors: [1689054610],
+                childSettings: {
+                    compactChatHideNewGroupEnabled: {
+                        label: 'Hide New Chat Group Button',
+                        description: [
+                            'Hides the pencil button while the chat is minimized. It still shows when the chat is open.',
+                        ],
+                        type: 'checkbox',
+                        default: false,
+                        contributors: [],
+                    },
+                    compactFriendChatEnabled: {
+                        label: 'Compact Friend Chat',
+                        description: [
+                            "Removes the extra space between a friend's name and the settings gear in their minimized chat window.",
+                        ],
+                        type: 'checkbox',
+                        default: true,
+                        contributors: [],
+                    },
+                },
+            },
             sidebarLayoutEnabled: {
                 label: 'Sidebar Layout',
                 description: [
