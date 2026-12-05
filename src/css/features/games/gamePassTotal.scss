@@ -1,0 +1,13 @@
+.rovalra-pass-total {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin-bottom: 12px;
+    font-size: 14px;
+
+    > span {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+}

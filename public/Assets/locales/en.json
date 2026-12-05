@@ -1725,6 +1725,10 @@
         "offSale": "Off sale",
         "all": "All"
     },
+    "gamePassTotal": {
+        "total": "All passes:",
+        "left": "Left to buy:"
+    },
     "devProducts": {
         "noProducts": "No developer products found.",
         "loadError": "Unable to load developer products for this game.",
