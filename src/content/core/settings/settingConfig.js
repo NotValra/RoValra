@@ -2642,7 +2642,7 @@ export const SETTINGS_CONFIG = {
                     'Adds a <icon>two-people</icon> button to the top navigation bar that opens your friend requests.',
                 ],
                 type: 'checkbox',
-                default: true,
+                default: false,
                 contributors: ['4502342102'],
             },
             messagesNavbarButtonEnabled: {
@@ -2651,7 +2651,7 @@ export const SETTINGS_CONFIG = {
                     'Adds a <icon>speech-bubble-align-center</icon> button to the top navigation bar that opens your messages inbox.',
                 ],
                 type: 'checkbox',
-                default: true,
+                default: false,
                 contributors: ['4502342102'],
             },
             hideFriendRequestCountEnabled: {
