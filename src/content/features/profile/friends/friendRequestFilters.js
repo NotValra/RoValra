@@ -327,7 +327,7 @@ function createSortValueLabel(request) {
         label.classList.add('rovalra-request-date');
         label.append(
             document.createTextNode(ts('friendRequestFilters.footer.joined')),
-            createInteractiveTimestamp(joined),
+            createInteractiveTimestamp(joined, { compact: true }),
         );
         return label;
     }
