@@ -1374,6 +1374,14 @@ export const SETTINGS_CONFIG = {
                 type: 'checkbox',
                 default: false,
             },
+            friendCardMenuEnabled: {
+                label: 'Friend Card Menu',
+                description:
+                    'Adds a menu to your friends list cards to unfriend someone after confirmation.',
+                type: 'checkbox',
+                default: true,
+                contributors: ['190022817'],
+            },
             bulkUnfriendEnabled: {
                 label: 'Bulk Unfriend',
                 description:

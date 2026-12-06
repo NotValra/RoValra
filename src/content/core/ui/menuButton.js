@@ -10,6 +10,7 @@ export function createMenuButton({
     className = '',
     buttonClassName = '',
     ariaLabel = '',
+    align = 'center',
 }) {
     const button = document.createElement('span');
     button.className =
@@ -49,7 +50,10 @@ export function createMenuButton({
         const width = popover.offsetWidth;
         const height = popover.offsetHeight;
 
-        const targetLeft = rect.left + rect.width / 2 - width / 2;
+        const targetLeft =
+            align === 'end'
+                ? rect.right - width
+                : rect.left + rect.width / 2 - width / 2;
         const left = Math.max(
             EDGE_PADDING,
             Math.min(targetLeft, window.innerWidth - width - EDGE_PADDING),
