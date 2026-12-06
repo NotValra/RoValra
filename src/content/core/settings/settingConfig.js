@@ -3988,7 +3988,7 @@ export const SETTINGS_CONFIG = {
                 type: 'checkbox',
                 default: false,
                 requiredPermissions: ['contextMenus'],
-                contributors: ['1564574922'],
+                contributors: ['1564574922', '112896842'],
             },
             copyIdEnabled: {
                 label: "Allows you to quickly copy an ID of a thing you're right-clicking.",
