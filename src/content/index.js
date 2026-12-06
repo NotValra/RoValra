@@ -127,6 +127,7 @@ import { init as initHidePlayInBrowser } from './features/games/hidePlayInBrowse
 import { init as initSubplaces } from './features/games/tab/Subplaces.js';
 import { initServerIdExtraction } from './core/games/servers/serverids.js';
 import { init as initGameTrailers } from './features/games/thumbnails/gametrailers.js';
+import { init as initThumbnailAltText } from './features/games/thumbnails/altText.js';
 import { init as initGameBanner } from './core/ui/games/banner.js';
 import { init as bannertest } from './features/games/banner.js';
 import { init as quickOutfits } from './features/games/actions/quickOutfits.js';
@@ -458,6 +459,7 @@ const featureRoutes = [
             initHidePlayInBrowser,
             bannertest,
             initGameTrailers,
+            initThumbnailAltText,
             quickOutfits,
             initRecentServers,
             initPrivateServerControls,

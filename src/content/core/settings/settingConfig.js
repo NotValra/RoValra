@@ -981,6 +981,15 @@ export const SETTINGS_CONFIG = {
                 default: false,
                 contributors: ['4489102289'],
             },
+            thumbnailAltTextEnabled: {
+                label: 'Thumbnail Alt Text',
+                description: [
+                    'Shows an ALT button in the bottom left corner of game thumbnails that displays the thumbnails alt text when you hover over it.',
+                ],
+                type: 'checkbox',
+                default: true,
+                contributors: ['4502342102'],
+            },
         },
     },
     Profile: {
