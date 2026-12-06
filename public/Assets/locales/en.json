@@ -1284,6 +1284,7 @@
         },
         "ui": {
             "common": {
+                "back": "Back",
                 "cancel": "Cancel",
                 "okay": "Okay",
                 "ok": "OK",
