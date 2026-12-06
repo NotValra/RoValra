@@ -5,6 +5,9 @@ import { createButton } from '../../core/ui/buttons.js';
 import { createOverlay } from '../../core/ui/overlay.js';
 import { awaitSafe, sleep } from '../../core/utils/async.js';
 import { parseMarkdown } from '../../core/utils/markdown.js';
+import { htmlEncode } from '../../core/utils/sanitize.js';
+import { CUSTOM_ADDED_TAGS } from '../../core/utils/purifyCfg.js';
+import DOMPurify from 'dompurify';
 
 type RequestType = {
     action: 'view-ids',
@@ -59,6 +62,10 @@ function formatUIMarkdown(assetId: number, productId: number, taxonomy: Array<{t
         : [];
 
     let resultMarkdown = popupMarkdown;
+    const escapeName = (name: unknown) =>
+        htmlEncode(String(name ?? ""))
+            .replace(/\|/g, "\\|")
+            .replace(/[\r\n]+/g, " ");
     const copyableId = (id: string | number) =>
         `<span class="rovalra-viewid-single-copy" data-copy-value="${String(id)}">${String(id)}</span>`;
 
@@ -77,7 +84,7 @@ function formatUIMarkdown(assetId: number, productId: number, taxonomy: Array<{t
     let bundledMarkdown = "";
     for (let i = 0; i < bundledItems.length; i++) {
         const item = bundledItems[i];
-        bundledMarkdown += `| ${i} | ${item.name} | ${item.type} | ${copyableId(item.id)} |\n`;
+        bundledMarkdown += `| ${i} | ${escapeName(item.name)} | ${item.type} | ${copyableId(item.id)} |\n`;
     }
     if (bundledItems.length === 0)
         bundledMarkdown = `| | | | |\n`;
@@ -92,7 +99,7 @@ function formatUIMarkdown(assetId: number, productId: number, taxonomy: Array<{t
     let resultHtml = parseMarkdown(resultMarkdown);
 
     const container = document.createElement("div");
-    container.innerHTML = resultHtml;
+    container.innerHTML = DOMPurify.sanitize(resultHtml, CUSTOM_ADDED_TAGS);
 
     const tables = Array.from(container.querySelectorAll("table"));
     const primaryTable = tables[0];
