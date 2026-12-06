@@ -2211,6 +2211,11 @@
         "downloading": "Downloading...",
         "failed": "Failed to download avatar. Try again later."
     },
+    "friendCardMenu": {
+        "more": "More options for {{name}}",
+        "confirmDescription": "Are you sure you want to unfriend {{name}}?",
+        "failed": "Couldn't unfriend this user. Please try again."
+    },
     "unfriend": {
         "confirmUnfriend": "Confirm Unfriend",
         "confirmUnfriends": "Confirm Unfriends",
