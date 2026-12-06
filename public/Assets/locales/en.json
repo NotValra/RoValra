@@ -1110,6 +1110,29 @@
         "scanInProgress": "Transaction scan in progress. This may take a while.",
         "loadError": "Unable to load creator spending."
     },
+    "balanceHistory": {
+        "title": "Robux Balance",
+        "disclaimer": "Rebuilt from your transaction history. Pending Robux is not included.",
+        "ranges": {
+            "month": "Past Month",
+            "threeMonths": "Past 3 Months",
+            "sixMonths": "Past 6 Months",
+            "year": "Past Year"
+        },
+        "loadingStart": "Loading your transactions...",
+        "checking": "Checking for new transactions...",
+        "rateLimited": "Waiting for Roblox's rate limit, this can take a minute...",
+        "dayChange_one": "{{amount}} · {{count}} transaction",
+        "dayChange_other": "{{amount}} · {{count}} transactions",
+        "partial": "Some transactions couldn't be loaded, so parts of the graph may be off.",
+        "loading": "Loading your transactions ({{done}} of {{total}} types with activity)...",
+        "failed": "Couldn't load your transactions. Try again in a minute.",
+        "start": "Start",
+        "now": "Now",
+        "change": "Change",
+        "highest": "Highest",
+        "lowest": "Lowest"
+    },
     "spending": {
         "title": "Spending",
         "disclaimer": "This can be inaccurate due to Roblox limitations",

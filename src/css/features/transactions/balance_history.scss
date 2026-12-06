@@ -1,0 +1,299 @@
+// Colors come from Roblox's own design tokens, with fallbacks for pages
+// that don't load them.
+$surface: var(--color-surface-300, #272930);
+$stroke: var(--color-stroke-default, rgba(208, 217, 251, 0.12));
+$stroke-muted: var(--color-stroke-muted, rgba(208, 217, 251, 0.08));
+$muted: var(--color-content-muted, #bcbec8);
+$emphasis: var(--color-content-emphasis, #f7f7f8);
+$accent: var(--color-system-emphasis, #335fff);
+$up: var(--color-system-success, #39c582);
+$down: #ff5a52;
+
+.rovalra-balance-history {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 16px;
+    padding: 16px 0;
+    border-top: 1px solid $stroke;
+}
+
+.rovalra-balance-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.rovalra-balance-title-group {
+    display: grid;
+    gap: 2px;
+    margin-right: auto;
+
+    h3 {
+        margin: 0;
+    }
+}
+
+.rovalra-balance-logo {
+    width: 20px;
+    height: 20px;
+    margin-right: 3px;
+    vertical-align: middle;
+}
+
+.rovalra-balance-range {
+    min-width: 160px;
+}
+
+.rovalra-balance-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.rovalra-balance-muted {
+    color: $muted;
+}
+
+.rovalra-balance-amount {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    white-space: nowrap;
+}
+
+.rovalra-balance-up {
+    color: $up;
+}
+
+.rovalra-balance-down {
+    color: $down;
+}
+
+.rovalra-balance-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+}
+
+.rovalra-balance-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12px;
+
+    .rovalra-balance-amount {
+        font-size: 18px;
+        font-weight: 600;
+    }
+}
+
+.rovalra-balance-chart {
+    display: flex;
+    gap: 12px;
+}
+
+.rovalra-balance-axis {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+    height: 196px;
+    // Centers each label on its grid line.
+    margin-top: -8px;
+    font-size: 12px;
+    line-height: 16px;
+    color: $muted;
+}
+
+.rovalra-balance-graph {
+    flex: 1;
+    min-width: 0;
+}
+
+.rovalra-balance-plot {
+    position: relative;
+    height: 180px;
+    background-image: linear-gradient(
+        to bottom,
+        $stroke-muted 1px,
+        transparent 1px
+    );
+    background-size: 100% 90px;
+    border-bottom: 1px solid $stroke;
+
+    svg {
+        display: block;
+        overflow: visible;
+        cursor: pointer;
+    }
+}
+
+.rovalra-balance-line {
+    fill: none;
+    stroke: $accent;
+    stroke-width: 2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.rovalra-balance-stop-top {
+    stop-color: $accent;
+    stop-opacity: 0.22;
+}
+
+.rovalra-balance-stop-bottom {
+    stop-color: $accent;
+    stop-opacity: 0;
+}
+
+.rovalra-balance-dot {
+    stroke: var(--color-surface-0, #121215);
+    stroke-width: 2px;
+    pointer-events: none;
+}
+
+.rovalra-balance-dot-up {
+    fill: $up;
+}
+
+.rovalra-balance-dot-down {
+    fill: $down;
+}
+
+.rovalra-balance-guide,
+.rovalra-balance-marker {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+}
+
+.rovalra-balance-guide {
+    stroke: $stroke;
+    stroke-width: 1px;
+}
+
+.rovalra-balance-marker {
+    fill: $accent;
+    stroke: $emphasis;
+    stroke-width: 2px;
+}
+
+.rovalra-balance-hovering {
+    .rovalra-balance-guide,
+    .rovalra-balance-marker {
+        opacity: 1;
+    }
+}
+
+// Same look as RoValra's shared tooltip (spending chart etc.).
+.rovalra-balance-tooltip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 150px;
+    padding: 6px 8px;
+    border-radius: 4px;
+    background-color: var(--color-surface-200, #202227);
+    color: var(--color-content-default, #d5d7dd);
+    font-size: 12px;
+    line-height: 1.3em;
+    text-align: center;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition:
+        transform 0.12s ease-out,
+        opacity 0.15s ease;
+
+    &.rovalra-balance-tooltip-visible {
+        opacity: 1;
+    }
+
+    &.rovalra-balance-tooltip-instant {
+        transition: opacity 0.15s ease;
+    }
+}
+
+.rovalra-balance-tooltip-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.rovalra-balance-x-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 12px;
+    color: $muted;
+}
+
+.rovalra-balance-changes {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    &:empty {
+        display: none;
+    }
+}
+
+.rovalra-balance-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.rovalra-balance-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid $stroke-muted;
+
+    &:last-child {
+        border-bottom: none;
+    }
+}
+
+.rovalra-balance-row-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    font-size: 14px;
+
+    .rovalra-balance-muted {
+        font-size: 12px;
+    }
+}
+
+.rovalra-balance-row-thumb {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    overflow: hidden;
+    border-radius: 8px;
+    background-color: var(--color-surface-200, #202227);
+
+    > * {
+        width: 100%;
+        height: 100%;
+        border-radius: inherit !important;
+    }
+
+    img {
+        display: block;
+        object-fit: cover;
+    }
+}
+
+.rovalra-balance-row-thumb-round {
+    border-radius: 50%;
+}
