@@ -107,7 +107,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                     if (row.name === 'Hair') {
                         hairAccessory = row;
                     } else if (row.name === 'DynamicHeads') {
-                        row.assetType = 'Head'; // fix weird bug
+                        row.assetType = 'Head';
                         dynamicHeads = row;
                     } else if (row.name === 'LeftArms') {
                         leftArms = row;
@@ -118,10 +118,10 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                     } else if (row.name === 'RightLegs') {
                         rightLegs = row;
                     } else if (row.name === 'BodyColors') {
-                        row.assetType = 'Head'; // fix weird bug
+                        row.assetType = 'Head';
                         skinColor = row;
                     } else if (row.name === 'Scale') {
-                        row.assetType = 'Head'; // fix weird bug
+                        row.assetType = 'Head';
                         scales = row;
                     } else if (row.name === 'Torso') {
                         torso = row;
@@ -141,9 +141,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                 )
                     return;
 
-                // @ts-expect-error: Fine
                 delete tab.subCategoryMenu;
-                // @ts-expect-error: Fine
                 tabs[i] = {
                     ...tab,
                     menuType: "Nested",
@@ -228,7 +226,6 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
     }
 
     async function fetchAvatarInventory(assetTypeId, pageToken) {
-        // CUSTOM CODE START
         const userId =
             document.documentElement.getAttribute('data-user') ||
             window.Roblox?.CurrentUser?.userId ||
@@ -241,7 +238,6 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
             )
                 .then((r) => (r.ok ? r.json() : null))
                 .then((d) => d?.id));
-        // CUSTOM CODE END
         if (!userId) return null;
 
         const cursor = pageToken
