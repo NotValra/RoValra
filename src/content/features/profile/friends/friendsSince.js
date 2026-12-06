@@ -21,8 +21,7 @@ let containerObserver = null;
 document.addEventListener(
     'click',
     (e) => {
-        const btn = e.target.closest('button.more-btn');
-        if (btn && btn.getAttribute('aria-label') === 'more') {
+        if (e.target.closest('.user-profile-header button.more-btn')) {
             lastMoreButtonClickTime = Date.now();
         }
     },
@@ -328,12 +327,7 @@ function initProfileAboutDialogObserver(friendData, settings) {
     profileDialogObserver = observeElement(
         'div[role="dialog"]',
         (dialog) => {
-            const h2 = dialog.querySelector('h2');
-            if (
-                h2 &&
-                h2.textContent === 'About' &&
-                Date.now() - lastMoreButtonClickTime < 1500
-            ) {
+            if (Date.now() - lastMoreButtonClickTime < 1500) {
                 injectDialogStats(dialog, friendData, settings);
             }
         },
