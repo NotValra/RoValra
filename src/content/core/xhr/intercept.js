@@ -155,20 +155,6 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                                 dynamicHeads,
                                 hairAccessory,
                                 {
-                                    name: "Eyebrows",
-                                    label: "RoSeal.Eyebrows",
-                                    avatarInventoryRequest: {
-                                        sortOption: 'rosealAssetType_76',
-                                    },
-                                },
-                                {
-                                    name: "Eyelashes",
-                                    label: "RoSeal.Eyelashes",
-                                    avatarInventoryRequest: {
-                                        sortOption: 'rosealAssetType_77',
-                                    },
-                                },
-                                {
                                     name: "MoodAnimation",
                                     label: "RoSeal.MoodAnimation",
                                     avatarInventoryRequest: {
@@ -203,8 +189,27 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                         },
                     ],
                 };
-
-                break;
+            } else if (
+                tab.name === 'Makeup' &&
+                tab.subCategoryMenu &&
+                !tab.subCategoryMenu.some((r) => r.name === 'EyebrowsAsset')
+            ) {
+                tab.subCategoryMenu.push(
+                    {
+                        name: 'EyebrowsAsset',
+                        label: 'RoSeal.Eyebrows',
+                        avatarInventoryRequest: {
+                            sortOption: 'rosealAssetType_76',
+                        },
+                    },
+                    {
+                        name: 'EyelashesAsset',
+                        label: 'RoSeal.Eyelashes',
+                        avatarInventoryRequest: {
+                            sortOption: 'rosealAssetType_77',
+                        },
+                    },
+                );
             }
         }
 
