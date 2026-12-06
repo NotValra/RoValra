@@ -47,7 +47,9 @@ jobs:
               if: github.event_name == 'push'
               uses: softprops/action-gh-release@v2
               with:
-                  files: rovalra-${{ github.ref_name }}.zip
+                  files: |
+                      rovalra-${{ github.ref_name }}.zip
+                      rovalra-firefox-${{ github.ref_name }}.zip
               env:
                   GITHUB_TOKEN: ${{ secrets.ACCESS_TOKEN }}
 
