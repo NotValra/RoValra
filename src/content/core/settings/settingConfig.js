@@ -2627,6 +2627,24 @@ export const SETTINGS_CONFIG = {
                     },
                 },
             },
+            friendsNavbarButtonEnabled: {
+                label: 'Friends Navbar Button',
+                description: [
+                    'Adds a <icon>two-people</icon> button to the top navigation bar that opens your friend requests.',
+                ],
+                type: 'checkbox',
+                default: true,
+                contributors: ['4502342102'],
+            },
+            messagesNavbarButtonEnabled: {
+                label: 'Messages Navbar Button',
+                description: [
+                    'Adds a <icon>speech-bubble-align-center</icon> button to the top navigation bar that opens your messages inbox.',
+                ],
+                type: 'checkbox',
+                default: true,
+                contributors: ['4502342102'],
+            },
             hideFriendRequestCountEnabled: {
                 label: 'Hide Friend Request Count',
                 description: [
