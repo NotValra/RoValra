@@ -2877,8 +2877,8 @@
             "applyFailed": "Could not update your body colors. Try again in a moment."
         },
         "bodyCategories": {
-            "eyebrows": "Eyebrows",
-            "eyelashes": "Eyelashes",
+            "eyebrows": "Eyebrows (Asset)",
+            "eyelashes": "Eyelashes (Asset)",
             "moodAnimation": "Mood Animations",
             "dynamicHeads": "Dynamic Heads (Asset)",
             "body": "Body",
