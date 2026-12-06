@@ -117,7 +117,9 @@ export function hideLoadingOverlay(force = false) {
     }
 }
 
-export function updateLoadingOverlayText(text) {
+// `account` (Play As) adds that account's picture and username at the end of
+// the text, on the same line: "Joining Server as [picture] username".
+export function updateLoadingOverlayText(text, account = null) {
     if (activeInstance?.textElement) {
         activeInstance.textElement.innerHTML = DOMPurify.sanitize(
             parseMarkdown(text),
@@ -125,7 +127,31 @@ export function updateLoadingOverlayText(text) {
         activeInstance.textElement
             .querySelectorAll('.rovalra-markdown *')
             .forEach((el) => (el.style.color = 'inherit'));
+        if (account) {
+            const line =
+                activeInstance.textElement.querySelector(
+                    '.rovalra-markdown > :last-child',
+                ) || activeInstance.textElement;
+            line.append(' ', createAccountChip(account));
+        }
     }
+}
+
+function createAccountChip(account) {
+    const chip = document.createElement('span');
+    chip.className = 'rovalra-gamelaunch-account';
+
+    const avatar = document.createElement('img');
+    avatar.className = 'rovalra-gamelaunch-account-avatar';
+    avatar.alt = '';
+    if (account.avatarUrl) avatar.src = account.avatarUrl;
+
+    const name = document.createElement('span');
+    name.className = 'rovalra-gamelaunch-account-name';
+    name.textContent = account.username || '';
+
+    chip.append(avatar, name);
+    return chip;
 }
 
 export function updateServerInfo(gameName, iconUrl, details) {
