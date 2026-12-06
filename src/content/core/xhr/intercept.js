@@ -85,6 +85,197 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
     let marketplaceAdsReadyPromise = null;
     let resolveMarketplaceAdsReady = null;
 
+    let bodyCategoriesEnabled = false;
+    let bodyCategoryLabels = {};
+    let tryApplyBodyCategories = null;
+
+    function handleTabs(tabs, selectedData, setSelectedData) {
+        for (let i = 0; i < tabs.length; i++) {
+            const tab = tabs[i];
+            if (tab.name === 'Body' && !('categoryRows' in tab)) {
+                let hairAccessory;
+                let dynamicHeads;
+                let leftArms;
+                let rightArms;
+                let leftLegs;
+                let rightLegs;
+                let torso;
+                let skinColor;
+                let scales;
+
+                for (const row of tab.subCategoryMenu) {
+                    if (row.name === 'Hair') {
+                        hairAccessory = row;
+                    } else if (row.name === 'DynamicHeads') {
+                        row.assetType = 'Head';
+                        dynamicHeads = row;
+                    } else if (row.name === 'LeftArms') {
+                        leftArms = row;
+                    } else if (row.name === 'RightArms') {
+                        rightArms = row;
+                    } else if (row.name === 'LeftLegs') {
+                        leftLegs = row;
+                    } else if (row.name === 'RightLegs') {
+                        rightLegs = row;
+                    } else if (row.name === 'BodyColors') {
+                        row.assetType = 'Head';
+                        skinColor = row;
+                    } else if (row.name === 'Scale') {
+                        row.assetType = 'Head';
+                        scales = row;
+                    } else if (row.name === 'Torso') {
+                        torso = row;
+                    }
+                }
+
+                if (
+                    !dynamicHeads ||
+                    !hairAccessory ||
+                    !leftArms ||
+                    !rightArms ||
+                    !leftLegs ||
+                    !rightLegs ||
+                    !torso ||
+                    !skinColor ||
+                    !scales
+                )
+                    return;
+
+                delete tab.subCategoryMenu;
+                tabs[i] = {
+                    ...tab,
+                    menuType: "Nested",
+                    categoryRows: [
+                        {
+                            title: "RoSeal.Head",
+                            name: "Head",
+                            subCategoryMenu: [
+                                dynamicHeads,
+                                hairAccessory,
+                                {
+                                    name: "MoodAnimation",
+                                    label: "RoSeal.MoodAnimation",
+                                    avatarInventoryRequest: {
+                                        sortOption: 'rosealAssetType_78',
+                                    },
+                                },
+                                {
+                                    name: "DynamicHeadsAsset",
+                                    label: "RoSeal.DynamicHeads",
+                                    avatarInventoryRequest: {
+                                        sortOption: 'rosealAssetType_79',
+                                    },
+                                },
+                            ],
+                        },
+                        {
+                            title: "RoSeal.BodyParts",
+                            name: "BodyParts",
+                            subCategoryMenu: [
+                                leftArms,
+                                rightArms,
+                                leftLegs,
+                                rightLegs,
+                                torso,
+                            ],
+                        },
+                        {
+                            title: "RoSeal.Body",
+                            name: "Body",
+                            label: "RoSeal.Body",
+                            subCategoryMenu: [scales, skinColor],
+                        },
+                    ],
+                };
+            } else if (
+                tab.name === 'Makeup' &&
+                tab.subCategoryMenu &&
+                !tab.subCategoryMenu.some((r) => r.name === 'EyebrowsAsset')
+            ) {
+                tab.subCategoryMenu.push(
+                    {
+                        name: 'EyelashesAsset',
+                        label: 'RoSeal.Eyelashes',
+                        avatarInventoryRequest: {
+                            sortOption: 'rosealAssetType_77',
+                        },
+                    },
+                    {
+                        name: 'EyebrowsAsset',
+                        label: 'RoSeal.Eyebrows',
+                        avatarInventoryRequest: {
+                            sortOption: 'rosealAssetType_76',
+                        },
+                    },
+                );
+            }
+        }
+
+        if (
+            selectedData?.selectedTab &&
+            !tabs.includes(selectedData.selectedTab)
+        ) {
+            setSelectedData?.({
+                selectedTab: tabs[0],
+                selectedCategoryRow: undefined,
+                selectedSubcategory: undefined,
+            });
+        }
+
+        return tabs;
+    }
+
+    async function fetchAvatarInventory(assetTypeId, pageToken) {
+        const userId =
+            document.documentElement.getAttribute('data-user') ||
+            window.Roblox?.CurrentUser?.userId ||
+            document
+                .querySelector('meta[name="user-data"]')
+                ?.getAttribute('data-userid') ||
+            (await originalFetch(
+                'https://users.roblox.com/v1/users/authenticated',
+                { credentials: 'include' },
+            )
+                .then((r) => (r.ok ? r.json() : null))
+                .then((d) => d?.id));
+        if (!userId) return null;
+
+        const cursor = pageToken
+            ? `&cursor=${encodeURIComponent(pageToken)}`
+            : '';
+        const res = await originalFetch(
+            `https://inventory.roblox.com/v2/users/${userId}/inventory/${assetTypeId}?limit=50${cursor}`,
+            { credentials: 'include' },
+        );
+        if (!res.ok) return null;
+
+        const data = await res.json();
+        const items = [];
+        for (const item of data.data) {
+            items.push({
+                itemCategory: {
+                    itemType: 1,
+                    itemSubType: assetTypeId,
+                },
+                itemId: item.assetId,
+                itemName: item.assetName,
+                availabilityStatus: 'Available',
+                acquisitionTime: item.created,
+            });
+        }
+
+        return {
+            avatarInventoryItems: items,
+            nextPageToken: data.nextPageCursor,
+        };
+    }
+
+    document.addEventListener('rovalra-avatar-body-categories', (e) => {
+        bodyCategoriesEnabled = Boolean(e.detail?.enabled);
+        bodyCategoryLabels = e.detail?.labels || {};
+        tryApplyBodyCategories?.();
+    });
+
     document.addEventListener('rovalra-marketplace-ads', (e) => {
         marketplaceAdItems =
             e.detail?.enabled && Array.isArray(e.detail.items)
@@ -1613,6 +1804,31 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
         const originalRequestUrl = getRequestUrl(url);
         const requestUrl = rewriteRequestUrl(originalRequestUrl);
 
+        if (
+            bodyCategoriesEnabled &&
+            requestUrl.startsWith(
+                'https://avatar.roblox.com/v1/avatar-inventory',
+            )
+        ) {
+            const parsed = new URL(requestUrl);
+            const sortOption = parsed.searchParams.get('sortOption');
+            if (sortOption?.startsWith('rosealAssetType_')) {
+                const payload = await fetchAvatarInventory(
+                    Number.parseInt(
+                        sortOption.slice('rosealAssetType_'.length),
+                        10,
+                    ),
+                    parsed.searchParams.get('pageToken') ?? undefined,
+                );
+                if (payload) {
+                    return new Response(JSON.stringify(payload), {
+                        status: 200,
+                        headers: { 'content-type': 'application/json' },
+                    });
+                }
+            }
+        }
+
         args = await rewriteRequestFetchArgs(args, originalRequestUrl);
         args = await rewriteThumbnailFetchArgs(args, requestUrl);
 
@@ -2883,6 +3099,78 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                 } catch (error) {}
             }
         });
+    }
+
+    if (location.pathname.includes('/my/avatar')) {
+        tryApplyBodyCategories = () => {
+            if (!bodyCategoriesEnabled) return false;
+
+            const host =
+                document.querySelector('.tab-content.rbx-tab-content') ||
+                document.querySelector('#horizontal-tabs');
+            let fiber = getReactFiber(host);
+            let tabsHook = null;
+            let selectedHook = null;
+            let avatarMessages = null;
+
+            while (fiber) {
+                const messages =
+                    fiber.memoizedProps?.value?.messages?.['Feature:Avatar'];
+                if (messages) avatarMessages = messages;
+
+                if (!tabsHook) {
+                    let hook = fiber.memoizedState;
+                    while (hook) {
+                        const state = hook.memoizedState;
+                        if (hook.queue?.dispatch) {
+                            if (
+                                Array.isArray(state) &&
+                                state[0]?.subCategoryMenu
+                            ) {
+                                tabsHook = hook;
+                            } else if (
+                                state &&
+                                typeof state === 'object' &&
+                                'selectedTab' in state
+                            ) {
+                                selectedHook = hook;
+                            }
+                        }
+                        hook = hook.next;
+                    }
+                }
+
+                if (tabsHook && avatarMessages) break;
+                fiber = fiber.return;
+            }
+
+            if (!tabsHook || !avatarMessages) return false;
+
+            Object.assign(avatarMessages, bodyCategoryLabels);
+            const tabs = tabsHook.memoizedState;
+            const hasUnmodifiedBodyTab = tabs.some(
+                (tab) => tab.name === 'Body' && !('categoryRows' in tab),
+            );
+
+            if (hasUnmodifiedBodyTab) {
+                handleTabs(
+                    tabs,
+                    selectedHook?.memoizedState,
+                    selectedHook?.queue?.dispatch,
+                );
+                tabsHook.queue.dispatch([...tabs]);
+            }
+
+            return true;
+        };
+
+        let attempts = 0;
+        const pollForAvatarTabs = () => {
+            if (tryApplyBodyCategories() || attempts >= 100) return;
+            attempts++;
+            setTimeout(pollForAvatarTabs, 100);
+        };
+        setTimeout(pollForAvatarTabs, 100);
     }
 
     initializeHooks();
