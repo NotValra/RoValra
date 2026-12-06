@@ -1333,6 +1333,15 @@ export const SETTINGS_CONFIG = {
                 type: 'checkbox',
                 default: true,
             },
+            hideIgnoreAllRequestsEnabled: {
+                label: 'Hide Ignore All Button',
+                description: [
+                    'Hides the "Ignore all" button on your friend requests page.',
+                ],
+                type: 'checkbox',
+                default: false,
+                contributors: ['112896842'],
+            },
             groupRoleEnabled: {
                 label: 'Show Community Roles',
                 description:
