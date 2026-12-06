@@ -196,17 +196,17 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
             ) {
                 tab.subCategoryMenu.push(
                     {
-                        name: 'EyebrowsAsset',
-                        label: 'RoSeal.Eyebrows',
-                        avatarInventoryRequest: {
-                            sortOption: 'rosealAssetType_76',
-                        },
-                    },
-                    {
                         name: 'EyelashesAsset',
                         label: 'RoSeal.Eyelashes',
                         avatarInventoryRequest: {
                             sortOption: 'rosealAssetType_77',
+                        },
+                    },
+                    {
+                        name: 'EyebrowsAsset',
+                        label: 'RoSeal.Eyebrows',
+                        avatarInventoryRequest: {
+                            sortOption: 'rosealAssetType_76',
                         },
                     },
                 );
