@@ -72,6 +72,8 @@ import { init as initVoiceBanIndicator } from './features/sitewide/voiceBanIndic
 import { initNotificationCenter as initReceiveRobuxNotificationCenter } from './features/plus/sendRobux.js';
 import { initSitewide as initSitewideAppThemesOnProfiles } from './features/profile/appThemesOnProfiles.js';
 import { init as initQuickPrivacyTogglesNav } from './features/navigation/privacyToggles.js';
+import { init as initFriendsNav } from './features/navigation/friendsNav.js';
+import { init as initMessagesNav } from './features/navigation/messagesNav.js';
 import { init as initAccountSwitcher } from './features/navigation/accountSwitcher.js';
 import { init as initCustomScrollbar } from './features/sitewide/customScrollbar.js';
 import { init as initRoValraIncidentTracker } from './features/navigation/serviceincidentnotice.js';
@@ -361,6 +363,8 @@ const featureRoutes = [
             initGameOutfits,
             initSitewideAppThemesOnProfiles,
             initQuickPrivacyTogglesNav,
+            initFriendsNav,
+            initMessagesNav,
             initAccountSwitcher,
             initCustomScrollbar,
             initRoValraIncidentTracker,
