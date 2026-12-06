@@ -1,0 +1,4 @@
+// status line already has 3px top padding
+.avatar-card-caption:has(.rovalra-friends-since-label) .avatar-status-link {
+    padding-top: 0 !important;
+}

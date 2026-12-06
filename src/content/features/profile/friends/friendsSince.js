@@ -110,6 +110,7 @@ async function addFriendsSinceLabel(friendsMap, settings) {
                 Object.assign(label.style, {
                     display: 'flex',
                     gap: '3px',
+                    paddingBottom: '2px',
                 });
 
                 label.appendChild(document.createTextNode(`${friendedText} `));
@@ -138,7 +139,6 @@ async function addFriendsSinceLabel(friendsMap, settings) {
                     alignItems: 'center',
                     gap: '6px',
                     fontSize: '11px',
-                    marginTop: '2px',
                 });
 
                 let ageRange =
