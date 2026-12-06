@@ -2115,9 +2115,9 @@ export const SETTINGS_CONFIG = {
                 contributors: ['4489102289'],
             },
             bodyCategoriesEnabled: {
-                label: 'Extra Body Categories',
+                label: 'Extra Avatar Categories',
                 description: [
-                    'Adds Eyebrows, Eyelashes, Mood Animations, and Dynamic Heads (Asset) subcategories to the Body tab in the avatar editor.',
+                    'Adds Mood Animations and Dynamic Heads (Asset) to the Body tab, and Eyebrows (Asset) and Eyelashes (Asset) to the Makeup tab in the avatar editor.',
                 ],
                 type: 'checkbox',
                 default: true,
