@@ -32,6 +32,7 @@ export const FRIEND_REQUEST_ORIGIN_SOURCE_TYPES = Object.freeze({
     PhoneContactImporter: 8,
     OffNetworkFriendLink: 9,
     FriendRecommendations: 10,
+    // UserCommunities: IDFK THE ID HELP ME PLEASE GAH
 });
 
 export function getFriendRequestOriginTextFromSourceType(originSourceType) {
