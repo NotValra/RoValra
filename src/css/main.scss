@@ -9,6 +9,7 @@
 @use 'features/profile/mutual_friends.scss';
 @use 'features/profile/friend_request_filters.scss';
 @use 'features/profile/friend_request_cards.scss';
+@use 'features/profile/hide_ignore_all_requests.scss';
 @use 'features/profile/profile_notes.scss';
 @use 'features/profile/showcase.scss';
 @use 'features/profile/playtime.scss';
@@ -105,3 +106,4 @@
 @use 'components/dropdown.scss';
 @use 'components/user_card_tooltip.scss';
 @use 'features/create/version_history_download.scss';
+@use 'features/games/altText.scss';

@@ -72,6 +72,8 @@ import { init as initVoiceBanIndicator } from './features/sitewide/voiceBanIndic
 import { initNotificationCenter as initReceiveRobuxNotificationCenter } from './features/plus/sendRobux.js';
 import { initSitewide as initSitewideAppThemesOnProfiles } from './features/profile/appThemesOnProfiles.js';
 import { init as initQuickPrivacyTogglesNav } from './features/navigation/privacyToggles.js';
+import { init as initFriendsNav } from './features/navigation/friendsNav.js';
+import { init as initMessagesNav } from './features/navigation/messagesNav.js';
 import { init as initAccountSwitcher } from './features/navigation/accountSwitcher.js';
 import { init as initCustomScrollbar } from './features/sitewide/customScrollbar.js';
 import { init as initRoValraIncidentTracker } from './features/navigation/serviceincidentnotice.js';
@@ -84,6 +86,7 @@ import { init as initR6Warning } from './features/avatar/R6Warning.js';
 import { init as initAvatarRotator } from './features/avatar/avatarRotator.js';
 import { init as initMultiEquip } from './features/avatar/multiEquip.js';
 import { init as initBodyColors } from './features/avatar/bodyColors.js';
+import { init as initBodyCategories } from './features/avatar/bodyCategories.js';
 import { init as initGameOutfits } from './features/avatar/gameOutfits.js';
 import { init as initAdvancedAvatarTab } from './features/avatar/advancedTab.js';
 
@@ -127,6 +130,7 @@ import { init as initHidePlayInBrowser } from './features/games/hidePlayInBrowse
 import { init as initSubplaces } from './features/games/tab/Subplaces.js';
 import { initServerIdExtraction } from './core/games/servers/serverids.js';
 import { init as initGameTrailers } from './features/games/thumbnails/gametrailers.js';
+import { init as initThumbnailAltText } from './features/games/thumbnails/altText.js';
 import { init as initGameBanner } from './core/ui/games/banner.js';
 import { init as bannertest } from './features/games/banner.js';
 import { init as quickOutfits } from './features/games/actions/quickOutfits.js';
@@ -212,6 +216,7 @@ import { init as initAgeVerificationBadge } from './features/profile/header/ageV
 import { init as initFriendsSince } from './features/profile/friends/friendsSince.js';
 import { init as initFriendRequestFilters } from './features/profile/friends/friendRequestFilters.js';
 import { init as initFriendRequestCards } from './features/profile/friends/friendRequestCards.js';
+import { init as initHideIgnoreAllRequests } from './features/profile/friends/hideIgnoreAllRequests.js';
 import { init as initMutualFriends } from './features/profile/friends/mutualFriends.js';
 import { init as initUnfriend } from './features/profile/friends/unfriend.js';
 import { init as initUnfriendDetector } from './features/profile/friends/unfriendDetector.js';
@@ -261,6 +266,7 @@ import { init as initOffSaleCreatePage } from './features/create.roblox.com/offS
 import { init as initDevexEstimate } from './features/create.roblox.com/devexEstimate.js';
 import { init as initFavoriteAsset } from './features/create.roblox.com/favoriteAsset.js';
 import { init as initVersionHistoryDownload } from './features/create.roblox.com/versionHistoryDownload.js';
+import { init as initAnimatedImageDownload } from './features/create.roblox.com/animatedImageDownload.js';
 import { init as initCatalogExplorer } from './features/catalog/explorer.js';
 import {
     enforceSettingOverrides,
@@ -359,6 +365,8 @@ const featureRoutes = [
             initGameOutfits,
             initSitewideAppThemesOnProfiles,
             initQuickPrivacyTogglesNav,
+            initFriendsNav,
+            initMessagesNav,
             initAccountSwitcher,
             initCustomScrollbar,
             initRoValraIncidentTracker,
@@ -457,6 +465,7 @@ const featureRoutes = [
             initHidePlayInBrowser,
             bannertest,
             initGameTrailers,
+            initThumbnailAltText,
             quickOutfits,
             initRecentServers,
             initPrivateServerControls,
@@ -513,6 +522,7 @@ const featureRoutes = [
             initAvatarRotator,
             initMultiEquip,
             initBodyColors,
+    initBodyCategories,
             initAdvancedAvatarTab,
         ],
     },
@@ -548,6 +558,7 @@ const featureRoutes = [
             initFriendLabelsFriendsPage,
             initFriendRequestFilters,
             initFriendRequestCards,
+            initHideIgnoreAllRequests,
             initMutualFriends,
             initUnfriend,
             initBulkBadgeRemover,
@@ -634,6 +645,7 @@ const featureRoutes = [
             initOffSaleCreatePage,
             initCreateDownload,
             initFavoriteAsset,
+            initAnimatedImageDownload,
             initCatalogExplorer,
         ],
     },

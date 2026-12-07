@@ -87,3 +87,19 @@ Important take aways of the terms:
 - We may block you from using our API at any point without prior notice.
 
 Please make sure to read the Terms of Use fully before using our API.
+
+---
+
+## AI disclosure / information
+
+While building RoValra, AI was used.
+
+While making the entire main structure of the extension as it is now, a free AI was used with very strict usage limits, and was only used for extra help. The free AI didn't even have agent support. Imagine it like just using normal ChatGPT, but slightly more coding-focused.
+
+Much later on in development, we started opening up more to AI models with the release of Opus 5.5 and such, due to them being extremely good at coding.
+
+Every single line of code is reviewed by a human. Humans do make mistakes, and we learn from them and adapt. But we use AI as a tool, and not every single line is written by AI.
+
+Every major Roblox extension with 70k+ weekly active users has used AI in some form, to our knowledge.
+
+If you are truly worried about AI for stuff like safety reasons, or just don't support AI coding in the slightest, please check out [RoKitty](https://rokitty.app). They are committed to staying AI-free, and projects like this should be supported!

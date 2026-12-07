@@ -194,7 +194,17 @@ function cleanup() {
         pendingContainer.remove();
     }
     toolbarEl?.remove();
-    if (hostEl) hostEl.style.display = '';
+    if (hostEl) {
+        const parent = hostEl.parentElement;
+        if (parent) {
+            parent.style.display = '';
+            parent.style.flexDirection = '';
+            parent.style.height = '';
+        }
+        hostEl.style.display = '';
+        hostEl.style.flex = '';
+        hostEl.style.minHeight = '';
+    }
 
     hostEl = null;
     toolbarEl = null;
@@ -209,6 +219,15 @@ function inject(host) {
     if (hostEl) cleanup();
 
     hostEl = host;
+
+    const parent = host.parentElement;
+    if (parent) {
+        parent.style.display = 'flex';
+        parent.style.flexDirection = 'column';
+        parent.style.height = '100%';
+    }
+    host.style.flex = '1';
+    host.style.minHeight = '0';
 
     toolbarEl = document.createElement('div');
     toolbarEl.className = 'rovalra-groups-tab-toggle';

@@ -981,6 +981,15 @@ export const SETTINGS_CONFIG = {
                 default: false,
                 contributors: ['4489102289'],
             },
+            thumbnailAltTextEnabled: {
+                label: 'Thumbnail Alt Text',
+                description: [
+                    'Shows an ALT button in the bottom left corner of game thumbnails that displays the thumbnails alt text when you hover over it.',
+                ],
+                type: 'checkbox',
+                default: true,
+                contributors: ['4502342102'],
+            },
         },
     },
     Profile: {
@@ -1268,8 +1277,8 @@ export const SETTINGS_CONFIG = {
                 ],
                 type: 'checkbox',
                 default: true,
-                //isPermanent: true,
-                //locked: 'Seemingly broke after a Roblox update. And Roblox is rolling out their own version of it.',
+                isPermanent: true,
+                locked: 'Roblox is rolled out their own version of it.',
             },
 
             lastOnlineEnabled: {
@@ -1323,6 +1332,15 @@ export const SETTINGS_CONFIG = {
                 ],
                 type: 'checkbox',
                 default: true,
+            },
+            hideIgnoreAllRequestsEnabled: {
+                label: 'Hide Ignore All Button',
+                description: [
+                    'Hides the "Ignore all" button on your friend requests page.',
+                ],
+                type: 'checkbox',
+                default: false,
+                contributors: ['112896842'],
             },
             groupRoleEnabled: {
                 label: 'Show Community Roles',
@@ -1912,6 +1930,8 @@ export const SETTINGS_CONFIG = {
                 type: 'checkbox',
                 default: false,
                 experimental: 'May cause issues',
+                locked: 'Disabled due to it not fitting the vision of the extension and it being extremely broken.',
+                isPermanent: true,
                 contributors: ['10646979010'],
                 childSettings: {
                     currentlyPlayingSubplaceHomeEnabled: {
@@ -2111,6 +2131,15 @@ export const SETTINGS_CONFIG = {
                 default: true,
                 storageKey: ['rovalra_body_color_presets'],
                 contributors: ['4489102289'],
+            },
+            bodyCategoriesEnabled: {
+                label: 'Extra Avatar Categories',
+                description: [
+                    'Adds Mood Animations and Dynamic Heads (Asset) to the Body tab, and Eyebrows (Asset) and Eyelashes (Asset) to the Makeup tab in the avatar editor.',
+                ],
+                type: 'checkbox',
+                default: true,
+                contributors: ['4502342102'],
             },
             gameOutfitsEnabled: {
                 label: 'Outfits Per Experience',
@@ -2624,6 +2653,24 @@ export const SETTINGS_CONFIG = {
                         contributors: ['4632962611'],
                     },
                 },
+            },
+            friendsNavbarButtonEnabled: {
+                label: 'Friends Navbar Button',
+                description: [
+                    'Adds a <icon>two-people</icon> button to the top navigation bar that opens your friend requests.',
+                ],
+                type: 'checkbox',
+                default: false,
+                contributors: ['4502342102'],
+            },
+            messagesNavbarButtonEnabled: {
+                label: 'Messages Navbar Button',
+                description: [
+                    'Adds a <icon>speech-bubble-align-center</icon> button to the top navigation bar that opens your messages inbox.',
+                ],
+                type: 'checkbox',
+                default: false,
+                contributors: ['4502342102'],
             },
             hideFriendRequestCountEnabled: {
                 label: 'Hide Friend Request Count',
@@ -4012,15 +4059,36 @@ export const SETTINGS_CONFIG = {
                 type: 'checkbox',
                 default: true,
                 contributors: ['447170745', '126448532'],
+                childSettings: {
+                    downloadUseAssetNameEnabled: {
+                        label: 'Use asset name',
+                        description: [
+                            'Use the asset name instead of asset ID for file name.',
+                        ],
+                        type: 'checkbox',
+                        default: true,
+                        contributors: ['55495469'],
+                    },
+                },
+            },
+            AnimatedImageGifPreviewEnabled: {
+                label: 'Load preview for animated images',
+                description: [
+                    'Animated Image pages show a blank preview by default. This loads the image as a GIF so you can see it on the page.',
+                ],
+                type: 'checkbox',
+                default: true,
+                contributors: ['55495469'],
             },
             FavoriteAssetEnabled: {
                 label: 'Creator Store Favourite Button',
                 description: [
-                    'This feature adds a favourite button to assets on the creator store page allowing you to favourite assets like decals and models.'],
+                    'This feature adds a favourite button to assets on the creator store page allowing you to favourite assets like decals and models.',
+                ],
                 type: 'checkbox',
                 default: true,
                 contributors: ['55495469'],
-                  },
+            },
             DownloadVersionHistoryEnabled: {
                 label: 'Place Version History Download Button',
                 description: [
