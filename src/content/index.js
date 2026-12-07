@@ -149,6 +149,7 @@ import { init as initFriendsPlayed } from './features/games/friendsPlayed.js';
 import { init as initTotalSpent } from './features/transactions/totalspent.js';
 import { init as initSpending } from './features/transactions/spending.js';
 import { init as initRevenue } from './features/transactions/revenue.js';
+import { init as initBalanceHistory } from './features/transactions/balanceHistory.js';
 import { init as initPendingRobuxTrans } from './features/transactions/pendingRobuxTrans.js';
 import { init as initTotalEarned } from './features/transactions/totalearned.js';
 // Trading
@@ -599,6 +600,7 @@ const featureRoutes = [
             initTotalSpent,
             initSpending,
             initRevenue,
+            initBalanceHistory,
             initPendingRobuxTrans,
             initTotalEarned,
         ],
