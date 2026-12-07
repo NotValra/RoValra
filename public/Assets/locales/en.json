@@ -1284,6 +1284,7 @@
         },
         "ui": {
             "common": {
+                "back": "Back to Roblox Settings",
                 "cancel": "Cancel",
                 "okay": "Okay",
                 "ok": "OK",
@@ -1554,11 +1555,18 @@
         "remove": "Remove account",
         "addCurrent": "Add this account",
         "addAnother": "Add another account",
+        "signOut": "Sign out",
         "noAccounts": "No accounts saved yet. Add this account to get started.",
         "permissionNeeded": "The account switcher needs the cookies permission to save and switch accounts.",
         "grantPermission": "Grant permission",
         "expired": "That account's session has expired. Remove it and add it again by logging in.",
         "switchFailed": "Something went wrong, please try again."
+    },
+    "friendsNav": {
+        "tooltip": "Friends"
+    },
+    "messagesNav": {
+        "tooltip": "Messages"
     },
     "privacyToggles": {
         "nav": {
@@ -2023,6 +2031,9 @@
         "removeFavorite": "Remove from Favorites",
         "downloadMesh": "Download .mesh",
         "downloadObj": "Download .obj",
+        "downloadApng": "Download .apng",
+        "downloadGif": "Download .gif",
+        "downloadJson": "Download .json",
         "explorer": {
             "button": "Explorer",
             "title": "Explorer",
@@ -2872,6 +2883,15 @@
             "savedColor": "{{hex}}, right click to remove",
             "applyFailed": "Could not update your body colors. Try again in a moment."
         },
+        "bodyCategories": {
+            "eyebrows": "Eyebrows (Asset)",
+            "eyelashes": "Eyelashes (Asset)",
+            "moodAnimation": "Mood Animations",
+            "dynamicHeads": "Dynamic Heads (Asset)",
+            "body": "Body",
+            "bodyParts": "Body Parts",
+            "head": "Head"
+        },
         "advanced": {
             "button": "Advanced",
             "title": "Advanced Editor",
@@ -2922,15 +2942,19 @@
                     "Avatar": "Customize full body thumbnail",
                     "AvatarHeadShot": "Customize headshot thumbnail"
                 },
-                "hint": "Switch between Full Body and Headshot under the preview to edit each thumbnail. Full Body is previewed live; Headshot shows your real Roblox headshot, which updates once Roblox has regenerated it after each change.",
-                "emote": "Emote",
-                "emotePlaceholder": "Set an emote by asset ID",
-                "removeEmote": "Remove emote",
-                "noEmotes": "You don't own any emotes.",
+                "hint": "Switch between Full Body and Headshot under the preview to edit each thumbnail. The preview shows your real Roblox thumbnail, which updates once Roblox has regenerated it after each change.",
+                "emote": "Pose",
+                "emotePlaceholder": "Set an emote or idle animation by asset ID",
+                "emotes": "Emotes",
+                "idleAnimations": "Idle animations",
+                "removeEmote": "Remove pose",
+                "noEmotes": "You don't own any emotes or idle animations.",
                 "fieldOfViewDeg": "Field of view",
                 "yRotDeg": "Rotation",
                 "distanceScale": "Distance",
+                "distanceFixed": "Roblox always uses 100% distance for full body thumbnails.",
                 "reset": "Reset thumbnail",
+                "resetLegacy": "Reset to legacy position",
                 "updating": "Waiting for Roblox to update the thumbnail..."
             },
             "errors": {
@@ -2941,7 +2965,7 @@
                 "invalidAssetId": "Enter a valid asset ID.",
                 "assetNotFound": "Could not find that item.",
                 "notOwned": "You don't own this item.",
-                "notEmote": "That item is not an emote.",
+                "notEmote": "That item is not an emote or idle animation.",
                 "invalidAssets": "Roblox didn't allow these items: {{names}}",
                 "add": "Could not add the item. Try again in a moment.",
                 "remove": "Could not remove the item. Try again in a moment.",

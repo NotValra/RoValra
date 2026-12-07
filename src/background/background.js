@@ -499,6 +499,8 @@ async function callRobloxApiBackground(options) {
     const fetchOptions = { method, headers: { ...headers } };
     if (isRovalraApi) {
         fetchOptions.credentials = 'omit';
+    } else {
+        fetchOptions.credentials = 'include';
     }
 
     if (body) {

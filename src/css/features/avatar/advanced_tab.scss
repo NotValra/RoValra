@@ -398,6 +398,10 @@
     overflow-y: auto;
 }
 
+.rovalra-advanced-emote-group {
+    grid-column: 1 / -1;
+}
+
 .rovalra-advanced-emote {
     display: flex;
     flex-direction: column;
@@ -534,28 +538,6 @@
 
     &[hidden] {
         display: none;
-    }
-}
-
-.rovalra-advanced-thumb-frame {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    pointer-events: none;
-
-    &[hidden] {
-        display: none;
-    }
-
-    &::after {
-        content: '';
-        width: 100%;
-        aspect-ratio: 1;
-        border-radius: 12px;
-        box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
     }
 }
 

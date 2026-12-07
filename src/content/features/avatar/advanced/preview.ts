@@ -4,14 +4,11 @@ import {
     OutfitRenderer,
     Outfit,
     Authentication,
-    API,
-    RBX,
     CFrame,
     Vector3 as RVector3,
     ScaleAccessoryForRig,
     GetAttachedPart,
     FLAGS,
-    getCameraCFrameForAvatarCustomized,
 } from 'roavatar-renderer';
 import * as THREE from 'three';
 import { observeResize } from '../../../core/observer.js';
@@ -21,18 +18,6 @@ import {
     getMainColor,
     setSceneColor,
 } from '../../../core/utils/renderer.js';
-
-export type ThumbnailCamera = {
-    fieldOfViewDeg: number;
-    yRotDeg: number;
-    distanceScale: number;
-};
-
-export const DEFAULT_THUMBNAIL_CAMERA: ThumbnailCamera = {
-    fieldOfViewDeg: 30,
-    yRotDeg: -3,
-    distanceScale: -1,
-};
 
 const OUTFIT_UPDATE_DELAY = 120;
 
@@ -81,10 +66,7 @@ function updateBackground(container: HTMLElement) {
 function renderLoop() {
     if (!scene) return;
     if (!paused) {
-        if (mode === '3D') scene.controls?.update();
-        else if (outfitRenderer?.currentRig) {
-            RBXRenderer.addInstance(outfitRenderer.currentRig, auth, scene);
-        }
+        scene.controls?.update();
         updateGuideTransform();
         RBXRenderer.renderScene(scene, true);
     }
@@ -95,10 +77,7 @@ function resize() {
     if (!mountedContainer) return;
     const width = mountedContainer.clientWidth;
     const height = mountedContainer.clientHeight;
-    if (width > 0 && height > 0) {
-        RBXRenderer.setRendererSize(width, height);
-        applyCamera();
-    }
+    if (width > 0 && height > 0) RBXRenderer.setRendererSize(width, height);
 }
 
 export async function mountPreview(container: HTMLElement): Promise<boolean> {
@@ -149,7 +128,6 @@ export function unmountPreview() {
     }
     mountedContainer = undefined;
     paused = false;
-    resetThumbnailState();
 }
 
 export function setPreviewPaused(value: boolean) {
@@ -172,7 +150,6 @@ function applyOutfit(avatarJson: any) {
     if (!outfitRenderer) {
         outfitRenderer = new OutfitRenderer(auth, outfit, scene);
         outfitRenderer.backgroundRenderer.affectSceneAppearance = false;
-        outfitRenderer.doCameraUpdateOnLoad = mode === '3D';
         outfitRenderer.onSuccess.Connect(() => {
             hideAdjustGuide();
             setTimeout(applyPose, 0);
@@ -198,6 +175,17 @@ function showRestPose(renderer: OutfitRenderer) {
         RBXRenderer.addInstance(renderer.currentRig, auth, scene);
 }
 
+function applyPose() {
+    const renderer = outfitRenderer;
+    if (!renderer?.currentRig || paused) return;
+    if (!idleEnabled) {
+        showRestPose(renderer);
+        return;
+    }
+    renderer.startAnimating();
+    renderer.setMainAnimation('idle');
+}
+
 export function setPreviewAvatar(avatarJson: any, immediate = false) {
     pendingOutfitJson = avatarJson;
     if (immediate || !outfitRenderer) {
@@ -211,191 +199,6 @@ export function setPreviewAvatar(avatarJson: any, immediate = false) {
         outfitUpdateTimer = undefined;
         if (pendingOutfitJson) applyOutfit(pendingOutfitJson);
     }, OUTFIT_UPDATE_DELAY);
-}
-
-export type PreviewMode = '3D' | 'Avatar';
-
-const STANDARD_THUMBNAIL_CAMERA: ThumbnailCamera = {
-    fieldOfViewDeg: 30,
-    yRotDeg: 0,
-    distanceScale: 1,
-};
-
-const FREEZE_FADE_TIME = 0.2;
-
-type SavedCamera = {
-    position: THREE.Vector3;
-    target: THREE.Vector3;
-    fov: number;
-};
-type ThumbnailFrame = { time?: number; keyframe?: number };
-
-let mode: PreviewMode = '3D';
-let fullBodyCamera: ThumbnailCamera = { ...DEFAULT_THUMBNAIL_CAMERA };
-let saved3DCamera: SavedCamera | undefined;
-let currentEmoteId: number | null = null;
-let poseToken = 0;
-const emoteFrameCache = new Map<number, Promise<ThumbnailFrame>>();
-
-function resetThumbnailState() {
-    mode = '3D';
-    saved3DCamera = undefined;
-    currentEmoteId = null;
-    poseToken++;
-}
-
-function fovForSquare(fov: number): number {
-    const [width, height] = RBXRenderer.resolution;
-    const side = Math.min(width, height);
-    if (!side || height <= side) return fov;
-    const half = (fov * Math.PI) / 360;
-    return (Math.atan(Math.tan(half) * (height / side)) * 360) / Math.PI;
-}
-
-function applyCamera() {
-    if (!scene || mode === '3D') return;
-    const rig = outfitRenderer?.currentRig;
-    if (!rig) return;
-
-    const camera =
-        fullBodyCamera.distanceScale !== -1
-            ? fullBodyCamera
-            : STANDARD_THUMBNAIL_CAMERA;
-    const cframe = getCameraCFrameForAvatarCustomized(
-        rig,
-        camera.fieldOfViewDeg,
-        camera.yRotDeg,
-    );
-    if (!cframe) return;
-    RBXRenderer.setCameraCFrame(cframe, scene);
-    RBXRenderer.setCameraFov(fovForSquare(camera.fieldOfViewDeg), scene);
-}
-
-function readNumberValue(root: any, name: string): number | undefined {
-    const child =
-        root.FindFirstChild(name) ||
-        root.GetDescendants().find((item: any) => item.Prop('Name') === name);
-    if (!child) return undefined;
-    const value = Number(child.PropOrDefault('Value', NaN));
-    return Number.isFinite(value) ? value : undefined;
-}
-
-function getEmoteThumbnailFrame(emoteAssetId: number): Promise<ThumbnailFrame> {
-    let promise = emoteFrameCache.get(emoteAssetId);
-    if (promise) return promise;
-
-    promise = (async () => {
-        try {
-            const result = await API.Asset.GetRBX(
-                `rbxassetid://${emoteAssetId}`,
-                undefined,
-            );
-            if (!(result instanceof RBX)) return { time: -1 };
-            const dataModel = result.generateTree();
-            const root = dataModel.GetChildren()[0];
-            const time = root
-                ? readNumberValue(root, 'ThumbnailTime')
-                : undefined;
-            const keyframe = root
-                ? readNumberValue(root, 'ThumbnailKeyframe')
-                : undefined;
-            dataModel.Destroy();
-
-            if (time !== undefined) return { time };
-            if (keyframe !== undefined)
-                return { keyframe: Math.max(0, Math.round(keyframe) - 1) };
-        } catch (error) {
-            console.warn(
-                'RoValra: could not read emote thumbnail frame',
-                error,
-            );
-        }
-        return { time: -1 };
-    })();
-
-    emoteFrameCache.set(emoteAssetId, promise);
-    return promise;
-}
-
-async function applyPose() {
-    const renderer = outfitRenderer;
-    if (!renderer?.currentRig) return;
-    const token = ++poseToken;
-
-    if (mode === '3D') {
-        if (!idleEnabled) {
-            showRestPose(renderer);
-            return;
-        }
-        if (!paused) renderer.startAnimating();
-        await renderer.setMainAnimation('idle');
-        return;
-    }
-
-    renderer.stopAnimating();
-    const emoteId = currentEmoteId;
-
-    if (!emoteId) {
-        showRestPose(renderer);
-        applyCamera();
-        return;
-    }
-
-    await renderer.setMainAnimation(`emote.${emoteId}`);
-    const frame = await getEmoteThumbnailFrame(emoteId);
-    if (token !== poseToken || renderer !== outfitRenderer) return;
-
-    renderer.animateOnce(FREEZE_FADE_TIME, frame.time, frame.keyframe);
-    applyCamera();
-}
-
-function save3DCamera() {
-    if (!scene?.controls) return;
-    saved3DCamera = {
-        position: scene.camera.position.clone(),
-        target: scene.controls.target.clone(),
-        fov: scene.camera.fov,
-    };
-}
-
-function restore3DCamera() {
-    if (!scene?.controls || !saved3DCamera) return;
-    scene.camera.position.copy(saved3DCamera.position);
-    scene.controls.target.copy(saved3DCamera.target);
-    scene.camera.fov = saved3DCamera.fov;
-    scene.controls.update();
-}
-
-export function setPreviewMode(newMode: PreviewMode) {
-    if (newMode === mode) return;
-
-    if (mode === '3D') save3DCamera();
-    mode = newMode;
-
-    if (scene?.controls) scene.controls.enabled = mode === '3D';
-    if (outfitRenderer) outfitRenderer.doCameraUpdateOnLoad = mode === '3D';
-
-    if (mode === '3D') {
-        if (saved3DCamera) restore3DCamera();
-        else outfitRenderer?.centerCamera();
-    } else {
-        applyCamera();
-    }
-    applyPose();
-}
-
-export function setFullBodyThumbnail(
-    camera: ThumbnailCamera,
-    emoteAssetId: number | null,
-) {
-    fullBodyCamera = { ...camera };
-    const emote = emoteAssetId || null;
-    if (emote !== currentEmoteId) {
-        currentEmoteId = emote;
-        applyPose();
-    } else {
-        applyCamera();
-    }
 }
 
 export type AdjustField = 'position' | 'rotation' | 'scale';

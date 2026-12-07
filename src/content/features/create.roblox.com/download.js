@@ -3,6 +3,10 @@ import { checkAssetsInBatch } from '../../core/utils/assetStreamer.js';
 import { observeElement } from '../../core/observer.js';
 import { callRobloxApi } from '../../core/api.js';
 import { getAssets } from '../../core/assets.js';
+import {
+    buildAnimatedImageGif,
+    fileNameForAsset,
+} from './animatedImageDownload.js';
 import { ts } from '../../core/locale/i18n.js';
 import { createDropdownContent } from '../../core/ui/selects.js';
 import { API, fileMeshToTHREEGeometry } from 'roavatar-renderer';
@@ -34,7 +38,7 @@ async function downloadObj(meshAssetId) {
 
     try {
         const obj = new OBJExporter().parse(mesh);
-        saveAsFile(obj, `${meshAssetId}.obj`, 'text/plain');
+        saveAsFile(obj, await fileNameForAsset(meshAssetId, 'obj'), 'text/plain');
     } finally {
         geometry.dispose();
     }
@@ -89,6 +93,17 @@ async function downloadAsset(assetId, format, deliveryInfo = null) {
         return;
     }
 
+    if (assetTypeId === 95 && assetLocation) {
+        try {
+            const manifest = await (await fetch(assetLocation)).text(); // Verified
+            const gif = await buildAnimatedImageGif(manifest);
+            saveAsFile(await gif.arrayBuffer(), await fileNameForAsset(assetId, 'gif'), 'image/gif');
+            return;
+        } catch (e) {
+            console.error(`[RoValra DL] Failed to build GIF:`, e);
+        }
+    }
+
     if (assetLocation) {
         try {
             const response = await fetch(assetLocation); // Verified
@@ -108,12 +123,13 @@ async function downloadAsset(assetId, format, deliveryInfo = null) {
                 24: 'rbxm',
                 38: 'rbxm',
                 40: 'mesh',
+                93: 'txt',
             };
             const ext = typeMap[assetTypeId] || 'bin';
 
             saveAsFile(
                 arrayBuffer,
-                `${assetId}.${ext}`,
+                await fileNameForAsset(assetId, ext),
                 'application/octet-stream',
             );
 
@@ -146,7 +162,7 @@ async function downloadAsset(assetId, format, deliveryInfo = null) {
 
     saveAsFile(
         serializedData,
-        `${assetId}.${fileExtension}`,
+        await fileNameForAsset(assetId, fileExtension),
         'application/octet-stream',
     );
 }
