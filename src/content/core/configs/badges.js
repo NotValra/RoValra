@@ -158,7 +158,7 @@ export const BADGE_CONFIG = {
         builderIconFilled: true,
         themeColorIcon: true,
         tooltip:
-            'TThis user is a Protected User. Roblox gives this status only to trusted top creators, and it makes their account less likely to be moderated by mistake. Some Protected Users don\'t show this badge, and some verified users may have it too.',
+            'This user is a Protected User. Roblox gives this status only to trusted top creators, and it makes their account impenetrable to false moderation actions. Some Protected Users don\'t show this badge, and some verified users may have it too.',
         shiny: false,
         sparkles: false,
         size: '22px',
