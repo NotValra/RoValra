@@ -25,7 +25,7 @@ export function createSentLabel(sentAt) {
     label.className = `avatar-card-label ${SENT_LABEL_CLASS} rovalra-request-date`;
     label.append(
         document.createTextNode(ts('friendRequestCards.sent')),
-        createInteractiveTimestamp(sentAt),
+        createInteractiveTimestamp(sentAt, { compact: true }),
     );
     return label;
 }
