@@ -49,6 +49,7 @@ export const CONTRIBUTOR_USER_IDS = [
     '112558831',
     '3420105861', //zomop
     '55495469', // Inkthirsty
+    '1301248749', // Spoilerinooo
 ];
 
 export const TESTER_USER_IDS = [

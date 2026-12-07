@@ -1548,6 +1548,10 @@
             "description": "We do not promise support for {{extensions}}."
         }
     },
+    "toyItemLabel": {
+        "label": "Toy Code",
+        "tooltip": "Comes from a Roblox toy code"
+    },
     "accountSwitcher": {
         "title": "Account Switcher",
         "currentAccount": "Current account",
