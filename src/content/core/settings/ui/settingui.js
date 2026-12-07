@@ -1,6 +1,7 @@
 import { getAssets } from '../../assets.js';
 import { callRobloxApi, callRobloxApiJson } from '../../api.js';
 import { SETTINGS_CONFIG } from '../settingConfig.js';
+import { createButton } from '../../ui/buttons.js';
 import { createDropdown } from '../../ui/dropdown.js';
 import { createRadioButton } from '../../ui/general/radio.js';
 import {
@@ -366,6 +367,12 @@ export async function buildSettingsPage({
         'display: block; position: relative; overflow: visible; width: 100%;';
 
     settingsContainer.insertAdjacentElement('afterbegin', rovalraHeader);
+    const backButton = createButton(ts('settings.ui.common.back'), 'secondary', {
+        classList: ['rovalra-settings-back-btn'],
+        onClick: () => (window.location.href = '/my/account'),
+    });
+    backButton.prepend(Icon({ icon: 'chevron_left', material: true, size: '16px' }));
+    rovalraHeader.before(backButton);
     if (compatibilityWarning)
         rovalraHeader.insertAdjacentElement('afterend', compatibilityWarning);
 

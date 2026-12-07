@@ -1284,6 +1284,7 @@
         },
         "ui": {
             "common": {
+                "back": "Back to Roblox Settings",
                 "cancel": "Cancel",
                 "okay": "Okay",
                 "ok": "OK",
