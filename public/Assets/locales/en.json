@@ -1989,6 +1989,16 @@
         "banKickByScore": "Ban/Kick by Score",
         "confirmCount": "Confirm ({{count}})"
     },
+    "playAs": {
+        "title": "Play As",
+        "tooltip": "Play as another account",
+        "noAccounts": "Sign in to another account with Roblox's Switch Accounts to play as it here.",
+        "loadFailed": "Couldn't load your accounts. Please try again.",
+        "expired": "That account is signed out. Sign in to it again with Roblox's Switch Accounts.",
+        "switchFailed": "Couldn't switch to that account. Try switching to it once with Roblox's Switch Accounts.",
+        "failed": "Couldn't start Roblox as that account. Please try again.",
+        "stuck": "Couldn't switch back to your account. Use Roblox's Switch Accounts to switch back."
+    },
     "revertLogo": {
         "haveFun": "Have Fun!",
         "close": "Close",
@@ -2014,6 +2024,7 @@
         "mobileApp": "Don't forget the mobile app",
         "scanCode": "Scan this code with your phone's camera to get Roblox.",
         "joiningServer": "Joining Server...",
+        "joiningServerAs": "Joining Server as",
         "errorParsingUrl": "Error parsing URL",
         "findingUser": "Finding user...",
         "fetchingServerInfo": "Fetching server info...",

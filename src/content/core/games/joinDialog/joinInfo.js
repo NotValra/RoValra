@@ -101,8 +101,9 @@ export async function fetchJoinInfo({
     placeId,
     launchType,
     isActive = () => true,
+    maxAttempts = JOIN_INFO_MAX_RETRIES,
 }) {
-    for (let attempt = 1; attempt <= JOIN_INFO_MAX_RETRIES; attempt++) {
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
         if (!isActive()) break;
 
         try {
@@ -126,7 +127,7 @@ export async function fetchJoinInfo({
             console.error('RoValra: Join info attempt failed', e);
         }
 
-        if (attempt < JOIN_INFO_MAX_RETRIES) {
+        if (attempt < maxAttempts) {
             await new Promise((r) => setTimeout(r, JOIN_INFO_RETRY_DELAY_MS));
         }
     }
