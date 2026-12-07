@@ -14,6 +14,13 @@ body.rovalra-settings-page {
         flex-shrink: 0;
     }
 
+    .rovalra-settings-back-btn {
+        display: inline-flex;
+        align-items: center;
+        margin-bottom: 10px;
+        gap: 4px;
+    }
+
     #rovalra-mobile-menu-container {
         display: none;
         margin-bottom: 20px;
