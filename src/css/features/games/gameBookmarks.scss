@@ -165,6 +165,23 @@
             overflow-wrap: anywhere;
         }
     }
+    .rovalra-bookmark-manage-link {
+        align-self: flex-start;
+        padding: 2px 0;
+        border: 0;
+        background: transparent;
+        color: var(--rovalra-playbutton-color, #335fff);
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.4;
+        text-decoration: underline;
+        cursor: pointer;
+
+        &:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: 2px;
+        }
+    }
     .rovalra-bookmark-delete-category {
         display: inline-flex;
         align-items: center;
@@ -211,20 +228,525 @@
     min-width: 0;
     position: relative;
 
-    > :not(.rovalra-bookmark-filter) {
+    > :not(.rovalra-bookmark-controls) {
         flex: 0 1 auto;
         min-width: 0;
         width: auto !important;
     }
 }
+.rovalra-bookmark-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    min-width: 0;
+    z-index: 2;
+}
 .rovalra-bookmark-filter {
     flex: 0 0 auto;
-    margin-inline-start: 8px;
     z-index: 2;
 
     .rovalra-dropdown-trigger {
         min-width: 112px;
         max-width: min(190px, 42vw);
+    }
+}
+.rovalra-bookmark-manage {
+    flex: 0 0 auto;
+    padding: 7px 11px;
+    font-size: 14px;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+.rovalra-collection-manager {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding-bottom: 4px;
+}
+.rovalra-collection-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+.rovalra-collection-search {
+    display: flex;
+    flex: 1 1 180px;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+
+    input {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        height: 40px;
+        box-sizing: border-box;
+        padding: 0 12px;
+        line-height: normal;
+    }
+}
+.rovalra-collection-toolbar-actions {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    min-width: 0;
+
+    .rovalra-ui-btn {
+        flex: 0 0 auto;
+        height: 40px;
+        padding: 0 14px;
+        font-size: 14px;
+        line-height: 1;
+        white-space: nowrap;
+    }
+}
+.rovalra-collection-status {
+    min-height: 18px;
+    margin: -4px 0 0;
+    color: var(--color-content-muted, #6a6f81);
+    font-size: 13px;
+    line-height: 1.3;
+
+    &.is-error {
+        color: var(--color-content-error, #d32f2f);
+    }
+}
+.rovalra-collection-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+.rovalra-collection-card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+    padding: 10px 12px;
+    border: 1px solid var(--color-surface-300, #d5d7da);
+    border-radius: 10px;
+    background: var(--color-surface-100, #fff);
+    transition:
+        border-color 0.15s ease,
+        background-color 0.15s ease;
+
+    &.is-dragging {
+        opacity: 0.5;
+    }
+    &.is-drop-target {
+        border-color: var(--rovalra-playbutton-color, #335fff);
+    }
+    &.is-system {
+        background: color-mix(in srgb, currentColor 4%, transparent);
+    }
+}
+.rovalra-collection-card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+.rovalra-collection-drag {
+    display: inline-flex;
+    align-items: center;
+    color: var(--color-content-muted, #6a6f81);
+    cursor: grab;
+    flex: 0 0 auto;
+}
+.rovalra-collection-emoji {
+    flex: 0 0 auto;
+    font-size: 20px;
+    line-height: 1;
+}
+.rovalra-collection-title {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+
+    strong {
+        overflow: hidden;
+        color: var(--color-content-emphasis, inherit);
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.35;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+.rovalra-collection-system-badge {
+    color: var(--color-content-muted, #6a6f81);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+.rovalra-collection-count {
+    flex: 0 0 auto;
+    color: var(--color-content-muted, #6a6f81);
+    font-size: 12px;
+    white-space: nowrap;
+}
+.rovalra-collection-card-actions {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+
+    .rovalra-ui-btn {
+        padding: 5px 8px;
+        font-size: 12px;
+        line-height: 1.2;
+    }
+}
+.rovalra-collection-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--color-content-emphasis, inherit);
+    cursor: pointer;
+
+    &:hover {
+        background: var(--color-surface-200, rgba(0, 0, 0, 0.06));
+    }
+    &:focus-visible {
+        outline: 2px solid var(--rovalra-playbutton-color, #335fff);
+        outline-offset: -1px;
+    }
+    &:disabled {
+        opacity: 0.35;
+        cursor: default;
+    }
+    &.is-danger {
+        color: var(--color-content-error, #d32f2f);
+    }
+    icon {
+        --icon-size: 18px;
+    }
+}
+.rovalra-collection-description {
+    max-width: 100%;
+    margin: 6px 0 0 38px;
+    color: var(--color-content-default, #494d5a);
+    font-size: 13px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+.rovalra-collection-card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    max-width: 100%;
+    margin: 6px 0 0 38px;
+}
+.rovalra-collection-tag {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    gap: 3px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: color-mix(in srgb, currentColor 10%, transparent);
+    color: var(--color-content-default, #494d5a);
+    font-size: 12px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+.rovalra-collection-tag-remove {
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover {
+        background: color-mix(in srgb, currentColor 14%, transparent);
+    }
+}
+.rovalra-collection-games {
+    margin-top: 8px;
+    border-top: 1px solid var(--color-surface-300, #d5d7da);
+    padding-top: 6px;
+
+    summary {
+        width: fit-content;
+        color: var(--color-content-muted, #6a6f81);
+        font-size: 13px;
+        line-height: 1.5;
+        cursor: pointer;
+        user-select: none;
+    }
+}
+.rovalra-collection-games-body {
+    margin-top: 6px;
+    font-size: 13px;
+}
+.rovalra-collection-games-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.rovalra-collection-game {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 5px 6px;
+    border-radius: 8px;
+    background: var(--color-surface-200, rgba(0, 0, 0, 0.04));
+
+    &.is-dragging {
+        opacity: 0.45;
+    }
+    &.is-drop-target {
+        outline: 2px solid var(--rovalra-playbutton-color, #335fff);
+        outline-offset: -2px;
+    }
+}
+.rovalra-collection-game-drag {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    color: var(--color-content-muted, #6a6f81);
+    cursor: grab;
+}
+.rovalra-collection-game-thumb {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    background: var(--color-surface-300, #d5d7da);
+    object-fit: cover;
+}
+.rovalra-collection-game-info {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.rovalra-collection-game-name {
+    display: block;
+    overflow: hidden;
+    color: var(--color-content-emphasis, inherit);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+.rovalra-collection-game-actions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 2px;
+}
+.rovalra-collection-empty,
+.rovalra-collection-empty-games {
+    margin: 8px 0;
+    color: var(--color-content-muted, #6a6f81);
+    font-size: 13px;
+    line-height: 1.4;
+}
+.rovalra-collection-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+    border-radius: 10px;
+    background: color-mix(in srgb, currentColor 4%, transparent);
+}
+.rovalra-collection-form-title {
+    color: var(--color-content-emphasis, inherit);
+    font-size: 15px;
+    line-height: 1.3;
+}
+.rovalra-collection-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: var(--color-content-emphasis, inherit);
+    font-size: 13px;
+    font-weight: 600;
+
+    > input,
+    > textarea {
+        width: 100%;
+        box-sizing: border-box;
+        font-weight: 400;
+        resize: vertical;
+    }
+}
+.rovalra-collection-emoji-row {
+    display: flex;
+    gap: 6px;
+    min-width: 0;
+
+    input {
+        flex: 1 1 auto;
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+}
+.rovalra-collection-emoji-button {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid var(--color-surface-300, #d5d7da);
+    border-radius: 8px;
+    background: var(--color-surface-100, #fff);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+.rovalra-collection-emoji-palette {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(30px, 1fr));
+    gap: 2px;
+    max-height: 132px;
+    padding: 6px;
+    overflow-y: auto;
+    border: 1px solid var(--color-surface-300, #d5d7da);
+    border-radius: 8px;
+    background: var(--color-surface-100, #fff);
+
+    &[hidden] {
+        display: none;
+    }
+}
+.rovalra-collection-emoji-choice {
+    padding: 3px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    font-size: 18px;
+    line-height: 1.2;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+        background: var(--color-surface-200, rgba(0, 0, 0, 0.06));
+    }
+}
+.rovalra-collection-tags {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.rovalra-collection-tag-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+.rovalra-collection-tag-entry {
+    display: flex;
+    gap: 6px;
+    min-width: 0;
+
+    input {
+        flex: 1 1 auto;
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+    .rovalra-ui-btn {
+        flex: 0 0 auto;
+        padding: 6px 9px;
+        font-size: 13px;
+    }
+}
+.rovalra-collection-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.rovalra-collection-import p {
+    margin: 0 0 8px;
+    color: var(--color-content-default, #494d5a);
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+@media (max-width: 620px) {
+    .rovalra-bookmark-controls {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+    .rovalra-collection-toolbar {
+        gap: 8px;
+    }
+    .rovalra-collection-search {
+        flex: 1 1 100%;
+    }
+    .rovalra-collection-toolbar-actions {
+        flex: 1 1 100%;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        justify-content: flex-start;
+    }
+    .rovalra-collection-card-header {
+        flex-wrap: wrap;
+    }
+    .rovalra-collection-card-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+    .rovalra-collection-description,
+    .rovalra-collection-card-tags {
+        margin-inline-start: 0;
+    }
+    .rovalra-collection-game-thumb {
+        display: none;
+    }
+    .rovalra-collection-form-actions {
+        justify-content: flex-start;
     }
 }
 

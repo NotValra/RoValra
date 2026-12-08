@@ -13,6 +13,9 @@ import DOMPurify from 'dompurify';
 import { addTooltip } from '../ui/tooltip.js';
 import { createButton } from '../ui/buttons.js';
 import { showConfirmationPrompt } from '../ui/confirmationPrompt.js';
+import { showSystemAlert } from '../ui/roblox/alert.js';
+import { downloadJsonFile } from './portSettings.js';
+import { BOOKMARKS_KEY } from '../../../shared/gameBookmarks.js';
 import { ensureTouAgreement } from '../ui/tou/touAgreement.js';
 import { ts } from '../locale/i18n.js';
 import {
@@ -37,6 +40,136 @@ import {
 } from '../profile/pronouns.js';
 
 const DEFAULT_CONTRIBUTOR_ID = 447170745;
+const COLLECTION_BACKUP_MAX_FILE_SIZE = 10 * 1024 * 1024;
+
+function createCollectionManagerButton() {
+    const button = createButton(ts('gameBookmarks.manage', 'Manage collections'));
+    button.type = 'button';
+    button.classList.add('rovalra-collection-settings-button');
+    button.id = 'manage-rovalra-collections';
+    button.onclick = async (event) => {
+        event.preventDefault();
+        button.disabled = true;
+        try {
+            const { openCollectionManager } = await import(
+                '../../features/games/gameBookmarks.js',
+            );
+            await openCollectionManager();
+        } finally {
+            button.disabled = false;
+        }
+    };
+    return button;
+}
+
+
+async function exportCollectionBackup() {
+    try {
+        const stored = await chrome.storage.local.get(BOOKMARKS_KEY);
+        const { exportBookmarkBackup } = await import(
+            '../../../shared/gameBookmarks.js',
+        );
+        downloadJsonFile(
+            `rovalra-game-collections-${new Date().toISOString().slice(0, 10)}.json`,
+            exportBookmarkBackup(stored[BOOKMARKS_KEY]),
+        );
+        showSystemAlert(
+            ts('gameBookmarks.exported', 'Backup downloaded.'),
+            'success',
+        );
+    } catch (error) {
+        console.error('RoValra: Failed to export game collections.', error);
+        showSystemAlert(
+            ts('gameBookmarks.exportFailed', 'Could not export your collections.'),
+            'warning',
+        );
+    }
+}
+
+async function importCollectionBackup() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json,application/json';
+    input.addEventListener(
+        'change',
+        async () => {
+            const file = input.files?.[0];
+            if (!file) return;
+            if (file.size > COLLECTION_BACKUP_MAX_FILE_SIZE) {
+                showSystemAlert(
+                    ts('gameBookmarks.invalidBackup',
+                        'That file is not a valid RoValra collection backup.'),
+                    'warning',
+                );
+                return;
+            }
+            try {
+                const { parseBookmarkBackup } = await import(
+                    '../../../shared/gameBookmarks.js',
+                );
+                const backup = parseBookmarkBackup(JSON.parse(await file.text()));
+                await chrome.storage.local.set({ [BOOKMARKS_KEY]: backup });
+                showSystemAlert(
+                    ts('gameBookmarks.imported', 'Backup imported.'),
+                    'success',
+                );
+            } catch (error) {
+                console.warn('RoValra: Failed to import game collections.', error);
+                showSystemAlert(
+                    ts('gameBookmarks.invalidBackup',
+                        'That file is not a valid RoValra collection backup.'),
+                    'warning',
+                );
+            }
+        },
+        { once: true },
+    );
+    input.click();
+}
+
+function createCollectionBackupButtons() {
+    const exportButton = createButton(
+        ts('gameBookmarks.export', 'Export backup'),
+        'secondary',
+        { id: 'export-rovalra-collections' },
+    );
+    exportButton.addEventListener('click', (event) => {
+        event.preventDefault();
+        exportCollectionBackup();
+    });
+    const importButton = createButton(
+        ts('gameBookmarks.import', 'Import backup'),
+        'secondary',
+        { id: 'import-rovalra-collections' },
+    );
+    importButton.addEventListener('click', (event) => {
+        event.preventDefault();
+        importCollectionBackup();
+    });
+    const container = document.createElement('div');
+    container.className = 'rovalra-collection-settings-actions';
+    container.append(exportButton, importButton);
+    return container;
+}
+
+function appendCollectionManager(settingContainer) {
+    if (!settingContainer || settingContainer.rovalraCollectionsAttached) return;
+    settingContainer.rovalraCollectionsAttached = true;
+    const divider = document.createElement('div');
+    divider.className = 'rovalra-collection-settings-divider';
+    const row = document.createElement('div');
+    row.className = 'setting-controls rovalra-collection-settings-row';
+    row.append(createCollectionManagerButton());
+    const description = document.createElement('div');
+    description.className = 'setting-description rovalra-collection-settings-description';
+    const backupNote = document.createElement('p');
+    backupNote.textContent = ts(
+        'gameBookmarks.backupNote',
+        'Export a backup before clearing storage, then import it later to restore your collections.',
+    );
+    description.append(backupNote, createCollectionBackupButtons());
+    settingContainer.append(divider, row, description);
+}
 const contributorCache = new Map();
 
 function applyCharacterReplacements(value, replacements) {
@@ -1323,6 +1456,10 @@ export function generateSingleSettingHTML(settingName, setting, REGIONS = {}) {
         }
     }
 
+    if (setting.storageKey === BOOKMARKS_KEY) {
+        appendCollectionManager(settingContainer);
+    }
+
     if (setting.childSettings) {
         for (const [childName, childSetting] of Object.entries(
             setting.childSettings,
@@ -1386,6 +1523,10 @@ export function generateSingleSettingHTML(settingName, setting, REGIONS = {}) {
                 childControls.appendChild(
                     createClearStorageButton(childSetting, childInput),
                 );
+            }
+
+            if (childSetting.storageKey === BOOKMARKS_KEY) {
+                appendCollectionManager(childContainer);
             }
 
             childControls.appendChild(childInput);

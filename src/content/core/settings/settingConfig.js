@@ -365,9 +365,10 @@ export const SETTINGS_CONFIG = {
         title: 'Experiences',
         settings: {
             gameBookmarksEnabled: {
-                label: 'Game Bookmarks',
+                label: 'Game Collections',
                 description: [
-                    'Save games to your own bookmark categories and find them later on Home.',
+                    'Save games and organize them into custom collections with emojis, tags and their own ordering.',
+                    'Your collections show up on Home and can be exported as a backup.',
                 ],
                 type: 'checkbox',
                 default: true,
