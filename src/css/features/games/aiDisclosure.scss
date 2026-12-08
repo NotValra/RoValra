@@ -1,0 +1,16 @@
+.rovalra-ai-disclosure icon {
+    vertical-align: text-bottom;
+}
+
+.rovalra-ai-report {
+    display: block;
+    clear: both;
+    margin-top: 12px;
+    padding: 0;
+    border: none;
+    background: none;
+
+    &:disabled {
+        opacity: 0.5;
+    }
+}

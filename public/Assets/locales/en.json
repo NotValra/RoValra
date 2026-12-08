@@ -1886,6 +1886,21 @@
         "message": "<p style=\"margin: 0 0 10px; line-height: 1.5;\">BTRoblox was detected. It may interfere with Roblox’s purchase flow. If you have trouble purchasing, try disabling BTRoblox temporarily and reload the page.</p><p style=\"margin: 0; line-height: 1.5; font-weight: 700;\">Please disable BTRoblox, reload this page, and then try your purchase again.</p>",
         "continue": "Continue anyway"
     },
+    "aiDisclosure": {
+        "label": "Contains AI generated content",
+        "tooltip": "Humans have verified that this game contains AI generated content. We only count assets, meshes, models and images.",
+        "report": {
+            "button": "Report AI",
+            "title": "Report AI generated assets",
+            "intro": "Your report will be reviewed by a human before a notice is added to this game.",
+            "counts": "Only AI generated assets, meshes, models and images inside the game qualify.",
+            "excluded": "Anything else, such as AI written code or text, does not qualify.",
+            "certain": "Only report this game if you are sure it contains AI generated assets. Do not report it based on a guess.",
+            "confirm": "I'm sure, report",
+            "success": "Report sent for review.",
+            "error": "Failed to send the report. Please try again later."
+        }
+    },
     "botDetector": {
         "tooltip": "Bots are accounts running automated scripts to farm items. A single user can sometimes run 50+ bots. Keep in mind that this is not a fault of the game developers. This information can be inaccurate if an experience is mainly played by new Roblox accounts.",
         "lotsOfBots": "<span style=\"color: var(--rovalra-main-text-color)\">{{gameName}}</span> has a lot of bots",
