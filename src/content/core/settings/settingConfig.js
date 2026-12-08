@@ -93,7 +93,7 @@ export const SETTINGS_CONFIG = {
                         value: 'zh_CN',
                     },
                     {
-                        label: languageLabel('Arabic (عربي)', 'ar'),
+                        label: languageLabel('Arabic (العربية)', 'ar'),
                         value: 'ar',
                     },
                     {
