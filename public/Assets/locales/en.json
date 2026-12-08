@@ -967,7 +967,8 @@
         "ownedSince": "Owned since",
         "copyOf": "{{index}} of {{count}}",
         "unknown": "Couldn't find when you got this item.",
-        "error": "Couldn't load ownership info."
+        "error": "Couldn't load ownership info.",
+        "plus": "Roblox Plus exclusive items are unable to fetch ownership info."
     },
     "improvedAttributes": {
         "label": "Attributes",
