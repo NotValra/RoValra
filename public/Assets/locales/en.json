@@ -293,7 +293,8 @@
         "settingsInstruction": "Click the <strong>gear icon</strong> in the Roblox header, and then click on \"RoValra Settings\".",
         "imageAlt": "A guide showing where to find the RoValra settings button on the Roblox website.",
         "description": "RoValra is a forever free Roblox extension trying to provide quality of life to everyone!",
-        "gotIt": "Got It!"
+        "gotIt": "Got It!",
+        "agreement": "When using RoValra you agree to our privacy policy and terms of use"
     },
     "catalogDependencies": {
         "scan": "Scan Dependencies",
