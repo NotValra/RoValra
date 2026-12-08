@@ -10,6 +10,7 @@ import { createPill } from '../ui/general/pill.js';
 import { handleSaveSettings, loadSettings } from './handlesettings.js';
 import { createStyledInput } from '../ui/catalog/input.js';
 import DOMPurify from 'dompurify';
+import { safeHtml } from '../packages/dompurify.js';
 import { addTooltip } from '../ui/tooltip.js';
 import { createButton } from '../ui/buttons.js';
 import { showConfirmationPrompt } from '../ui/confirmationPrompt.js';
@@ -471,7 +472,7 @@ function injectAvatarPreview(container, inputElement, settingName) {
     previewWrapper.className = 'rovalra-preview-section';
     previewWrapper.style.cssText =
         'display: flex; flex-direction: column; align-items: center; padding: 20px; background: var(--rovalra-container-background-color); border-radius: 12px; margin-top: 15px;';
-    previewWrapper.innerHTML = `<div style="font-weight: 700; font-size: 12px; text-transform: uppercase; margin-bottom: 10px; color: var(--rovalra-secondary-text-color);">${ts('settings.ui.controls.preview')}</div><div class="setting-label-divider" style="width: 100%; margin-bottom: 5px;"></div><div class="preview-card-holder" data-rovalra-preview="${settingName}"></div>`;
+    previewWrapper.innerHTML = safeHtml`<div style="font-weight: 700; font-size: 12px; text-transform: uppercase; margin-bottom: 10px; color: var(--rovalra-secondary-text-color);">${ts('settings.ui.controls.preview')}</div><div class="setting-label-divider" style="width: 100%; margin-bottom: 5px;"></div><div class="preview-card-holder" data-rovalra-preview="${settingName}"></div>`;
     container.appendChild(previewWrapper);
 
     if (inputElement) {
