@@ -1886,6 +1886,10 @@
         "message": "<p style=\"margin: 0 0 10px; line-height: 1.5;\">BTRoblox was detected. It may interfere with Roblox’s purchase flow. If you have trouble purchasing, try disabling BTRoblox temporarily and reload the page.</p><p style=\"margin: 0; line-height: 1.5; font-weight: 700;\">Please disable BTRoblox, reload this page, and then try your purchase again.</p>",
         "continue": "Continue anyway"
     },
+    "placeVersions": {
+        "latestSaved": "Latest Saved Version",
+        "latestPublished": "Latest Published Version"
+    },
     "aiDisclosure": {
         "label": "Might contain AI generated content",
         "tooltip": "Humans have verified that this game contains AI generated content. We only count assets, meshes, models and images. Keep in mind this warning is not a confirmation of AI usage and may be wrong. In that case report it to us.",

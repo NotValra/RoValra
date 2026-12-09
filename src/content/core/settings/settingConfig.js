@@ -4118,6 +4118,15 @@ export const SETTINGS_CONFIG = {
                 default: true,
                 contributors: ['447170745'],
             },
+            placeLatestVersionsEnabled: {
+                label: 'Latest Place Versions',
+                description: [
+                    'Shows the latest saved version and the latest published version of any place at the top of the About tab.',
+                    'If the saved version is higher than the published version, the place has unpublished changes.',
+                ],
+                type: 'checkbox',
+                default: false,
+            },
         },
     },
 

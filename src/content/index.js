@@ -116,6 +116,7 @@ import { init as initHiddenCatalog } from './features/catalog/hiddenCatalog.js';
 // Games
 import { init as initBotDetector } from './features/games/about/botDetector.js';
 import { init as initAiDisclosure } from './features/games/about/aiDisclosure.js';
+import { init as initPlaceVersions } from './features/games/about/placeVersions.js';
 import { init as initQuickPlay } from './features/games/quickplay.js';
 import { init as initHiddenBadges } from './features/games/hiddenBadges.js';
 import { init as initBadgeLayoutToggle } from './features/games/badgeLayoutToggle.js';
@@ -462,6 +463,7 @@ const featureRoutes = [
             initServerIdExtraction,
             initBotDetector,
             initAiDisclosure,
+            initPlaceVersions,
             initServerList,
             initRegionPlayButton,
             initHidePlayInBrowser,
