@@ -384,6 +384,27 @@ export const SETTINGS_CONFIG = {
                     },
                 },
             },
+            favoriteGamesManagerEnabled: {
+                label: 'Favorite Games Manager',
+                contributors: ['3410145210'],
+                description: [
+                    'Select and unfavorite multiple Roblox-favorited experiences at once.',
+                    'Only selected experiences are changed, after you confirm the action.',
+                ],
+                type: 'checkbox',
+                default: false,
+                childSettings: {
+                    openFavoriteGamesManager: {
+                        label: 'Manage Favorite Games',
+                        description: [
+                            'View your Roblox favorites and choose which experiences to unfavorite.',
+                        ],
+                        type: 'button',
+                        buttonText: 'Open Manager',
+                        event: 'rovalra:openFavoriteGamesManager',
+                    },
+                },
+            },
             PreferredRegionEnabled: {
                 usesRovalraApi: true,
                 label: 'Preferred Region Play Button',

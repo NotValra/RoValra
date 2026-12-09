@@ -253,6 +253,8 @@ import { init as initFriendLabels } from './features/home/friendLabels.js';
 import { init as initFriendLabelsFriendsPage } from './features/profile/friends/friendLabelsFriendsPage.js';
 import { init as initUnderratedGamesHome } from './features/home/underratedGames.js';
 import { init as initGameBookmarks } from './features/games/gameBookmarks.js';
+import { init as initFavoriteGamesManager } from './features/settings/favoriteGames.js';
+import { init as initFavoriteGamesPlaces } from './features/settings/favoriteGamesPlaces.js';
 import { init as initBookmarkedGames } from './features/home/bookmarkedGames.js';
 import { init as initPlaytime } from './features/home/playtime.js';
 import { init as initSduiExtraSorts } from './features/home/sduiExtraSorts.js';
@@ -289,6 +291,8 @@ const featureRoutes = [
         features: [
             initSettingsPage,
             initGameBookmarks,
+            initFavoriteGamesManager,
+            initFavoriteGamesPlaces,
             initQuickPlay,
             initEasterEggLinks,
             initCssFixes,
