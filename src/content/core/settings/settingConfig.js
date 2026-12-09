@@ -4126,6 +4126,7 @@ export const SETTINGS_CONFIG = {
                 ],
                 type: 'checkbox',
                 default: false,
+                contributors: ['1376870834'],
             },
         },
     },
