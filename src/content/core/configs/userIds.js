@@ -50,6 +50,7 @@ export const CONTRIBUTOR_USER_IDS = [
     '3420105861', //zomop
     '55495469', // Inkthirsty
     '965576263', // razor7100 on discord
+    '449367437', // 1lyst4r
 ];
 
 export const TESTER_USER_IDS = [

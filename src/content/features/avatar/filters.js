@@ -1,4 +1,10 @@
 import { checkAssetsInBatch } from '../../core/utils/assetStreamer.js';
+import { getOutfitDetails } from '../../core/apis/avatar.js';
+import {
+    CATALOG_ITEM_TYPES,
+    getAssetBundles,
+    getCatalogItemDetails,
+} from '../../core/apis/catalog.js';
 import {
     observeElement,
     observeAttributes,
@@ -24,11 +30,15 @@ export function init() {
                     'use strict';
 
                     const CATALOG_BATCH_SIZE = 100;
+                    const BUNDLE_ASSET_LOOKUPS = 3;
+                    const BUNDLE_LOOKUP_CONCURRENCY = 4;
                     const TRANSPARENT_PIXEL =
                         'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
                     let itemDataCache = new Map();
                     let domMetadata = new WeakMap();
+                    const bundleOutfitIds = new Set();
+                    const bundleDetailsCache = new Map();
 
                     const selectedFilters = new Set();
                     let priceFilter = {
@@ -317,6 +327,25 @@ export function init() {
                         if (existingUI) existingUI.remove();
                     }
 
+                    function applyCatalogDetails(cacheEntry, item) {
+                        cacheEntry.isLimited =
+                            item.itemRestrictions?.includes('Limited') ||
+                            item.itemRestrictions?.includes('LimitedUnique') ||
+                            item.itemRestrictions?.includes('Collectible');
+                        cacheEntry.name = item.name;
+                        cacheEntry.searchName = (item.name || '').toLowerCase();
+                        cacheEntry.price = item.price;
+                        cacheEntry.creatorName = item.creatorName;
+                        cacheEntry.creatorSearchName = (
+                            item.creatorName || ''
+                        ).toLowerCase();
+                        cacheEntry.isOffsale =
+                            (item.priceStatus === 'Off Sale' ||
+                                item.isOffSale === true) &&
+                            !cacheEntry.isLimited;
+                        cacheEntry.isValid = true;
+                    }
+
                     document.addEventListener(
                         'rovalra-catalog-details-response',
                         (event) => {
@@ -326,36 +355,76 @@ export function init() {
                             if (itemDataCache.size === 0) return;
 
                             data.data.forEach((item) => {
+                                if (bundleOutfitIds.has(item.id)) return;
                                 const cacheEntry = itemDataCache.get(item.id);
-                                if (cacheEntry) {
-                                    cacheEntry.isLimited =
-                                        item.itemRestrictions?.includes(
-                                            'Limited',
-                                        ) ||
-                                        item.itemRestrictions?.includes(
-                                            'LimitedUnique',
-                                        ) ||
-                                        item.itemRestrictions?.includes(
-                                            'Collectible',
-                                        );
-                                    cacheEntry.name = item.name;
-                                    cacheEntry.searchName = (
-                                        item.name || ''
-                                    ).toLowerCase();
-                                    cacheEntry.price = item.price;
-                                    cacheEntry.creatorName = item.creatorName;
-                                    cacheEntry.creatorSearchName = (
-                                        item.creatorName || ''
-                                    ).toLowerCase();
-                                    cacheEntry.isOffsale =
-                                        (item.priceStatus === 'Off Sale' ||
-                                            item.isOffSale === true) &&
-                                        !cacheEntry.isLimited;
-                                    cacheEntry.isValid = true;
-                                }
+                                if (cacheEntry)
+                                    applyCatalogDetails(cacheEntry, item);
                             });
                         },
                     );
+
+                    async function lookupBundleDetails(outfitId) {
+                        const outfit = await getOutfitDetails(outfitId);
+                        const assets = (outfit?.assets || []).slice(
+                            0,
+                            BUNDLE_ASSET_LOOKUPS,
+                        );
+
+                        for (const asset of assets) {
+                            const bundles = await getAssetBundles(asset.id);
+                            const bundle =
+                                bundles.find((b) => b.name === outfit.name) ||
+                                (bundles.length === 1 ? bundles[0] : null);
+                            if (bundle) {
+                                return getCatalogItemDetails(
+                                    bundle.id,
+                                    CATALOG_ITEM_TYPES.BUNDLE,
+                                );
+                            }
+                        }
+                        return null;
+                    }
+
+                    function getBundleDetails(outfitId) {
+                        if (!bundleDetailsCache.has(outfitId)) {
+                            bundleDetailsCache.set(
+                                outfitId,
+                                lookupBundleDetails(outfitId).catch((err) => {
+                                    console.warn(
+                                        'RoValra: Bundle lookup failed',
+                                        err,
+                                    );
+                                    return null;
+                                }),
+                            );
+                        }
+                        return bundleDetailsCache.get(outfitId);
+                    }
+
+                    async function resolveBundles(assetIds) {
+                        const queue = assetIds.filter(
+                            (id) =>
+                                bundleOutfitIds.has(id) &&
+                                !itemDataCache.get(id)?.isValid,
+                        );
+
+                        const worker = async () => {
+                            while (queue.length > 0) {
+                                const id = queue.shift();
+                                const details = await getBundleDetails(id);
+                                const entry = itemDataCache.get(id);
+                                if (details && entry)
+                                    applyCatalogDetails(entry, details);
+                            }
+                        };
+
+                        await Promise.all(
+                            Array.from(
+                                { length: BUNDLE_LOOKUP_CONCURRENCY },
+                                worker,
+                            ),
+                        );
+                    }
 
                     async function processItemIds(assetIds, currentSession) {
                         if (assetIds.length === 0) return;
@@ -398,6 +467,11 @@ export function init() {
                                 }
                             });
 
+                            if (hasStrictFilters()) {
+                                await resolveBundles(chunk);
+                                if (currentSession !== scanSessionId) return;
+                            }
+
                             if (chunkIdsNeedingEffects.length > 0) {
                                 try {
                                     const parsedResults =
@@ -436,6 +510,16 @@ export function init() {
                         }
                     }
 
+                    function hasStrictFilters() {
+                        return (
+                            selectedFilters.size > 0 ||
+                            priceFilter.min.active ||
+                            priceFilter.max.active ||
+                            creatorFilter.active ||
+                            availabilityFilter !== 'all'
+                        );
+                    }
+
                     function determineVisibility(meta, entry, searchTerm) {
                         if (searchTerm) {
                             const nameToCheck =
@@ -445,14 +529,7 @@ export function init() {
                             if (!nameToCheck.includes(searchTerm)) return false;
                         }
 
-                        const hasStrictFilters =
-                            selectedFilters.size > 0 ||
-                            priceFilter.min.active ||
-                            priceFilter.max.active ||
-                            creatorFilter.active ||
-                            availabilityFilter !== 'all';
-
-                        if (!hasStrictFilters) return true;
+                        if (!hasStrictFilters()) return true;
 
                         if (!entry || !entry.isValid) return false;
 
@@ -911,6 +988,13 @@ export function init() {
                                 const id = getAssetIdFromCard(card);
 
                                 if (!id) return;
+
+                                if (
+                                    card.querySelector(
+                                        '[data-thumbnail-type="Outfit"]',
+                                    )
+                                )
+                                    bundleOutfitIds.add(id);
 
                                 const nameText = getCardName(card);
 

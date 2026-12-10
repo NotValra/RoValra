@@ -319,6 +319,28 @@ export async function getCatalogItemHasResellers(itemId, itemType, options) {
     return getCatalogItemDetailField(itemId, itemType, 'hasResellers', options);
 }
 
+const assetBundlesCache = new Map();
+
+export function getAssetBundles(assetId) {
+    const id = Number.parseInt(assetId, 10);
+    if (!Number.isFinite(id)) return Promise.resolve([]);
+    if (assetBundlesCache.has(id)) return assetBundlesCache.get(id);
+
+    const request = callRobloxApiJson({
+        subdomain: 'catalog',
+        endpoint: `/v1/assets/${id}/bundles?limit=10`,
+    })
+        .then((response) => response?.data || [])
+        .catch((error) => {
+            assetBundlesCache.delete(id);
+            console.warn('RoValra: Failed to fetch asset bundles', error);
+            return [];
+        });
+
+    assetBundlesCache.set(id, request);
+    return request;
+}
+
 const hiddenBundleCache = new Map();
 
 export function getHiddenBundleDetails(bundleId) {
