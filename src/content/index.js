@@ -126,6 +126,7 @@ import { init as initGameStatTimestamps } from './features/games/gameStatTimesta
 import { init as initFreeBadgeQuota } from './features/games/freeBadgeQuota.js';
 import { init as initServerList } from './features/games/serverlist/serverlist.js';
 import { initRecentServers } from './features/games/serverlist/recentservers.js';
+import { init as initHideEmptyFriendServers } from './features/games/serverlist/hideEmptyFriendServers.js';
 import { init as initRegionPlayButton } from './features/games/RegionPlayButton.js';
 import { init as initHidePlayInBrowser } from './features/games/hidePlayInBrowser.js';
 import { init as initSubplaces } from './features/games/tab/Subplaces.js';
@@ -470,6 +471,7 @@ const featureRoutes = [
             initThumbnailAltText,
             quickOutfits,
             initRecentServers,
+            initHideEmptyFriendServers,
             initPrivateServerControls,
             initHidePrivateServers,
             initPinPrivateServers,
