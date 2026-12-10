@@ -100,6 +100,8 @@ Much later on in development, we started opening up more to AI models with the r
 
 Every single line of code is reviewed by a human. Humans do make mistakes, and we learn from them and adapt. But we use AI as a tool, and not every single line is written by AI.
 
+**NO AI ART IS USED IN THIS EXTENSION** Every image / art was made by talented humans
+
 Every major Roblox extension with 70k+ weekly active users has used AI in some form, to our knowledge.
 
 If you are truly worried about AI for stuff like safety reasons, or just don't support AI coding in the slightest, please check out [RoKitty](https://rokitty.app). They are committed to staying AI-free, and projects like this should be supported!
