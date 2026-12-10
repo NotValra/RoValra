@@ -762,6 +762,17 @@ export const SETTINGS_CONFIG = {
                 type: 'checkbox',
                 default: true,
                 storageKey: 'rovalra_server_history',
+                childSettings: {
+                    recentServersHideWhenEmpty: {
+                        label: 'Hide When Empty',
+                        description: [
+                            "Hides the Recent Servers section on experiences where you don't have any active recent servers.",
+                        ],
+                        type: 'checkbox',
+                        default: false,
+                    },
+                },
+                contributors: ['9166511546'],
             },
             TotalServersEnabled: {
                 usesRovalraApi: true,

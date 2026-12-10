@@ -174,10 +174,7 @@ async function checkServerIsActive(placeId, gameId) {
             noCache: true,
         });
 
-        if (
-            info.joinScript ||
-            info.status === 2
-        ) {
+        if (info.joinScript || info.status === 2) {
             return true;
         }
 
@@ -403,6 +400,16 @@ export function initRecentServers() {
     });
 }
 
+// Hides or shows the section together with its divider, so an empty section
+// doesn't leave a stray separator behind.
+function setSectionHidden(section, hidden) {
+    section.style.display = hidden ? 'none' : '';
+    const separator = section.parentElement?.querySelector(
+        '.rovalra-modern-separator',
+    );
+    if (separator) separator.style.display = hidden ? 'none' : '';
+}
+
 async function renderRecentServers(section) {
     if (isRenderingRecentServers) {
         return;
@@ -414,6 +421,15 @@ async function renderRecentServers(section) {
         if (!placeId) {
             return;
         }
+
+        const { recentServersHideWhenEmpty: hideWhenEmpty } =
+            await chrome.storage.local.get({
+                recentServersHideWhenEmpty: false,
+            });
+
+        // Keep the section hidden while loading so it doesn't flash in and
+        // out on experiences without recent servers.
+        setSectionHidden(section, hideWhenEmpty);
 
         let gridContainer = section.querySelector('.rbx-recent-servers-grid');
         if (!gridContainer) {
@@ -481,7 +497,10 @@ async function renderRecentServers(section) {
             const noServers = document.createElement('div');
             noServers.className =
                 'section-content-off empty-game-instances-container';
-            noServers.innerHTML = `<p class="no-servers-message">${await t('recentServers.noneFound')}</p>`;
+            const message = document.createElement('p');
+            message.className = 'no-servers-message';
+            message.textContent = await t('recentServers.noneFound');
+            noServers.appendChild(message);
             gridContainer.appendChild(noServers);
             return;
         }
@@ -498,14 +517,19 @@ async function renderRecentServers(section) {
         spinnerSection.remove();
 
         if (activeServers.length === 0) {
+            if (hideWhenEmpty) return;
             const noActive = document.createElement('div');
             noActive.className =
                 'section-content-off empty-game-instances-container';
-            noActive.innerHTML = `<p class="no-servers-message">${await t('recentServers.noActiveFound')}</p>`;
+            const message = document.createElement('p');
+            message.className = 'no-servers-message';
+            message.textContent = await t('recentServers.noActiveFound');
+            noActive.appendChild(message);
             gridContainer.appendChild(noActive);
             return;
         }
 
+        setSectionHidden(section, false);
         activeServers.sort((a, b) => b.timestamp - a.timestamp);
 
         const isModern = section.classList.contains('gap-large');
@@ -563,10 +587,20 @@ async function renderRecentServers(section) {
                         onRemove: () => {
                             contentSection.remove();
                             if (gridContainer.children.length === 0) {
+                                if (hideWhenEmpty) {
+                                    setSectionHidden(section, true);
+                                    if (obsReq) obsReq.active = false;
+                                    return;
+                                }
                                 const noActive = document.createElement('div');
                                 noActive.className =
                                     'section-content-off empty-game-instances-container';
-                                noActive.innerHTML = `<p class="no-servers-message">${ts('recentServers.noActiveFound')}</p>`;
+                                const message = document.createElement('p');
+                                message.className = 'no-servers-message';
+                                message.textContent = ts(
+                                    'recentServers.noActiveFound',
+                                );
+                                noActive.appendChild(message);
                                 gridContainer.appendChild(noActive);
                             }
                             if (obsReq) obsReq.active = false;
