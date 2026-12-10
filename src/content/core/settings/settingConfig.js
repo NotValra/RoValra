@@ -724,17 +724,6 @@ export const SETTINGS_CONFIG = {
                 default: false,
                 contributors: ['3050364170'],
             },
-            aiDisclosureEnabled: {
-                usesRovalraApi: true,
-                label: 'AI Asset Disclosure',
-                description: [
-                    'Shows a notice below the maturity rating of experiences that contain AI generated assets, meshes, models or images.',
-                    'Every experience with the notice has been verified by humans.',
-                    'This also adds a button at the top of the About tab to report experiences that contain AI generated assets.',
-                ],
-                type: 'checkbox',
-                default: true,
-            },
             gameStatTimestampsEnabled: {
                 label: 'Detailed Created / Updated Dates',
                 description: [

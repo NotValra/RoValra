@@ -4,7 +4,7 @@ export function getPlaceIdFromUrl(url = window.location.href) {
         const urlObj = new URL(url, window.location.origin);
 
         const queryPlaceId = urlObj.searchParams.get('PlaceId');
-        if (queryPlaceId) {
+        if (queryPlaceId && /^\d+$/.test(queryPlaceId)) {
             return queryPlaceId;
         }
 
