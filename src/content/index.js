@@ -127,6 +127,7 @@ import { init as initFreeBadgeQuota } from './features/games/freeBadgeQuota.js';
 import { init as initServerList } from './features/games/serverlist/serverlist.js';
 import { initRecentServers } from './features/games/serverlist/recentservers.js';
 import { init as initRegionPlayButton } from './features/games/RegionPlayButton.js';
+import { init as initInventorySearch } from './features/inventory/inventorySearch.js';
 import { init as initHidePlayInBrowser } from './features/games/hidePlayInBrowser.js';
 import { init as initSubplaces } from './features/games/tab/Subplaces.js';
 import { initServerIdExtraction } from './core/games/servers/serverids.js';
@@ -541,6 +542,7 @@ const featureRoutes = [
     {
         paths: ['/users/'],
         features: [
+            initInventorySearch,
             initDonationLink,
             initImprovedAvatarCard,
             initProfileFrame,

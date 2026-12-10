@@ -2110,6 +2110,17 @@ export const SETTINGS_CONFIG = {
                 type: 'checkbox',
                 default: true,
             },
+            inventorySearchEnabled: {
+                label: 'Inventory Search and Filters',
+                description: [
+                    'Adds a search bar and filters to the inventory page.',
+                    'Search your items by name, sort them by date, name, price or serial number, and filter by item type, availability, price, creator, date added and duplicate copies.',
+                    'The results use the same item cards as the normal inventory.',
+                ],
+                type: 'checkbox',
+                default: true,
+                contributors: ['1301248749'],
+            },
             advancedAvatarTabEnabled: {
                 label: 'Advanced Avatar Tab',
                 description: [
