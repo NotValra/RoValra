@@ -5,6 +5,7 @@ import { createButton } from '../../core/ui/buttons.js';
 import { createOverlay } from '../../core/ui/overlay.js';
 import { awaitSafe, sleep } from '../../core/utils/async.js';
 import { parseMarkdown } from '../../core/utils/markdown.js';
+import DOMPurify from '../../core/packages/dompurify';
 
 type RequestType = {
     action: 'view-ids',
@@ -89,7 +90,7 @@ function formatUIMarkdown(assetId: number, productId: number, taxonomy: Array<{t
             : "",
     );
 
-    let resultHtml = parseMarkdown(resultMarkdown);
+    let resultHtml = DOMPurify.sanitize(parseMarkdown(resultMarkdown));
 
     const container = document.createElement("div");
     container.innerHTML = resultHtml;
