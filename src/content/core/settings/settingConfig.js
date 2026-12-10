@@ -3775,9 +3775,9 @@ export const SETTINGS_CONFIG = {
                 },
             },
             cursorBuddyEnabled: {
-                label: 'Cursor Buddy',
+                label: 'Cursor Buddy (oneko)',
                 description: [
-                    'A cute little buddy follows your cursor around Roblox.',
+                    'A cute little buddy follows your cursor around Roblox. Based off of oneko - https://github.com/adryd325/oneko.js',
                 ],
                 type: 'checkbox',
                 default: false,
