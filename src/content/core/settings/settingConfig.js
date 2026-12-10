@@ -3783,15 +3783,6 @@ export const SETTINGS_CONFIG = {
                 default: false,
                 contributors: ['476449201'],
                 childSettings: {
-                    cursorBuddyCompanion: {
-                        label: 'Buddy',
-                        type: 'select',
-                        options: [
-                            { label: 'Oneko', value: 'cat' },
-                            { label: 'Kitten', value: 'kitten' },
-                        ],
-                        default: 'cat',
-                    },
                     cursorBuddySize: {
                         label: 'Size',
                         description: 'Choose how big your buddy looks.',
