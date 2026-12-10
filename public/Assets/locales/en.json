@@ -1889,6 +1889,11 @@
     "aiDisclosure": {
         "label": "Might contain AI generated content",
         "tooltip": "Humans have verified that this game contains AI generated content. We only count assets, meshes, models and images. Keep in mind this warning is not a confirmation of AI usage and may be wrong. In that case report it to us.",
+        "reviewer": {
+            "heading": "AI Content",
+            "location": "Where:",
+            "reasoning": "Reviewer note:"
+        },
         "report": {
             "button": "Report AI",
             "title": "Report AI generated assets",
