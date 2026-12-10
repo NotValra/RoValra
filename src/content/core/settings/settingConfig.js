@@ -1903,7 +1903,7 @@ export const SETTINGS_CONFIG = {
                 ],
                 type: 'checkbox',
                 default: false,
-                contributors: ['760897332', '3598865306'],
+                contributors: ['760897332', '3598865306', '9166511546'],
             },
             robloxAdminBadgesEnabled: {
                 label: 'Roblox Admin Badges',
