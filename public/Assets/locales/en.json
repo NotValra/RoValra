@@ -3254,5 +3254,13 @@
         "catalog": "Catalog",
         "playing": "{{count}} Playing",
         "attending": "{{count}} Attending"
+    },
+    "videoHotkeys": {
+        "play": "Play (Space)",
+        "pause": "Pause (Space)",
+        "mute": "Mute (M)",
+        "unmute": "Unmute (M)",
+        "fullscreen": "Full screen (F)",
+        "exitFullscreen": "Exit full screen (F)"
     }
 }
