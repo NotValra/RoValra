@@ -8,6 +8,7 @@ import { init as initGameBanner } from '../../core/ui/games/banner.js';
 import { observeElement } from '../../core/observer.js';
 import { getGamePassIdFromUrl } from '../../core/idExtractor.js';
 import { settings } from '../../core/settings/getSettings.js';
+import { getAuthenticatedUserId } from '../../core/user.js';
 
 const ERROR_SEL =
     '.request-error-page-content, .default-error-page, .error-page-container';
@@ -17,11 +18,25 @@ const ROVALRA_ONLY_ICON =
 let renderedFor = null;
 let activeObservation = null;
 
+async function fetchIsOwned(passId) {
+    const userId = await getAuthenticatedUserId().catch(() => null);
+    if (!userId) return false;
+    const owned = await callRobloxApiJson({
+        subdomain: 'inventory',
+        endpoint: `/v1/users/${userId}/items/GamePass/${passId}/is-owned`,
+        noCache: true,
+    }).catch(() => false);
+    return owned === true;
+}
+
 async function fetchPass(passId) {
-    const productInfo = await callRobloxApiJson({
-        subdomain: 'apis',
-        endpoint: `/game-passes/v1/game-passes/${passId}/product-info`,
-    }).catch(() => null);
+    const [productInfo, isOwned] = await Promise.all([
+        callRobloxApiJson({
+            subdomain: 'apis',
+            endpoint: `/game-passes/v1/game-passes/${passId}/product-info`,
+        }).catch(() => null),
+        fetchIsOwned(passId),
+    ]);
 
     if (!productInfo) return null;
 
@@ -32,6 +47,7 @@ async function fetchPass(passId) {
         isForSale: productInfo.IsForSale ?? false,
         productId: productInfo?.ProductId,
         iconId: productInfo.IconImageAssetId,
+        isOwned,
         creator: {
             id: productInfo.Creator?.CreatorTargetId ?? 0,
             name: productInfo.Creator?.Name ?? ts('privateGames.unknown'),
@@ -108,7 +124,7 @@ function render(data, place, passId) {
           ? `<button id="rovalra-gp-buy" type="button" class="PurchaseButton" style="${buyStyle}" disabled>${ts('privateGames.passes.buy')}</button>`
           : `<button type="button" class="PurchaseButton" style="${buyStyle}" disabled>${ts('privateGames.passes.offSale')}</button>`;
 
-    const priceInfo = !isForSale && !isOwned
+    const priceInfo = !isForSale
         ? `<span class="text-label">${ts('privateGames.passes.offSale')}</span>`
         : `<div class="icon-text-wrapper clearfix icon-robux-price-container" style="display:inline-flex;align-items:center;gap:4px;">
                 <span id="rovalra-gp-robux-icon"></span>
