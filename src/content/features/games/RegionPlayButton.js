@@ -111,6 +111,10 @@ function injectCustomCSS() {
         }
         ${targetContainerIdSelector} .stacked-play-button-primary > .random-server-button {
             order: 6 !important;
+            margin-left: ${NEW_BUTTON_MARGIN_LEFT}px !important;
+        }
+        ${targetContainerIdSelector}:has(> .random-server-button) {
+            column-gap: ${NEW_BUTTON_MARGIN_LEFT}px !important;
         }
         ${targetContainerIdSelector}:has(> .random-server-button) > .${ROVALRA_BUTTON_CLASS} {
             flex: 0 0 auto !important;
