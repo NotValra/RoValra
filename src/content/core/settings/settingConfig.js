@@ -3764,23 +3764,14 @@ export const SETTINGS_CONFIG = {
                 },
             },
             cursorBuddyEnabled: {
-                label: 'Cursor Buddy',
+                label: 'Cursor Buddy (oneko)',
                 description: [
-                    'A cute little buddy follows your cursor around Roblox.',
+                    'A cute little buddy follows your cursor around Roblox. Based off of oneko - https://github.com/adryd325/oneko.js',
                 ],
                 type: 'checkbox',
                 default: false,
                 contributors: ['476449201'],
                 childSettings: {
-                    cursorBuddyCompanion: {
-                        label: 'Buddy',
-                        type: 'select',
-                        options: [
-                            { label: 'Oneko', value: 'cat' },
-                            { label: 'Kitten', value: 'kitten' },
-                        ],
-                        default: 'cat',
-                    },
                     cursorBuddySize: {
                         label: 'Size',
                         description: 'Choose how big your buddy looks.',

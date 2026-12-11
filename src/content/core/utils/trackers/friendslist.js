@@ -32,6 +32,7 @@ export const FRIEND_REQUEST_ORIGIN_SOURCE_TYPES = Object.freeze({
     PhoneContactImporter: 8,
     OffNetworkFriendLink: 9,
     FriendRecommendations: 10,
+    // UserCommunities: IDFK THE ID HELP ME PLEASE GAH
 });
 
 export function getFriendRequestOriginTextFromSourceType(originSourceType) {
@@ -43,7 +44,7 @@ export function getFriendRequestOriginTextFromSourceType(originSourceType) {
 export function getFriendRequestOriginText(originId) {
     const fromText = ts('friendsSince.originFrom');
     switch (originId) {
-        // Thanks to RoSeal
+        // Thanks to RoSeal (Partly, some isnt from roseal)
         case 1: // PLAYER_SEARCH
             return `${fromText} ${ts('friendsSince.originSearch')}`;
         case 2: // IN_GAME

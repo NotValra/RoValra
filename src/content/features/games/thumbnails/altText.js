@@ -16,7 +16,7 @@ export async function init() {
             const btn = createButton('ALT', 'secondary', {
                 classList: ['rovalra-thumbnail-alt-btn'],
             });
-            addTooltip(btn, alt, { position: 'top' });
+            addTooltip(btn, alt, { position: 'top', pinOnClick: true });
             item.appendChild(btn);
         },
         { multiple: true },

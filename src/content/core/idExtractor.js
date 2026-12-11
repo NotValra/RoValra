@@ -3,16 +3,16 @@ export function getPlaceIdFromUrl(url = window.location.href) {
     try {
         const urlObj = new URL(url, window.location.origin);
 
-        const queryPlaceId = urlObj.searchParams.get('PlaceId');
-        if (queryPlaceId) {
-            return queryPlaceId;
-        }
-
         const match = urlObj.pathname.match(
             /^(?:\/[a-z]{2}(?:-[a-z]{2})?)?\/(?:games|catalog|bundles|hidden-catalog|looks|library|game-pass|private-games)\/(\d+)/i,
         );
         if (match && match[1]) {
             return match[1];
+        }
+
+        const queryPlaceId = urlObj.searchParams.get('PlaceId');
+        if (queryPlaceId && /^\d+$/.test(queryPlaceId)) {
+            return queryPlaceId;
         }
     } catch (e) {
         console.warn('RoValra: URL parsing failed', e);

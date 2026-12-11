@@ -124,10 +124,11 @@ function initProfileAboutDialogObserver(userId) {
     profileDialogObserver = observeElement(
         'div[role="dialog"]',
         async (dialog) => {
-            const heading = dialog.querySelector('h2');
+            const heading = dialog.querySelector(
+                '.group-description-dialog-body-header',
+            );
             if (
                 heading &&
-                heading.textContent === 'About' &&
                 Date.now() - lastMoreButtonClickTime < 1500
             ) {
                 const verification = await getVerification(userId);
