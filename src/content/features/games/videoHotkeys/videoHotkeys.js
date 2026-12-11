@@ -59,17 +59,22 @@ function getPlayerButtons(wrapper) {
     // The progress bar is also a slider; the volume slider comes last.
     const slider = [...wrapper.querySelectorAll(SLIDER_SELECTOR)].pop();
     const buttons = [...wrapper.querySelectorAll(ICON_BUTTON_SELECTOR)];
-    const muteButton = slider
-        ? buttons.find((button) => button.parentElement?.contains(slider))
-        : null;
-    if (!muteButton) return {};
-    // A flat controls row would make the play button match too.
-    if (
-        buttons.filter((b) => muteButton.parentElement.contains(b)).length !== 1
-    )
-        return {};
 
-    const volumeControl = muteButton.parentElement;
+    // The volume control is the smallest ancestor of the volume slider that
+    // holds exactly one button: the mute button.
+    let volumeControl = null;
+    for (
+        let el = slider?.parentElement;
+        el && el !== wrapper;
+        el = el.parentElement
+    ) {
+        const inside = buttons.filter((button) => el.contains(button));
+        if (inside.length === 1) volumeControl = el;
+        if (inside.length) break;
+    }
+    if (!volumeControl) return {};
+    const muteButton = buttons.find((button) => volumeControl.contains(button));
+
     const others = buttons.filter((button) => !volumeControl.contains(button));
     const isBefore = (button) =>
         !!(

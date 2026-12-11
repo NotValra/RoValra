@@ -1,7 +1,8 @@
 .rovalra-video-fullscreen-icon {
     display: block;
-    width: 24px;
-    height: 24px;
+    // Same size as the icons in Roblox's small IconButtons.
+    width: 20px;
+    height: 20px;
     background-color: currentColor;
     -webkit-mask: var(--rovalra-video-fullscreen-icon) center / contain
         no-repeat;
