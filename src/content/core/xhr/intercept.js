@@ -73,6 +73,9 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
     const homeExtraSortSources = new Map();
     const homeExtraSortKeys = new Set();
     let homeKnownSorts = [];
+    // Sorts removed by the hidden layout, kept so they can be restored live when
+    // the user unhides them (a fresh fetch would bring them back on its own).
+    const homeHiddenSortCache = new Map();
     let homeLayoutReady = false;
     let homeLayoutReadyPromise = null;
     let resolveHomeLayoutReady = null;
@@ -579,8 +582,21 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                     homeLayoutHidden.includes(key) &&
                     !currentKeys.has(key) &&
                     !homeExtraSortKeys.has(key)
-                )
+                ) {
                     data.sorts.push(sort);
+                    currentKeys.add(key);
+                }
+            }
+            // Re-add categories that were hidden earlier and are now visible again.
+            for (const [key, sort] of homeHiddenSortCache) {
+                if (
+                    !homeLayoutHidden.includes(key) &&
+                    !currentKeys.has(key) &&
+                    !homeExtraSortKeys.has(key)
+                ) {
+                    data.sorts.push(sort);
+                    currentKeys.add(key);
+                }
             }
             addHomeExtraSorts(data);
             reorderHomeSorts(data);
@@ -1187,11 +1203,17 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
 
         const hiddenKeys = new Set(homeLayoutHidden.map(String));
         const previousLength = data.sorts.length;
-        data.sorts = data.sorts.filter(
-            (sort) =>
-                isFriendCarouselSort(sort) ||
-                !hiddenKeys.has(getHomeSortKey(sort)),
-        );
+        data.sorts = data.sorts.filter((sort) => {
+            if (isFriendCarouselSort(sort)) return true;
+
+            const key = getHomeSortKey(sort);
+            if (hiddenKeys.has(key)) {
+                homeHiddenSortCache.set(key, sort);
+                return false;
+            }
+
+            return true;
+        });
 
         return data.sorts.length !== previousLength;
     }
