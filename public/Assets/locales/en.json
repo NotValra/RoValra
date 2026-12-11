@@ -588,6 +588,12 @@
         "title": "Mutual Friends ({{count}})",
         "empty": "You have no mutual friends with this user."
     },
+    "mutualGroups": {
+        "pill_one": "{{count}} Mutual Community",
+        "pill_other": "{{count}} Mutual Communities",
+        "tooltip": "Communities you're both in",
+        "tag": "Mutual"
+    },
     "trustedFriends": {
         "pendingConnection": "Pending Trusted Friend",
         "pendingRequest": "Trusted Friend Request Pending",

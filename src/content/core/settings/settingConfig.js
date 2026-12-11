@@ -1307,6 +1307,16 @@ export const SETTINGS_CONFIG = {
                 default: true,
                 contributors: ['2020751790'],
             },
+            mutualGroupsEnabled: {
+                label: 'Mutual Communities',
+                description: [
+                    'Shows how many communities you have in common with a user on their profile.',
+                    'Click it to jump to their communities, where the ones you share are marked.',
+                ],
+                type: 'checkbox',
+                default: true,
+                contributors: ['127238'],
+            },
             followsYouEnabled: {
                 label: 'Follows You Indicator',
                 description:
