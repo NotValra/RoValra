@@ -10,7 +10,6 @@ import { createSquareButton } from '../../core/ui/profile/header/squarebutton.js
 import { createScrollButtons } from '../../core/ui/general/scrollButtons.js';
 import { createButton } from '../../core/ui/buttons.js';
 import DOMPurify from 'dompurify';
-import { safeHtml } from '../../core/packages/dompurify';
 import { createOverlay } from '../../core/ui/overlay.js';
 import { createItemCard } from '../../core/ui/items/items.js';
 import { t } from '../../core/locale/i18n.js';
@@ -316,7 +315,7 @@ export function init() {
                     return Math.max(1, itemsPerRow * rowsPerPage);
                 };
 
-                itemsContainer.innerHTML = safeHtml(
+                itemsContainer.innerHTML = DOMPurify.sanitize(
                     `<p style="color: var(--rovalra-secondary-text-color); font-style: italic; text-align: center;">${await t('userOutfits.loadingItems')}</p>`,
                 ); //Verified
                 itemsContainer.style.display = 'flex';
@@ -441,7 +440,7 @@ export function init() {
                     }
 
                     if (!assets || assets.length === 0) {
-                        itemsContainer.innerHTML = safeHtml(
+                        itemsContainer.innerHTML = DOMPurify.sanitize(
                             `<p style="font-style: italic; text-align: center;">${await t('userOutfits.noItems')}</p>`,
                         ); //Verified
                         itemsContainer.style.display = 'block';
