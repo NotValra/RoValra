@@ -28,8 +28,6 @@ const DEFAULT_LOCALE = {
     button: 'Layout',
     edit: 'Edit',
     settingsTitle: 'Category Settings',
-    visibility: 'Visibility',
-    visibilityDescription: 'Choose whether this category appears on Home.',
     accurateContinue: 'Accurate Continue',
     accurateContinueDescription:
         'Sort Continue by when you last played each game.',
@@ -107,8 +105,6 @@ async function loadLocale() {
             button: await t('homeLayout.button'),
             edit: await t('homeLayout.edit'),
             settingsTitle: await t('homeLayout.settingsTitle'),
-            visibility: await t('homeLayout.visibility'),
-            visibilityDescription: await t('homeLayout.visibilityDescription'),
             accurateContinue: await translateOrDefault(
                 'homeLayout.accurateContinue',
                 DEFAULT_LOCALE.accurateContinue,
@@ -345,10 +341,14 @@ function getOrderedCategories() {
     return ordered;
 }
 
-function saveOrderFromList(listElement, onSaved) {
-    const order = Array.from(
+function getOrderFromList(listElement) {
+    return Array.from(
         listElement.querySelectorAll('.rovalra-home-layout-item'),
     ).map((item) => item.dataset.categoryKey);
+}
+
+function saveOrderFromList(listElement, onSaved) {
+    const order = getOrderFromList(listElement);
 
     chrome.storage.local.set({ [ORDER_STORAGE_KEY]: order }, () => {
         publishHomeLayoutState(order);
@@ -409,6 +409,36 @@ function isCategoryHidden(categoryKey) {
     return hiddenCategoryKeys.includes(String(categoryKey));
 }
 
+function setIconButtonAsset(button, assetName) {
+    const icon = button.querySelector('.rovalra-home-layout-icon');
+    if (icon) icon.innerHTML = decodeSvgAsset(assetName); // verified
+}
+
+function toggleCategoryVisibility(category, button) {
+    const item = button.closest('.rovalra-home-layout-item');
+    const nextHidden = !item?.classList.contains(
+        'rovalra-home-layout-item-hidden',
+    );
+
+    item?.classList.toggle('rovalra-home-layout-item-hidden', nextHidden);
+    setIconButtonAsset(button, nextHidden ? 'visibilityOff' : 'visibility');
+
+    const label = nextHidden ? locale.show : locale.hide;
+    button.title = label;
+    button.setAttribute('aria-label', label);
+
+    const nextHiddenKeys = Array.from(
+        document.querySelectorAll('.rovalra-home-layout-item'),
+    )
+        .filter((element) =>
+            element.classList.contains('rovalra-home-layout-item-hidden'),
+        )
+        .map((element) => element.dataset.categoryKey)
+        .filter(Boolean);
+
+    saveHiddenCategoryKeys(nextHiddenKeys);
+}
+
 function createCategorySettingRow({ title, description, control }) {
     const row = document.createElement('div');
     row.className = 'rovalra-home-layout-setting-row';
@@ -430,9 +460,13 @@ function createCategorySettingRow({ title, description, control }) {
     return row;
 }
 
+function hasCategorySettings(category) {
+    return isContinueCategory(category);
+}
+
 async function openCategorySettingsOverlay(category) {
-    const categoryKey = String(category.key);
-    let isHidden = isCategoryHidden(categoryKey);
+    if (!hasCategorySettings(category)) return;
+
     let accurateContinueEnabled = await getStoredValue(
         ACCURATE_CONTINUE_STORAGE_KEY,
         false,
@@ -446,14 +480,6 @@ async function openCategorySettingsOverlay(category) {
     title.className = 'rovalra-home-layout-settings-category';
     title.textContent = category.topic;
 
-    const toggleButton = createButton('', 'secondary', {
-        onClick: () => {
-            isHidden = !isHidden;
-            updateState();
-        },
-    });
-    toggleButton.classList.add('rovalra-home-layout-setting-control');
-
     const accurateContinueToggleButton = createButton('', 'secondary', {
         onClick: () => {
             accurateContinueEnabled = !accurateContinueEnabled;
@@ -465,8 +491,6 @@ async function openCategorySettingsOverlay(category) {
     );
 
     const updateState = () => {
-        toggleButton.textContent = isHidden ? locale.show : locale.hide;
-        toggleButton.setAttribute('aria-pressed', String(!isHidden));
         accurateContinueToggleButton.textContent = accurateContinueEnabled
             ? locale.disable
             : locale.enable;
@@ -474,55 +498,28 @@ async function openCategorySettingsOverlay(category) {
             'aria-pressed',
             String(accurateContinueEnabled),
         );
-        container.classList.toggle('is-hidden-category', isHidden);
     };
 
     const settingsList = document.createElement('div');
     settingsList.className = 'rovalra-home-layout-settings-list';
     settingsList.appendChild(
         createCategorySettingRow({
-            title: locale.visibility,
-            description: locale.visibilityDescription,
-            control: toggleButton,
+            title: locale.accurateContinue,
+            description: locale.accurateContinueDescription,
+            control: accurateContinueToggleButton,
         }),
     );
-    if (isContinueCategory(category)) {
-        settingsList.appendChild(
-            createCategorySettingRow({
-                title: locale.accurateContinue,
-                description: locale.accurateContinueDescription,
-                control: accurateContinueToggleButton,
-            }),
-        );
-    }
 
     updateState();
     container.append(title, settingsList);
 
     const saveButton = createButton(locale.save, 'primary', {
         onClick: () => {
-            const nextHiddenKeys = new Set(hiddenCategoryKeys.map(String));
-            if (isHidden) {
-                nextHiddenKeys.add(categoryKey);
-            } else {
-                nextHiddenKeys.delete(categoryKey);
-            }
-
-            const saveVisibility = () =>
-                new Promise((resolve) =>
-                    saveHiddenCategoryKeys([...nextHiddenKeys], resolve),
-                );
-
-            const saveAccurateContinue = isContinueCategory(category)
-                ? handleSaveSettings(
-                      ACCURATE_CONTINUE_STORAGE_KEY,
-                      accurateContinueEnabled === true,
-                  )
-                : Promise.resolve();
-
-            Promise.all([saveVisibility(), saveAccurateContinue]).then(() => {
+            handleSaveSettings(
+                ACCURATE_CONTINUE_STORAGE_KEY,
+                accurateContinueEnabled === true,
+            ).then(() => {
                 overlayHandle?.close();
-                reloadHomeIfNeeded();
             });
         },
     });
@@ -560,13 +557,23 @@ function createHomeLayoutItem(category) {
     const actions = document.createElement('span');
     actions.className = 'rovalra-home-layout-actions';
     if (!isFriendCarouselCategory(category)) {
-        actions.appendChild(
-            createIconButton({
-                assetName: 'edit',
-                label: locale.edit,
-                onClick: () => openCategorySettingsOverlay(category),
-            }),
-        );
+        if (hasCategorySettings(category)) {
+            actions.appendChild(
+                createIconButton({
+                    assetName: 'edit',
+                    label: locale.edit,
+                    onClick: () => openCategorySettingsOverlay(category),
+                }),
+            );
+        }
+
+        const isHidden = isCategoryHidden(category.key);
+        const eyeButton = createIconButton({
+            assetName: isHidden ? 'visibilityOff' : 'visibility',
+            label: isHidden ? locale.show : locale.hide,
+            onClick: () => toggleCategoryVisibility(category, eyeButton),
+        });
+        actions.appendChild(eyeButton);
     }
 
     item.append(handle, text, actions);
@@ -795,6 +802,7 @@ function hideDropIndicator() {
 
 function onMouseUp(event) {
     const wasActive = dragState.active;
+    const list = dragState.list;
 
     document.removeEventListener('mousemove', onMouseMove);
     document.removeEventListener('mouseup', onMouseUp);
@@ -806,6 +814,7 @@ function onMouseUp(event) {
 
     if (wasActive) {
         finalizeDrop(event.clientY);
+        if (list) publishHomeLayoutState(getOrderFromList(list));
     }
 
     cleanupDragState();
@@ -880,7 +889,6 @@ function openHomeLayoutOverlay() {
     let overlayHandle = null;
 
     const resetButton = createButton(locale.reset, 'secondary', {
-        disabled: !savedOrder.length && !hiddenCategoryKeys.length,
         onClick: () => {
             chrome.storage.local.remove(
                 [ORDER_STORAGE_KEY, HIDDEN_STORAGE_KEY],
@@ -900,7 +908,6 @@ function openHomeLayoutOverlay() {
 
             saveOrderFromList(list, () => {
                 overlayHandle?.close();
-                reloadHomeIfNeeded();
             });
         },
     });

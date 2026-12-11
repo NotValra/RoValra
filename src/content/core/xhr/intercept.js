@@ -510,6 +510,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                 JSON.stringify(homeLayoutHidden),
             );
         } catch {}
+        refreshHomeExtraSorts();
     });
 
     document.addEventListener('rovalra-home-extra-sorts', (e) => {
