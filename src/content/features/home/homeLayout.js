@@ -22,7 +22,7 @@ const LAST_SEEN_UPDATE_INTERVAL_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_LOCALE = {
     untitled: 'Untitled',
     empty: 'Open or refresh Home once so RoValra can learn the current categories.',
-    reset: 'Reset',
+    reset: 'Reset to default',
     save: 'Save',
     overlayTitle: 'Home Layout',
     button: 'Layout',
@@ -199,11 +199,6 @@ function isContinueCategory(category) {
         category?.topicId === CONTINUE_TOPIC_ID &&
         category?.treatmentType !== 'Sdui'
     );
-}
-
-function reloadHomeIfNeeded() {
-    if (document.querySelector('[data-testid="home-sdui-page"]')) return;
-    window.location.reload();
 }
 
 function getStoredValue(key, defaultValue) {
@@ -891,11 +886,15 @@ function openHomeLayoutOverlay() {
     const resetButton = createButton(locale.reset, 'secondary', {
         onClick: () => {
             chrome.storage.local.remove(
-                [ORDER_STORAGE_KEY, HIDDEN_STORAGE_KEY],
+                [
+                    ORDER_STORAGE_KEY,
+                    HIDDEN_STORAGE_KEY,
+                    CATEGORIES_STORAGE_KEY,
+                ],
                 () => {
                     publishHomeLayoutState([], []);
                     overlayHandle?.close();
-                    reloadHomeIfNeeded();
+                    window.location.reload();
                 },
             );
         },

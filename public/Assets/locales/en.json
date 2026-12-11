@@ -457,7 +457,7 @@
     "homeLayout": {
         "untitled": "Untitled",
         "empty": "RoValra was unable to find the layout, refresh and try again.",
-        "reset": "Reset",
+        "reset": "Reset to default",
         "save": "Save",
         "overlayTitle": "Home Layout",
         "button": "Customize Layout",
