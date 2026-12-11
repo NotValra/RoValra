@@ -64,6 +64,7 @@ jobs:
                   refresh-token: ${{ secrets.REFRESH_TOKEN }}
 
             - name: Upload to Firefox Add-ons
+              if: github.event_name == 'push'
               uses: wdzeng/firefox-addon@v1
               with:
                   addon-guid: '{7f4e2a91-6c83-4d15-9b72-a0e5f3c8146d}'
