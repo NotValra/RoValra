@@ -89,6 +89,26 @@ function placeItem(entry, navbar) {
     }
 }
 
+function applyNotification(entry, count) {
+    entry.notificationCount = count;
+    if (!entry.button) return;
+
+    const wrap = entry.button.querySelector('.rbx-menu-item') ?? entry.button;
+    wrap.classList.add('relative');
+    wrap.querySelector('.foundation-web-status-indicator')?.remove();
+
+    const num = Number(count);
+    if (!count || (Number.isFinite(num) && num <= 0)) return;
+
+    const badge = document.createElement('span');
+    badge.className =
+        'foundation-web-status-indicator inline-flex justify-center items-center radius-circle min-width-400 height-400 text-label-small bg-system-emphasis content-[var(--dark-mode-content-emphasis)] absolute top-[0] right-[0] [transform:translate(25%,-25%)]';
+    badge.title = String(count);
+    badge.textContent =
+        Number.isFinite(num) && num > 99 ? '99+' : String(count);
+    wrap.appendChild(badge);
+}
+
 /**
  * Creates a new button in the navbar. The button is kept in the navbar until
  * removeNavbarButton is called, even if the site re-renders the navbar.
@@ -98,6 +118,7 @@ function placeItem(entry, navbar) {
  * @param {string} [options.iconData] - The icon element string for the icon.
  * @param {string} [options.tooltipText] - The tooltip text for the button.
  * @param {function(HTMLElement): void} [options.onClick] - The callback to run when the button is clicked. The button element is passed as an argument.
+ * @param {number|string|null} [options.notificationCount] - Optional notification count or label to show as a badge.
  * @returns {Promise<HTMLElement|null>} A promise that resolves with the button element when it's created, or null.
  */
 export function createNavbarButton(options) {
@@ -105,6 +126,7 @@ export function createNavbarButton(options) {
         id,
         insertAfter,
         navbarSelector = 'ul.navbar-right.rbx-navbar-icon-group',
+        notificationCount = null,
     } = options;
 
     const existing = navbarButtons.get(id);
@@ -113,6 +135,7 @@ export function createNavbarButton(options) {
     const entry = {
         id,
         insertAfter,
+        notificationCount,
         li: null,
         button: null,
         destroyed: false,
@@ -141,6 +164,9 @@ export function createNavbarButton(options) {
                     }
                     entry.li = built.li;
                     entry.button = built.button;
+                    if (entry.notificationCount) {
+                        applyNotification(entry, entry.notificationCount);
+                    }
                 }
 
                 placeItem(entry, navbar);
@@ -162,6 +188,12 @@ export function createNavbarButton(options) {
     });
 
     return entry.ready;
+}
+
+export function setNavbarButtonNotification(id, count) {
+    const entry = navbarButtons.get(id);
+    if (!entry || entry.destroyed) return;
+    applyNotification(entry, count);
 }
 
 export function removeNavbarButton(id) {

@@ -90,11 +90,23 @@ $roblox-left-nav-breakpoint: 768px;
     }
 
     nav li > a > span:not(:first-of-type),
+    nav li > a > div:not([role='presentation']),
     nav li > button > span:not(:first-of-type),
+    nav li:has(> a) > button,
     .roseal-left-nav-item .nav-item-text,
     .foundation-web-badge,
     .roseal-events-nav {
         display: none !important;
+    }
+
+    nav li > a > span:first-of-type:has(.thumbnail-2d-container),
+    nav li > a .thumbnail-2d-container {
+        width: 48px !important;
+        height: 48px !important;
+    }
+
+    nav li:first-child:has(> button) {
+        padding-right: 0 !important;
     }
 
     nav li > a > span:first-of-type,
@@ -161,8 +173,17 @@ $roblox-left-nav-breakpoint: 768px;
     min-height: 100%;
 }
 
-.left-nav[data-rovalra-sidebar-layout-active='true'] nav li:first-child > a {
+.left-nav[data-rovalra-sidebar-layout-active='true'] nav li:first-child:not(:has(> button)) > a {
     padding-right: 52px;
+}
+
+.left-nav[data-rovalra-sidebar-layout-active='true'] nav li:first-child:has(> button) {
+    padding-right: 40px;
+    gap: 4px;
+
+    > a {
+        gap: 8px;
+    }
 }
 
 .left-nav[data-rovalra-sidebar-collapsed='true'][data-rovalra-sidebar-layout-active='true']:not(

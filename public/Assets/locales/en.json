@@ -293,7 +293,8 @@
         "settingsInstruction": "Click the <strong>gear icon</strong> in the Roblox header, and then click on \"RoValra Settings\".",
         "imageAlt": "A guide showing where to find the RoValra settings button on the Roblox website.",
         "description": "RoValra is a forever free Roblox extension trying to provide quality of life to everyone!",
-        "gotIt": "Got It!"
+        "gotIt": "Got It!",
+        "agreement": "When using RoValra you agree to our privacy policy and terms of use"
     },
     "catalogDependencies": {
         "scan": "Scan Dependencies",
@@ -967,7 +968,8 @@
         "ownedSince": "Owned since",
         "copyOf": "{{index}} of {{count}}",
         "unknown": "Couldn't find when you got this item.",
-        "error": "Couldn't load ownership info."
+        "error": "Couldn't load ownership info.",
+        "plus": "Roblox Plus exclusive items are unable to fetch ownership info."
     },
     "improvedAttributes": {
         "label": "Attributes",
@@ -1284,6 +1286,7 @@
         },
         "ui": {
             "common": {
+                "back": "Back to Roblox Settings",
                 "cancel": "Cancel",
                 "okay": "Okay",
                 "ok": "OK",
@@ -1554,11 +1557,18 @@
         "remove": "Remove account",
         "addCurrent": "Add this account",
         "addAnother": "Add another account",
+        "signOut": "Sign out",
         "noAccounts": "No accounts saved yet. Add this account to get started.",
         "permissionNeeded": "The account switcher needs the cookies permission to save and switch accounts.",
         "grantPermission": "Grant permission",
         "expired": "That account's session has expired. Remove it and add it again by logging in.",
         "switchFailed": "Something went wrong, please try again."
+    },
+    "friendsNav": {
+        "tooltip": "Friends"
+    },
+    "messagesNav": {
+        "tooltip": "Messages"
     },
     "privacyToggles": {
         "nav": {
@@ -1605,7 +1615,7 @@
     },
     "cloudPlay": {
         "title": "Cloud Play",
-        "subtitle": "Stream a Roblox experience from Roblox's cloud servers right in your browser. THIS IS CURRENTLY EXPERIMENTAL AND IS ENABLED BY ROVALRA",
+        "subtitle": "Stream a Roblox experience from Roblox's cloud servers right in your browser. THIS IS CURRENTLY EXPERIMENTAL AND IS ENABLED BY ROVALRA. Your cookie is technically sent to a server controlled by Roblox, RoValra is unable to read the cookie but the Roblox server hosting the cloud play is. If you dont trust that DO NOT USE THIS FEATURE!",
         "notes": {
             "experimental": "Roblox cloud gaming is still being worked on, so expect bugs. YOU MAY BE LOGGED OUT AFTER USING THIS DUE TO IT BEING EXPERIMENTAL",
             "keyboard": "Keyboard controls are limited for now.",
@@ -1880,6 +1890,26 @@
         "message": "<p style=\"margin: 0 0 10px; line-height: 1.5;\">BTRoblox was detected. It may interfere with Roblox’s purchase flow. If you have trouble purchasing, try disabling BTRoblox temporarily and reload the page.</p><p style=\"margin: 0; line-height: 1.5; font-weight: 700;\">Please disable BTRoblox, reload this page, and then try your purchase again.</p>",
         "continue": "Continue anyway"
     },
+    "aiDisclosure": {
+        "label": "Might contain AI generated content",
+        "tooltip": "Humans have verified that this game contains AI generated content. We only count assets, meshes, models and images. Keep in mind this warning is not a confirmation of AI usage and may be wrong. In that case report it to us.",
+        "reviewer": {
+            "heading": "AI Content",
+            "location": "Where:",
+            "reasoning": "Reviewer note:"
+        },
+        "report": {
+            "button": "Report AI",
+            "title": "Report AI generated assets",
+            "intro": "Your report will be reviewed by a human before a notice is added to this game.",
+            "counts": "Only AI generated assets, meshes, models and images inside the game qualify.",
+            "excluded": "Anything else, such as AI written code or text, does not qualify.",
+            "certain": "Only report this game if you are sure it contains AI generated assets. Do not report it based on a guess.",
+            "confirm": "I'm sure, report",
+            "success": "Report sent for review.",
+            "error": "Failed to send the report. Please try again later."
+        }
+    },
     "botDetector": {
         "tooltip": "Bots are accounts running automated scripts to farm items. A single user can sometimes run 50+ bots. Keep in mind that this is not a fault of the game developers. This information can be inaccurate if an experience is mainly played by new Roblox accounts.",
         "lotsOfBots": "<span style=\"color: var(--rovalra-main-text-color)\">{{gameName}}</span> has a lot of bots",
@@ -2027,6 +2057,9 @@
         "removeFavorite": "Remove from Favorites",
         "downloadMesh": "Download .mesh",
         "downloadObj": "Download .obj",
+        "downloadApng": "Download .apng",
+        "downloadGif": "Download .gif",
+        "downloadJson": "Download .json",
         "explorer": {
             "button": "Explorer",
             "title": "Explorer",
@@ -2876,6 +2909,15 @@
             "savedColor": "{{hex}}, right click to remove",
             "applyFailed": "Could not update your body colors. Try again in a moment."
         },
+        "bodyCategories": {
+            "eyebrows": "Eyebrows (Asset)",
+            "eyelashes": "Eyelashes (Asset)",
+            "moodAnimation": "Mood Animations",
+            "dynamicHeads": "Dynamic Heads (Asset)",
+            "body": "Body",
+            "bodyParts": "Body Parts",
+            "head": "Head"
+        },
         "advanced": {
             "button": "Advanced",
             "title": "Advanced Editor",
@@ -2926,15 +2968,19 @@
                     "Avatar": "Customize full body thumbnail",
                     "AvatarHeadShot": "Customize headshot thumbnail"
                 },
-                "hint": "Switch between Full Body and Headshot under the preview to edit each thumbnail. Full Body is previewed live; Headshot shows your real Roblox headshot, which updates once Roblox has regenerated it after each change.",
-                "emote": "Emote",
-                "emotePlaceholder": "Set an emote by asset ID",
-                "removeEmote": "Remove emote",
-                "noEmotes": "You don't own any emotes.",
+                "hint": "Switch between Full Body and Headshot under the preview to edit each thumbnail. The preview shows your real Roblox thumbnail, which updates once Roblox has regenerated it after each change.",
+                "emote": "Pose",
+                "emotePlaceholder": "Set an emote or idle animation by asset ID",
+                "emotes": "Emotes",
+                "idleAnimations": "Idle animations",
+                "removeEmote": "Remove pose",
+                "noEmotes": "You don't own any emotes or idle animations.",
                 "fieldOfViewDeg": "Field of view",
                 "yRotDeg": "Rotation",
                 "distanceScale": "Distance",
+                "distanceFixed": "Roblox always uses 100% distance for full body thumbnails.",
                 "reset": "Reset thumbnail",
+                "resetLegacy": "Reset to legacy position",
                 "updating": "Waiting for Roblox to update the thumbnail..."
             },
             "errors": {
@@ -2945,7 +2991,7 @@
                 "invalidAssetId": "Enter a valid asset ID.",
                 "assetNotFound": "Could not find that item.",
                 "notOwned": "You don't own this item.",
-                "notEmote": "That item is not an emote.",
+                "notEmote": "That item is not an emote or idle animation.",
                 "invalidAssets": "Roblox didn't allow these items: {{names}}",
                 "add": "Could not add the item. Try again in a moment.",
                 "remove": "Could not remove the item. Try again in a moment.",

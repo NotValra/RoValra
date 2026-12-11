@@ -254,6 +254,28 @@ export async function init() {
         return updatedMap;
     };
 
+    const updateSubplaceDescription = async (placeId) => {
+        try {
+            const response = await callRobloxApi({
+                subdomain: 'economy',
+                endpoint: `/v2/assets/${placeId}/details`,
+                method: 'GET',
+            });
+            if (!response.ok) return;
+
+            const { Description } = await response.json();
+            if (!Description?.trim()) return;
+
+            observeElement('.game-description', (el) => {
+                if (getPlaceIdFromUrl() === placeId) {
+                    el.textContent = Description;
+                }
+            });
+        } catch (e) {
+            console.warn('RoValra: Failed to fetch subplace description', e);
+        }
+    };
+
     const checkAndDisplaySubplaceBanner = async (universeId, placeId) => {
         try {
             const universeDetails = await fetchUniverseDetails(universeId);
@@ -262,6 +284,7 @@ export async function init() {
                 universeDetails.rootPlaceId &&
                 universeDetails.rootPlaceId.toString() !== placeId
             ) {
+                updateSubplaceDescription(placeId);
                 const rootPlaceName =
                     universeDetails.name ||
                     (await t('subplaces.banner.mainExperience'));

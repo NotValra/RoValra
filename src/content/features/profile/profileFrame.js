@@ -107,6 +107,26 @@ function ensurePositioned(element) {
     }
 }
 
+function isolateMount(mount) {
+    const count = Number(mount.dataset.rovalraFrameMounts || 0);
+    if (count === 0) {
+        mount.dataset.rovalraFramePrevIsolation = mount.style.isolation;
+        mount.style.isolation = 'isolate';
+    }
+    mount.dataset.rovalraFrameMounts = String(count + 1);
+}
+
+function releaseMount(mount) {
+    const count = Number(mount.dataset.rovalraFrameMounts || 0) - 1;
+    if (count > 0) {
+        mount.dataset.rovalraFrameMounts = String(count);
+        return;
+    }
+    mount.style.isolation = mount.dataset.rovalraFramePrevIsolation || '';
+    delete mount.dataset.rovalraFrameMounts;
+    delete mount.dataset.rovalraFramePrevIsolation;
+}
+
 function syncFrameGeometry(holder) {
     const state = frameStates.get(holder);
     if (!state || !state.frame.isConnected) return;
@@ -140,6 +160,7 @@ function removeFrame(holder) {
     if (state) {
         for (const handle of state.resizeHandles) handle.unobserve();
         state.frame.remove();
+        releaseMount(state.mount);
         frameStates.delete(holder);
     }
 
@@ -184,6 +205,7 @@ export function applyFrameToHolder(holder, frameLink, options = {}) {
 
     const mount = options.mountDirectly ? holder : findFrameMount(holder);
     ensurePositioned(mount);
+    isolateMount(mount);
     mount.appendChild(frame);
 
     const state = { frame, mount, resizeHandles: [] };

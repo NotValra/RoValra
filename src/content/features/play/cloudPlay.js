@@ -207,7 +207,7 @@ async function requestServerOffer({ sdp, placeId, device }) {
 
     const response = await callRobloxApi({
         subdomain: 'apis',
-        endpoint: '/stratus/offer',
+        endpoint: '/stratus/connect',
         method: 'POST',
         noCache: true,
         body: {
