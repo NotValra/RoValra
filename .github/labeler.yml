@@ -1,0 +1,27 @@
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: ['**/*.md', 'docs/**']
+
+translations:
+  - changed-files:
+      - any-glob-to-any-file: ['_locales/**', 'public/Assets/locales/**']
+
+styles:
+  - changed-files:
+      - any-glob-to-any-file: ['src/css/**']
+
+background:
+  - changed-files:
+      - any-glob-to-any-file: ['src/background/**']
+
+firefox:
+  - changed-files:
+      - any-glob-to-any-file: ['src/firefox/**', 'scripts/build-firefox.js']
+
+ci:
+  - changed-files:
+      - any-glob-to-any-file: ['.github/workflows/**', '.github/*.yml']
+
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file: ['package.json', 'package-lock.json']
