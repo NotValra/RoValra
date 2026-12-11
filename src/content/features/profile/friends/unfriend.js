@@ -124,18 +124,25 @@ async function showConfirmationOverlay() {
 
         const thumbnail = thumbnails.get(Number(friendId));
         if (thumbnail) {
+            const thumbHolder = document.createElement('div');
+            Object.assign(thumbHolder.style, {
+                width: '48px',
+                height: '48px',
+                borderRadius: '50%',
+                flexShrink: '0',
+            });
             const thumbElement = createThumbnailElement(
                 thumbnail,
                 displayName,
                 '',
                 {
-                    width: '48px',
-                    height: '48px',
+                    width: '100%',
+                    height: '100%',
                     borderRadius: '50%',
-                    flexShrink: '0',
                 },
             );
-            friendItem.appendChild(thumbElement);
+            thumbHolder.appendChild(thumbElement);
+            friendItem.appendChild(thumbHolder);
         }
 
         const infoContainer = document.createElement('div');
