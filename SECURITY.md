@@ -9,8 +9,7 @@ Only the **latest** release of RoValra gets security fixes. That's the version o
 
 Instead:
 
-1. Report it privately using [GitHub's private vulnerability reporting](https://github.com/NotValra/RoValra/security/advisories/new).
-2. If that doesn't work, DM maintainer in the [Discord](https://discord.gg/GHd5cSKJRk) and ask for a **private way** to send the details. Don't post the details in a public channel!!!
+  - DM maintainer (@Valra) in the [Discord](https://discord.gg/GHd5cSKJRk) and ask for a **private way** to send the details. Don't post the details in a public channel!!!
 
 A good report has:
 
