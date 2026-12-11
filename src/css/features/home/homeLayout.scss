@@ -266,12 +266,12 @@
     height: auto !important;
     grid-auto-flow: column !important;
     grid-template-columns: none !important;
-    grid-template-rows: auto !important;
+    grid-template-rows: var(--rovalra-hl-row-height, auto) !important;
     grid-auto-columns: calc(
         (100% - (var(--rovalra-hl-count, 5) - 1) * var(--rovalra-hl-gap, 16px)) /
             var(--rovalra-hl-count, 5)
     ) !important;
-    grid-auto-rows: auto !important;
+    grid-auto-rows: var(--rovalra-hl-row-height, auto) !important;
     justify-content: start !important;
     align-items: start !important;
     overflow-x: auto !important;
@@ -279,14 +279,16 @@
     overscroll-behavior-x: contain;
     scroll-behavior: smooth;
     scrollbar-width: none;
+    // Room for the hover frame to paint outside the row, while the negative
+    // margins keep the page's layout footprint unchanged (12px + 32px of
+    // padding, offset by -12px top and 4px bottom against the existing 36px
+    // margin).
+    padding: 12px 12px 32px !important;
+    margin: -12px -12px 4px !important;
 }
 
 .rovalra-home-layout-row-collapsed::-webkit-scrollbar {
     display: none;
-}
-
-.rovalra-home-layout-row-collapsed [data-testid='wide-game-tile'] .hover-metadata {
-    display: none !important;
 }
 
 .rovalra-home-layout-row-arrow {

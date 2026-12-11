@@ -69,6 +69,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
     let accurateContinueGames = [];
     let homeLayoutOrder = [];
     let homeLayoutHidden = [];
+    let homeLayoutShuffle = [];
     let homeExtraSorts = [];
     const homeExtraSortSources = new Map();
     const homeExtraSortKeys = new Set();
@@ -76,6 +77,10 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
     // Sorts removed by the hidden layout, kept so they can be restored live when
     // the user unhides them (a fresh fetch would bring them back on its own).
     const homeHiddenSortCache = new Map();
+    // Keeps duplicate categories (two Recommended For You rows share a topicId)
+    // on stable keys for the lifetime of the page.
+    const homeSortKeyCache = new WeakMap();
+    const shuffledHomeSortKeys = new Set();
     let homeLayoutReady = false;
     let homeLayoutReadyPromise = null;
     let resolveHomeLayoutReady = null;
@@ -473,6 +478,9 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
         homeLayoutHidden = JSON.parse(
             sessionStorage.getItem('rovalra_homeLayoutHidden') || '[]',
         );
+        homeLayoutShuffle = JSON.parse(
+            sessionStorage.getItem('rovalra_homeLayoutShuffle') || '[]',
+        );
     } catch {}
 
     document.addEventListener('rovalra-streamer-mode', (e) => {
@@ -498,6 +506,9 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
         homeLayoutHidden = Array.isArray(e.detail?.hidden)
             ? e.detail.hidden
             : [];
+        homeLayoutShuffle = Array.isArray(e.detail?.shuffle)
+            ? e.detail.shuffle
+            : [];
         homeLayoutReady = true;
         if (resolveHomeLayoutReady) {
             resolveHomeLayoutReady();
@@ -511,6 +522,10 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
             sessionStorage.setItem(
                 'rovalra_homeLayoutHidden',
                 JSON.stringify(homeLayoutHidden),
+            );
+            sessionStorage.setItem(
+                'rovalra_homeLayoutShuffle',
+                JSON.stringify(homeLayoutShuffle),
             );
         } catch {}
         refreshHomeExtraSorts();
@@ -575,9 +590,11 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                     Game: { ...current.contentMetadata?.Game },
                 },
             };
-            const currentKeys = new Set(data.sorts.map(getHomeSortKey));
+            const currentKeyMap = getHomeSortKeyMap(data.sorts);
+            const knownKeyMap = getHomeSortKeyMap(homeKnownSorts);
+            const currentKeys = new Set(currentKeyMap.values());
             for (const sort of homeKnownSorts) {
-                const key = getHomeSortKey(sort);
+                const key = knownKeyMap.get(sort);
                 if (
                     homeLayoutHidden.includes(key) &&
                     !currentKeys.has(key) &&
@@ -585,6 +602,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                 ) {
                     data.sorts.push(sort);
                     currentKeys.add(key);
+                    currentKeyMap.set(sort, key);
                 }
             }
             // Re-add categories that were hidden earlier and are now visible again.
@@ -596,10 +614,12 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                 ) {
                     data.sorts.push(sort);
                     currentKeys.add(key);
+                    currentKeyMap.set(sort, key);
                 }
             }
             addHomeExtraSorts(data);
             reorderHomeSorts(data);
+            shuffleHomeSorts(data);
             dispatchHomeLayoutCategories(data);
             hideHomeSorts(data);
             return data;
@@ -929,6 +949,54 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
         return '';
     }
 
+    // Two rows can share a topicId (Roblox renders Recommended For You twice),
+    // so duplicates get an occurrence suffix: `topicId:100000000#2`. The
+    // WeakMap keeps a sort's suffix stable even after the row is reordered.
+    function getHomeSortKeyMap(sorts) {
+        const counts = new Map();
+        const keys = new Map();
+        for (const sort of sorts || []) {
+            const base = getHomeSortKey(sort);
+            if (!base) {
+                keys.set(sort, '');
+                continue;
+            }
+
+            const cached = homeSortKeyCache.get(sort);
+            if (cached) {
+                const suffix =
+                    cached === base
+                        ? 1
+                        : Number(cached.slice(base.length + 1)) || 1;
+                counts.set(base, Math.max(counts.get(base) || 0, suffix));
+                keys.set(sort, cached);
+                continue;
+            }
+
+            const occurrence = (counts.get(base) || 0) + 1;
+            counts.set(base, occurrence);
+            const key = occurrence === 1 ? base : `${base}#${occurrence}`;
+            homeSortKeyCache.set(sort, key);
+            keys.set(sort, key);
+        }
+        return keys;
+    }
+
+    function getHomeSortFirstUniverseId(sort) {
+        const game = sort?.games?.[0];
+        if (game?.universeId !== undefined && game?.universeId !== null) {
+            return Number(game.universeId) || null;
+        }
+        const recommendation = sort?.recommendationList?.[0];
+        if (
+            recommendation?.contentId !== undefined &&
+            recommendation?.contentId !== null
+        ) {
+            return Number(recommendation.contentId) || null;
+        }
+        return null;
+    }
+
     function isFriendCarouselSort(sort) {
         return (
             sort?.topicId === FRIEND_CAROUSEL_TOPIC_ID &&
@@ -982,18 +1050,26 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
         if (data?.pageType !== 'Home' || !Array.isArray(data.sorts)) return;
         homeKnownSorts = data.sorts;
 
+        const keyMap = getHomeSortKeyMap(data.sorts);
+        const titleCounts = new Map();
         const seenKeys = new Set();
         const categories = data.sorts
             .filter(canAdjustHomeSort)
-            .map((sort) => ({
-                key: getHomeSortKey(sort),
-                topic: sort?.topic || 'Untitled',
-                topicId: sort?.topicId ?? null,
-                treatmentType: sort?.treatmentType || '',
-            }))
+            .map((sort) => {
+                const topic = sort?.topic || 'Untitled';
+                const occurrence = (titleCounts.get(topic) || 0) + 1;
+                titleCounts.set(topic, occurrence);
+                return {
+                    key: keyMap.get(sort) || '',
+                    topic,
+                    label: occurrence === 1 ? topic : `${topic} (${occurrence})`,
+                    topicId: sort?.topicId ?? null,
+                    treatmentType: sort?.treatmentType || '',
+                    firstUniverseId: getHomeSortFirstUniverseId(sort),
+                };
+            })
             .filter((category) => {
                 if (!category.key || seenKeys.has(category.key)) return false;
-
                 seenKeys.add(category.key);
                 return true;
             });
@@ -1081,9 +1157,10 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
     }
 
     function getEffectiveHomeLayoutOrder(sorts) {
+        const keyMap = getHomeSortKeyMap(sorts);
         const order = homeLayoutOrder.map(String);
         const orderedKeys = new Set(order);
-        const sortKeys = new Set(sorts.map(getHomeSortKey));
+        const sortKeys = new Set(sorts.map((sort) => keyMap.get(sort)));
         const missingExtraKeys = homeExtraSorts
             .map(getHomeSortKey)
             .filter((key) => key && sortKeys.has(key) && !orderedKeys.has(key));
@@ -1092,7 +1169,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
 
         const eventTileIndex = findHomeEventTileIndex(sorts);
         const eventTileKey =
-            eventTileIndex === -1 ? '' : getHomeSortKey(sorts[eventTileIndex]);
+            eventTileIndex === -1 ? '' : keyMap.get(sorts[eventTileIndex]);
         const insertionIndex = eventTileKey ? order.indexOf(eventTileKey) : -1;
 
         if (insertionIndex === -1) return [...order, ...missingExtraKeys];
@@ -1114,6 +1191,7 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
             return false;
         }
 
+        const keyMap = getHomeSortKeyMap(data.sorts);
         const effectiveOrder = getEffectiveHomeLayoutOrder(data.sorts);
         const orderMap = new Map(
             effectiveOrder.map((key, index) => [String(key), index]),
@@ -1123,8 +1201,8 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
         );
 
         data.sorts.sort((a, b) => {
-            const aIndex = orderMap.get(getHomeSortKey(a));
-            const bIndex = orderMap.get(getHomeSortKey(b));
+            const aIndex = orderMap.get(keyMap.get(a));
+            const bIndex = orderMap.get(keyMap.get(b));
             const aHasOrder = aIndex !== undefined;
             const bHasOrder = bIndex !== undefined;
 
@@ -1201,12 +1279,13 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
             return false;
         }
 
+        const keyMap = getHomeSortKeyMap(data.sorts);
         const hiddenKeys = new Set(homeLayoutHidden.map(String));
         const previousLength = data.sorts.length;
         data.sorts = data.sorts.filter((sort) => {
             if (isFriendCarouselSort(sort)) return true;
 
-            const key = getHomeSortKey(sort);
+            const key = keyMap.get(sort);
             if (hiddenKeys.has(key)) {
                 homeHiddenSortCache.set(key, sort);
                 return false;
@@ -1216,6 +1295,72 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
         });
 
         return data.sorts.length !== previousLength;
+    }
+
+    function shuffleInPlace(list) {
+        for (let i = list.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [list[i], list[j]] = [list[j], list[i]];
+        }
+    }
+
+    function shuffleHomeSortEntries(sort) {
+        const recommendations = Array.isArray(sort?.recommendationList)
+            ? sort.recommendationList
+            : null;
+        const games = Array.isArray(sort?.games) ? sort.games : null;
+
+        if (
+            recommendations &&
+            games &&
+            recommendations.length === games.length &&
+            recommendations.length > 1
+        ) {
+            const indices = recommendations.map((_, index) => index);
+            shuffleInPlace(indices);
+            sort.recommendationList = indices.map((i) => recommendations[i]);
+            sort.games = indices.map((i) => games[i]);
+            return true;
+        }
+
+        if (recommendations && recommendations.length > 1) {
+            shuffleInPlace(recommendations);
+            return true;
+        }
+
+        if (games && games.length > 1) {
+            shuffleInPlace(games);
+            return true;
+        }
+
+        return false;
+    }
+
+    function shuffleHomeSorts(data) {
+        if (
+            !Array.isArray(homeLayoutShuffle) ||
+            !homeLayoutShuffle.length ||
+            data?.pageType !== 'Home' ||
+            !Array.isArray(data.sorts)
+        ) {
+            return false;
+        }
+
+        const shuffleKeys = new Set(homeLayoutShuffle.map(String));
+        const keyMap = getHomeSortKeyMap(data.sorts);
+        let changed = false;
+
+        for (const sort of data.sorts) {
+            const key = keyMap.get(sort);
+            if (!key || !shuffleKeys.has(key)) continue;
+            // Reshuffle once per page load, not on every response pass.
+            if (shuffledHomeSortKeys.has(key)) continue;
+
+            shuffledHomeSortKeys.add(key);
+            if (shuffleHomeSortEntries(sort)) changed = true;
+        }
+
+        return changed;
     }
 
     const SDUI_HOME_PAGE_SELECTOR = '[data-testid="home-sdui-page"]';
@@ -1320,24 +1465,42 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                 ? Math.min(1, entries.length)
                 : continueIndex + 1;
         entries.splice(insertionIndex, 0, ...extraEntries);
+
+        // Same occurrence suffixes as the legacy home so saved order, hidden
+        // and shuffle keys line up across both renderers.
+        const counts = new Map();
+        for (const entry of entries) {
+            if (!entry.key) continue;
+            const occurrence = (counts.get(entry.key) || 0) + 1;
+            counts.set(entry.key, occurrence);
+            if (occurrence > 1) entry.key = `${entry.key}#${occurrence}`;
+        }
         return entries;
     }
 
     function dispatchSduiHomeLayoutCategories(entries) {
         const seenKeys = new Set();
+        const titleCounts = new Map();
         const categories = [];
         for (const entry of entries) {
             if (!entry.key || seenKeys.has(entry.key)) continue;
             seenKeys.add(entry.key);
 
-            const topicId = Number(entry.key.split(':')[1]);
+            const topic = entry.topic || 'Untitled';
+            const occurrence = (titleCounts.get(topic) || 0) + 1;
+            titleCounts.set(topic, occurrence);
+            const topicId = Number(
+                String(entry.key).split('#')[0].split(':')[1],
+            );
             categories.push({
                 key: entry.key,
-                topic: entry.topic,
+                topic,
+                label: occurrence === 1 ? topic : `${topic} (${occurrence})`,
                 topicId: Number.isFinite(topicId) ? topicId : null,
                 treatmentType: isSduiFriendsEntry(entry)
                     ? FRIEND_CAROUSEL_TREATMENT_TYPE
                     : 'Sdui',
+                firstUniverseId: null,
             });
         }
 
@@ -1796,13 +1959,15 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
             const data = await response.clone().json();
             const addedExtraSorts = addHomeExtraSorts(data);
             const accurateContinue = applyAccurateContinue(data);
+            const reorderedSorts = reorderHomeSorts(data);
+            const shuffledSorts = shuffleHomeSorts(data);
             dispatchHomeLayoutCategories(data);
             const hiddenSorts = hideHomeSorts(data);
-            const reorderedSorts = reorderHomeSorts(data);
             if (
                 !addedExtraSorts &&
                 !hiddenSorts &&
                 !reorderedSorts &&
+                !shuffledSorts &&
                 !accurateContinue
             ) {
                 return response;
@@ -2260,10 +2425,11 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                         const data = JSON.parse(original);
                         if (xhr._rovalra_home_layout) {
                             addHomeExtraSorts(data);
-                            dispatchHomeLayoutCategories(data);
-                            hideHomeSorts(data);
                             applyAccurateContinue(data);
                             reorderHomeSorts(data);
+                            shuffleHomeSorts(data);
+                            dispatchHomeLayoutCategories(data);
+                            hideHomeSorts(data);
                         }
                         if (xhr._rovalra_account_settings_ui) {
                             if (freeRobloxPlusThemesEnabled) {

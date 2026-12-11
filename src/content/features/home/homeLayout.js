@@ -16,14 +16,25 @@ const ORDER_STORAGE_KEY = 'rovalra_home_layout_order';
 const CATEGORIES_STORAGE_KEY = 'rovalra_home_layout_categories';
 const HIDDEN_STORAGE_KEY = 'rovalra_home_layout_hidden';
 const COLLAPSED_STORAGE_KEY = 'rovalra_home_layout_collapsed';
+const SHUFFLE_STORAGE_KEY = 'rovalra_home_layout_shuffle';
 const ORDER_SESSION_KEY = 'rovalra_homeLayoutOrder';
 const HIDDEN_SESSION_KEY = 'rovalra_homeLayoutHidden';
+const SHUFFLE_SESSION_KEY = 'rovalra_homeLayoutShuffle';
 const HOLD_THRESHOLD = 200;
 const MOVE_THRESHOLD = 5;
 const FRIEND_CAROUSEL_TOPIC_ID = 600000000;
 const FRIEND_CAROUSEL_TREATMENT_TYPE = 'FriendCarousel';
 const CONTINUE_TOPIC_ID = 100000003;
 const RECOMMENDED_FOR_YOU_TOPIC_ID = 100000000;
+const UNDERRATED_GAMES_TOPIC_ID = 10000013058;
+const STANDOUT_GAMES_TOPIC_ID = 100000008;
+const FAVORITES_TOPIC_ID = 100000001;
+const SHUFFLE_TOPIC_IDS = new Set([
+    RECOMMENDED_FOR_YOU_TOPIC_ID,
+    UNDERRATED_GAMES_TOPIC_ID,
+    STANDOUT_GAMES_TOPIC_ID,
+    FAVORITES_TOPIC_ID,
+]);
 const ACCURATE_CONTINUE_STORAGE_KEY = 'AccurateContinueEnabled';
 const CATEGORY_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 const LAST_SEEN_UPDATE_INTERVAL_MS = 24 * 60 * 60 * 1000;
@@ -52,6 +63,8 @@ const DEFAULT_LOCALE = {
     collapseRow: 'Collapse to one row',
     collapseRowDescription:
         'Show one row of games with left and right scroll buttons.',
+    shuffle: 'Shuffle',
+    shuffleDescription: 'Randomly reorder this section each time Home loads.',
     enable: 'Enable',
     disable: 'Disable',
     scrollLeft: 'Scroll left',
@@ -64,6 +77,7 @@ let categories = [];
 let savedOrder = [];
 let hiddenCategoryKeys = [];
 let collapsedCategoryKeys = [];
+let shuffledCategoryKeys = [];
 let initialized = false;
 let observersInitialized = false;
 let homeLayoutButtonEnabled = true;
@@ -89,13 +103,18 @@ let dragState = {
 function publishHomeLayoutState(
     order = savedOrder,
     hiddenKeys = hiddenCategoryKeys,
+    shuffleKeys = shuffledCategoryKeys,
 ) {
     const normalizedOrder = Array.isArray(order) ? order.map(String) : [];
     const normalizedHiddenKeys = Array.isArray(hiddenKeys)
         ? hiddenKeys.map(String)
         : [];
+    const normalizedShuffleKeys = Array.isArray(shuffleKeys)
+        ? shuffleKeys.map(String)
+        : [];
     savedOrder = normalizedOrder;
     hiddenCategoryKeys = normalizedHiddenKeys;
+    shuffledCategoryKeys = normalizedShuffleKeys;
 
     try {
         sessionStorage.setItem(
@@ -106,6 +125,10 @@ function publishHomeLayoutState(
             HIDDEN_SESSION_KEY,
             JSON.stringify(normalizedHiddenKeys),
         );
+        sessionStorage.setItem(
+            SHUFFLE_SESSION_KEY,
+            JSON.stringify(normalizedShuffleKeys),
+        );
     } catch {}
 
     document.dispatchEvent(
@@ -113,6 +136,7 @@ function publishHomeLayoutState(
             detail: {
                 order: normalizedOrder,
                 hidden: normalizedHiddenKeys,
+                shuffle: normalizedShuffleKeys,
             },
         }),
     );
@@ -149,6 +173,14 @@ async function loadLocale() {
             collapseRowDescription: await translateOrDefault(
                 'homeLayout.collapseRowDescription',
                 DEFAULT_LOCALE.collapseRowDescription,
+            ),
+            shuffle: await translateOrDefault(
+                'homeLayout.shuffle',
+                DEFAULT_LOCALE.shuffle,
+            ),
+            shuffleDescription: await translateOrDefault(
+                'homeLayout.shuffleDescription',
+                DEFAULT_LOCALE.shuffleDescription,
             ),
             scrollLeft: await translateOrDefault(
                 'homeLayout.scrollLeft',
@@ -224,8 +256,12 @@ function createNormalizedCategory(category) {
     return {
         key: String(category.key),
         topic: category.topic || locale.untitled,
+        label: category.label || '',
         topicId: category.topicId ?? null,
         treatmentType: category.treatmentType || '',
+        firstUniverseId: Number.isFinite(category.firstUniverseId)
+            ? category.firstUniverseId
+            : null,
         lastSeen: Number.isFinite(category.lastSeen)
             ? category.lastSeen
             : Date.now(),
@@ -264,29 +300,117 @@ function saveCollapsedCategoryKeys(nextKeys, onSaved) {
     );
 }
 
+function normalizeShuffleCategoryKeys(keys) {
+    if (!Array.isArray(keys)) return [];
+    return [...new Set(keys.map(String).filter(Boolean))];
+}
+
+function saveShuffleCategoryKeys(nextKeys, onSaved) {
+    const normalizedShuffleKeys = normalizeShuffleCategoryKeys(nextKeys);
+
+    chrome.storage.local.set(
+        { [SHUFFLE_STORAGE_KEY]: normalizedShuffleKeys },
+        () => {
+            shuffledCategoryKeys = normalizedShuffleKeys;
+            publishHomeLayoutState();
+            if (typeof onSaved === 'function') onSaved();
+        },
+    );
+}
+
+function getCategoryLabel(category) {
+    return category?.label || category?.topic || locale.untitled;
+}
+
 function getSectionTitle(section) {
     return (
         section?.querySelector(GRID_TITLE_SELECTOR)?.textContent?.trim() || ''
     );
 }
 
+function getSectionFirstUniverseId(section) {
+    const tile = section?.querySelector('[data-testid="wide-game-tile"]');
+    if (!tile) return null;
+
+    if (/^\d+$/.test(tile.id || '')) return Number(tile.id);
+
+    const href = tile.querySelector('a')?.getAttribute('href') || '';
+    const match = href.match(/[?&]universeId=(\d+)/);
+    return match ? Number(match[1]) : null;
+}
+
 function isRecommendedForYouCategory(category) {
     const key = String(category?.key || '');
-    if (key === `topicId:${RECOMMENDED_FOR_YOU_TOPIC_ID}`) return true;
+    const baseKey = `topicId:${RECOMMENDED_FOR_YOU_TOPIC_ID}`;
+    if (key === baseKey || key.startsWith(`${baseKey}#`)) return true;
     if (Number(category?.topicId) === RECOMMENDED_FOR_YOU_TOPIC_ID) return true;
     return String(category?.topic || '').trim() === 'Recommended For You';
 }
 
-function getSectionsForCategory(category) {
-    const topic = String(category?.topic || '').trim();
-    if (!topic) return [];
+function canShuffleCategory(category) {
+    return SHUFFLE_TOPIC_IDS.has(Number(category?.topicId));
+}
 
-    return [...document.querySelectorAll(GRID_SECTION_SELECTOR)].filter(
-        (section) => getSectionTitle(section) === topic,
-    );
+// Duplicate rows (two Recommended For You sections) share a title, so match
+// sections to categories by their first game id when possible and fall back to
+// title occurrence order.
+function buildSectionCategoryMap() {
+    const map = new Map();
+    const sections = [...document.querySelectorAll(GRID_SECTION_SELECTOR)];
+    const unclaimed = new Set(sections);
+
+    const takeSection = (category, section) => {
+        map.set(section, category);
+        unclaimed.delete(section);
+    };
+
+    const unmatched = [];
+    for (const category of categories) {
+        const firstUniverseId = Number.isFinite(category?.firstUniverseId)
+            ? category.firstUniverseId
+            : null;
+        const section = firstUniverseId
+            ? [...unclaimed].find(
+                  (candidate) =>
+                      getSectionFirstUniverseId(candidate) === firstUniverseId,
+              )
+            : null;
+
+        if (section) {
+            takeSection(category, section);
+        } else {
+            unmatched.push(category);
+        }
+    }
+
+    const sectionsByTitle = new Map();
+    for (const section of unclaimed) {
+        const title = getSectionTitle(section);
+        if (!title) continue;
+        if (!sectionsByTitle.has(title)) sectionsByTitle.set(title, []);
+        sectionsByTitle.get(title).push(section);
+    }
+
+    for (const category of unmatched) {
+        const title = String(category.topic || '').trim();
+        const section = sectionsByTitle.get(title)?.shift();
+        if (section) takeSection(category, section);
+    }
+
+    return map;
+}
+
+function getSectionsForCategory(category) {
+    const map = buildSectionCategoryMap();
+    return [...map.entries()]
+        .filter(([, mapped]) => mapped.key === category.key)
+        .map(([section]) => section);
 }
 
 function getSectionCategory(section) {
+    const mapped = buildSectionCategoryMap().get(section);
+    if (mapped) return mapped;
+
     const title = getSectionTitle(section);
     if (!title) return null;
 
@@ -335,10 +459,40 @@ function syncGridMetrics(grid) {
     grid.style.setProperty('--rovalra-hl-gap', columnGap);
 }
 
+// Pin the row to the tile's resting height so Roblox's hover expansion
+// (padding, extra metadata) paints over the row instead of resizing it.
+function syncRowHeight(grid, collapsed) {
+    if (!collapsed) {
+        grid.style.removeProperty('--rovalra-hl-row-height');
+        return;
+    }
+
+    const tile = grid.querySelector('[data-testid="wide-game-tile"]');
+    if (
+        !tile ||
+        tile.matches(':hover') ||
+        tile.classList.contains('focused') ||
+        tile.getAnimations().length > 0
+    ) {
+        return;
+    }
+
+    const height = tile.getBoundingClientRect().height;
+    if (height > 0) {
+        grid.style.setProperty('--rovalra-hl-row-height', `${height}px`);
+    }
+}
+
 function positionRowArrows(section, grid) {
     const gridRect = grid.getBoundingClientRect();
     const sectionRect = section.getBoundingClientRect();
-    const top = gridRect.top - sectionRect.top + gridRect.height / 2;
+    const computed = getComputedStyle(grid);
+    const paddingTop = parseFloat(computed.paddingTop) || 0;
+    const paddingBottom = parseFloat(computed.paddingBottom) || 0;
+    const rowHeight =
+        parseFloat(grid.style.getPropertyValue('--rovalra-hl-row-height')) ||
+        gridRect.height - paddingTop - paddingBottom;
+    const top = gridRect.top - sectionRect.top + paddingTop + rowHeight / 2;
 
     section
         .querySelectorAll(`:scope > .${ROW_ARROW_CLASS}`)
@@ -366,8 +520,27 @@ function pageSectionGrid(section, direction) {
     const grid = getSectionGrid(section);
     if (!grid) return;
 
-    const page = Math.max(1, Math.round(grid.clientWidth * 0.8));
-    grid.scrollBy({ left: direction * page, behavior: 'smooth' });
+    const computed = getComputedStyle(grid);
+    const count = Math.max(
+        1,
+        parseInt(computed.getPropertyValue('--items-per-row').trim(), 10) || 5,
+    );
+    const gap = parseFloat(computed.columnGap) || 0;
+    const padding =
+        parseFloat(computed.paddingLeft) + parseFloat(computed.paddingRight);
+    const contentWidth = grid.clientWidth - (padding || 0);
+    const pitch = (contentWidth + gap) / count;
+    if (!Number.isFinite(pitch) || pitch <= 0) {
+        const page = Math.max(1, Math.round(grid.clientWidth * 0.8));
+        grid.scrollBy({ left: direction * page, behavior: 'smooth' });
+        return;
+    }
+
+    // Always land on a tile boundary so repeated clicks can't drift the row
+    // out of alignment, even when a click interrupts an animation.
+    const index = Math.round(grid.scrollLeft / pitch);
+    const target = Math.max(0, (index + direction * count) * pitch);
+    grid.scrollTo({ left: target, behavior: 'smooth' });
 }
 
 function createRowArrowButtons(section) {
@@ -506,12 +679,14 @@ function applySectionState(section) {
         removeRowArrows(section);
         grid.style.removeProperty('--rovalra-hl-count');
         grid.style.removeProperty('--rovalra-hl-gap');
+        syncRowHeight(grid, false);
         return;
     }
 
     registerSectionObservers(section);
     registerGridObservers(section, grid);
     syncGridMetrics(grid);
+    syncRowHeight(grid, true);
     ensureRowArrows(section);
     positionRowArrows(section, grid);
     updateRowArrows(section, grid);
@@ -566,14 +741,25 @@ function pruneLayoutStateToCategories(nextCategories) {
     const nextCollapsedKeys = collapsedCategoryKeys.filter((key) =>
         activeKeys.has(String(key)),
     );
+    const nextShuffleKeys = shuffledCategoryKeys.filter((key) =>
+        activeKeys.has(String(key)),
+    );
     const orderChanged = nextOrder.length !== savedOrder.length;
     const hiddenChanged = nextHiddenKeys.length !== hiddenCategoryKeys.length;
     const collapsedChanged =
         nextCollapsedKeys.length !== collapsedCategoryKeys.length;
+    const shuffleChanged = nextShuffleKeys.length !== shuffledCategoryKeys.length;
 
-    if (!orderChanged && !hiddenChanged && !collapsedChanged) return false;
+    if (
+        !orderChanged &&
+        !hiddenChanged &&
+        !collapsedChanged &&
+        !shuffleChanged
+    ) {
+        return false;
+    }
 
-    publishHomeLayoutState(nextOrder, nextHiddenKeys);
+    publishHomeLayoutState(nextOrder, nextHiddenKeys, nextShuffleKeys);
 
     const updates = {};
     if (orderChanged) updates[ORDER_STORAGE_KEY] = nextOrder;
@@ -581,6 +767,10 @@ function pruneLayoutStateToCategories(nextCategories) {
     if (collapsedChanged) {
         updates[COLLAPSED_STORAGE_KEY] = nextCollapsedKeys;
         collapsedCategoryKeys = nextCollapsedKeys;
+    }
+    if (shuffleChanged) {
+        updates[SHUFFLE_STORAGE_KEY] = nextShuffleKeys;
+        shuffledCategoryKeys = nextShuffleKeys;
     }
     chrome.storage.local.set(updates);
     return true;
@@ -786,7 +976,9 @@ function createCategorySettingRow({ title, description, control }) {
 
 function hasCategorySettings(category) {
     return (
-        isContinueCategory(category) || categorySupportsRowCollapse(category)
+        isContinueCategory(category) ||
+        canShuffleCategory(category) ||
+        categorySupportsRowCollapse(category)
     );
 }
 
@@ -796,11 +988,14 @@ async function openCategorySettingsOverlay(category) {
     const categoryKey = String(category.key);
     const supportsAccurateContinue = isContinueCategory(category);
     const supportsCollapse = categorySupportsRowCollapse(category);
+    const supportsShuffle = canShuffleCategory(category);
 
     let accurateContinueEnabled = supportsAccurateContinue
         ? await getStoredValue(ACCURATE_CONTINUE_STORAGE_KEY, false)
         : false;
     let collapseEnabled = supportsCollapse && isCategoryCollapsed(category);
+    let shuffleEnabled =
+        supportsShuffle && shuffledCategoryKeys.includes(categoryKey);
     let overlayHandle = null;
 
     const container = document.createElement('div');
@@ -808,7 +1003,7 @@ async function openCategorySettingsOverlay(category) {
 
     const title = document.createElement('div');
     title.className = 'rovalra-home-layout-settings-category';
-    title.textContent = category.topic;
+    title.textContent = getCategoryLabel(category);
 
     const settingsList = document.createElement('div');
     settingsList.className = 'rovalra-home-layout-settings-list';
@@ -878,6 +1073,36 @@ async function openCategorySettingsOverlay(category) {
         );
     }
 
+    if (supportsShuffle) {
+        const shuffleToggleButton = createButton('', 'secondary', {
+            onClick: () => {
+                shuffleEnabled = !shuffleEnabled;
+                updateState();
+            },
+        });
+        shuffleToggleButton.classList.add(
+            'rovalra-home-layout-setting-control',
+        );
+
+        stateUpdaters.push(() => {
+            shuffleToggleButton.textContent = shuffleEnabled
+                ? locale.disable
+                : locale.enable;
+            shuffleToggleButton.setAttribute(
+                'aria-pressed',
+                String(shuffleEnabled),
+            );
+        });
+
+        settingsList.appendChild(
+            createCategorySettingRow({
+                title: locale.shuffle,
+                description: locale.shuffleDescription,
+                control: shuffleToggleButton,
+            }),
+        );
+    }
+
     updateState();
     container.append(title, settingsList);
 
@@ -886,12 +1111,21 @@ async function openCategorySettingsOverlay(category) {
             const nextCollapsedKeys = new Set(
                 collapsedCategoryKeys.map(String),
             );
+            const nextShuffleKeys = new Set(shuffledCategoryKeys.map(String));
 
             if (supportsCollapse) {
                 if (collapseEnabled) {
                     nextCollapsedKeys.add(categoryKey);
                 } else {
                     nextCollapsedKeys.delete(categoryKey);
+                }
+            }
+
+            if (supportsShuffle) {
+                if (shuffleEnabled) {
+                    nextShuffleKeys.add(categoryKey);
+                } else {
+                    nextShuffleKeys.delete(categoryKey);
                 }
             }
 
@@ -903,7 +1137,16 @@ async function openCategorySettingsOverlay(category) {
                 : Promise.resolve();
 
             saveAccurateContinue
-                .then(() => saveCollapsedCategoryKeys([...nextCollapsedKeys]))
+                .then(() =>
+                    supportsCollapse
+                        ? saveCollapsedCategoryKeys([...nextCollapsedKeys])
+                        : undefined,
+                )
+                .then(() =>
+                    supportsShuffle
+                        ? saveShuffleCategoryKeys([...nextShuffleKeys])
+                        : undefined,
+                )
                 .then(() => {
                     overlayHandle?.close();
                 });
@@ -934,7 +1177,7 @@ function createHomeLayoutItem(category) {
 
     const label = document.createElement('span');
     label.className = 'rovalra-home-layout-label';
-    label.textContent = category.topic;
+    label.textContent = getCategoryLabel(category);
 
     const text = document.createElement('span');
     text.className = 'rovalra-home-layout-text';
@@ -1282,10 +1525,12 @@ function openHomeLayoutOverlay() {
                     HIDDEN_STORAGE_KEY,
                     CATEGORIES_STORAGE_KEY,
                     COLLAPSED_STORAGE_KEY,
+                    SHUFFLE_STORAGE_KEY,
                 ],
                 () => {
                     collapsedCategoryKeys = [];
-                    publishHomeLayoutState([], []);
+                    shuffledCategoryKeys = [];
+                    publishHomeLayoutState([], [], []);
                     overlayHandle?.close();
                     window.location.reload();
                 },
@@ -1388,6 +1633,7 @@ function hydrateFromStorage() {
                 [CATEGORIES_STORAGE_KEY]: [],
                 [HIDDEN_STORAGE_KEY]: [],
                 [COLLAPSED_STORAGE_KEY]: [],
+                [SHUFFLE_STORAGE_KEY]: [],
             },
             (data) => {
                 const compacted = compactCategoriesByKey(
@@ -1397,6 +1643,9 @@ function hydrateFromStorage() {
                 collapsedCategoryKeys = normalizeCollapsedCategoryKeys(
                     data[COLLAPSED_STORAGE_KEY],
                 );
+                shuffledCategoryKeys = normalizeShuffleCategoryKeys(
+                    data[SHUFFLE_STORAGE_KEY],
+                );
                 if (compacted.changed) {
                     chrome.storage.local.set({
                         [CATEGORIES_STORAGE_KEY]: categories,
@@ -1405,6 +1654,7 @@ function hydrateFromStorage() {
                 publishHomeLayoutState(
                     data[ORDER_STORAGE_KEY],
                     data[HIDDEN_STORAGE_KEY],
+                    data[SHUFFLE_STORAGE_KEY],
                 );
                 applyCollapsedCategories();
                 resolve();
@@ -1457,6 +1707,13 @@ export async function init() {
                     changes[COLLAPSED_STORAGE_KEY].newValue,
                 );
                 applyCollapsedCategories();
+            }
+
+            if (changes[SHUFFLE_STORAGE_KEY]) {
+                shuffledCategoryKeys = normalizeShuffleCategoryKeys(
+                    changes[SHUFFLE_STORAGE_KEY].newValue,
+                );
+                publishHomeLayoutState();
             }
 
             if (changes[CATEGORIES_STORAGE_KEY]) {
