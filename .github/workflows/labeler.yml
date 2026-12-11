@@ -3,13 +3,68 @@ name: Label PRs
 on:
   pull_request_target:
     types: [opened, synchronize, reopened]
+  issue_comment:
+    types: [created]
 
 permissions:
   contents: read
   pull-requests: write
+  issues: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.issue.number || github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
-  label:
+  label-files:
+    if: github.event_name == 'pull_request_target'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/labeler@v6
+      - uses: actions/labeler@v5
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          sync-labels: true
+          dot: true
+
+  detect-duplicates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const event = context.eventName;
+            const repo = context.repo;
+            
+            if (event === 'issue_comment' && context.payload.issue.pull_request) {
+              if (/duplicate of #\d+/i.test(context.payload.comment.body)) {
+                await github.rest.issues.addLabels({
+                  owner: repo.owner,
+                  repo: repo.repo,
+                  issue_number: context.payload.issue.number,
+                  labels: ['duplicate']
+                });
+              }
+            } else if (event === 'pull_request_target') {
+              const current = context.payload.pull_request;
+              const { data: prs } = await github.rest.pulls.list({
+                owner: repo.owner,
+                repo: repo.repo,
+                state: 'open'
+              });
+              
+              const isDuplicate = prs.some(pr => 
+                pr.number !== current.number && 
+                (pr.title.trim().toLowerCase() === current.title.trim().toLowerCase() || 
+                 pr.head.label === current.head.label)
+              );
+              
+              if (isDuplicate) {
+                await github.rest.issues.addLabels({
+                  owner: repo.owner,
+                  repo: repo.repo,
+                  issue_number: current.number,
+                  labels: ['duplicate']
+                });
+              }
+            }
