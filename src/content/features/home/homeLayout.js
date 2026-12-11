@@ -23,6 +23,7 @@ const MOVE_THRESHOLD = 5;
 const FRIEND_CAROUSEL_TOPIC_ID = 600000000;
 const FRIEND_CAROUSEL_TREATMENT_TYPE = 'FriendCarousel';
 const CONTINUE_TOPIC_ID = 100000003;
+const RECOMMENDED_FOR_YOU_TOPIC_ID = 100000000;
 const ACCURATE_CONTINUE_STORAGE_KEY = 'AccurateContinueEnabled';
 const CATEGORY_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 const LAST_SEEN_UPDATE_INTERVAL_MS = 24 * 60 * 60 * 1000;
@@ -269,6 +270,13 @@ function getSectionTitle(section) {
     );
 }
 
+function isRecommendedForYouCategory(category) {
+    const key = String(category?.key || '');
+    if (key === `topicId:${RECOMMENDED_FOR_YOU_TOPIC_ID}`) return true;
+    if (Number(category?.topicId) === RECOMMENDED_FOR_YOU_TOPIC_ID) return true;
+    return String(category?.topic || '').trim() === 'Recommended For You';
+}
+
 function getSectionsForCategory(category) {
     const topic = String(category?.topic || '').trim();
     if (!topic) return [];
@@ -290,6 +298,7 @@ function getSectionCategory(section) {
 }
 
 function categorySupportsRowCollapse(category) {
+    if (isRecommendedForYouCategory(category)) return true;
     return getSectionsForCategory(category).length > 0;
 }
 

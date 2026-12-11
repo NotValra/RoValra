@@ -285,6 +285,10 @@
     display: none;
 }
 
+.rovalra-home-layout-row-collapsed [data-testid='wide-game-tile'] .hover-metadata {
+    display: none !important;
+}
+
 .rovalra-home-layout-row-arrow {
     position: absolute;
     top: 0;
