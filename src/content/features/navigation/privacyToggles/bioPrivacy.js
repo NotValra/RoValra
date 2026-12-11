@@ -8,7 +8,7 @@ export default {
     name: 'bioPrivacy',
     settingAttached: 'privacyTogglesDropdownBioPrivacyEnabled',
     icon: {
-        icon: 'description',
+        icon: 'pencil-square',
         filled: true,
     },
     getInitialItems: async (accountSettings) => {

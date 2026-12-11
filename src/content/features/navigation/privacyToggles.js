@@ -144,7 +144,12 @@ async function addDropdown(navItem = currentNavItem) {
             },
         ],
         position: 'center',
+        maxHeight: 600,
     });
+    // Rows go into the scrollable list so the last toggle isn't clipped.
+    const menuList =
+        dropdownMenu.panel.querySelector('.flex-dropdown-menu') ||
+        dropdownMenu.panel;
 
     const accountSettingsRes = await callRobloxApi({
         subdomain: 'apis',
@@ -186,7 +191,7 @@ async function addDropdown(navItem = currentNavItem) {
     noTogglesEl.textContent = await t('privacyToggles.noTogglesEnabled');
     noTogglesEl.style.textAlign = 'center';
     noTogglesEl.style.padding = '10px';
-    dropdownMenu.panel.appendChild(noTogglesEl);
+    menuList.appendChild(noTogglesEl);
 
     for (const dropdown of DROPDOWNS) {
         const clonedBtn = btn.cloneNode(true);
@@ -305,12 +310,16 @@ async function addDropdown(navItem = currentNavItem) {
 
         changeToggleElements(dropdownEl, currentItems);
 
-        dropdownMenu.panel.append(div);
+        menuList.append(div);
     }
 
     btn.remove();
 
     checkNoToggles(noTogglesEl);
+
+    // The rows are added after the API calls finish, so if the menu was
+    // opened while loading it is wider now: clamp it back into the viewport.
+    dropdownMenu.reposition?.();
 }
 
 function cleanup() {
