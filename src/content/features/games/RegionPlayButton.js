@@ -109,6 +109,17 @@ function injectCustomCSS() {
             flex-direction: row !important;
             align-items: center !important;
         }
+        ${targetContainerIdSelector} .stacked-play-button-primary > .random-server-button {
+            order: 6 !important;
+        }
+        ${targetContainerIdSelector}:has(> .random-server-button) > .${ROVALRA_BUTTON_CLASS} {
+            flex: 0 0 auto !important;
+            margin-left: 0 !important;
+            order: 1 !important;
+        }
+        ${targetContainerIdSelector} > .random-server-button {
+            order: 2 !important;
+        }
     `;
 
     const style = document.createElement('style');
@@ -274,6 +285,12 @@ function addCustomButton(container) {
 function processContainer(container) {
     addCustomButton(container);
     reconcileButtons(container);
+
+    const primaryContainer = container.querySelector('.stacked-play-button-primary');
+    const roproButton = container.querySelector('button.random-server-button');
+    if (primaryContainer && roproButton && roproButton.parentElement !== primaryContainer) {
+        primaryContainer.appendChild(roproButton);
+    }
 
     const playButton = container.querySelector(playButtonSelector);
     const regionButton = container.querySelector('.' + ROVALRA_BUTTON_CLASS);
