@@ -7,7 +7,6 @@ const DESTROY_EVENT = 'rovalra:cursorBuddyDestroy';
 const STATE_KEY = 'rovalra_cursorBuddyState';
 const SETTING_KEYS = [
     'cursorBuddyEnabled',
-    'cursorBuddyCompanion',
     'cursorBuddySize',
     'cursorBuddyFollowSpeed',
 ];
@@ -18,12 +17,13 @@ let restoring = false;
 let revision = 0;
 let host;
 let destroyBuddy;
-let activeBuddy;
 let pendingState;
 
 function boundedNumber(value, fallback, min, max) {
     const number = Number(value);
-    return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback;
+    return Number.isFinite(number)
+        ? Math.min(max, Math.max(min, number))
+        : fallback;
 }
 
 function handleNavigation() {
@@ -63,7 +63,6 @@ function clearState() {
 function removeBuddy() {
     destroyBuddy?.();
     destroyBuddy = undefined;
-    activeBuddy = undefined;
     host?.remove();
     host = null;
 }
@@ -82,13 +81,10 @@ async function refresh() {
         }
         const options = {
             size: boundedNumber(settings.cursorBuddySize, 32, 24, 128),
-            speed: boundedNumber(settings.cursorBuddyFollowSpeed, 240, 40, 600) / 24,
+            speed:
+                boundedNumber(settings.cursorBuddyFollowSpeed, 240, 40, 600) /
+                24,
         };
-        const buddy = settings.cursorBuddyCompanion === 'kitten' ? 'kitten' : 'cat';
-        if (destroyBuddy && activeBuddy !== buddy) {
-            pendingState = destroyBuddy.getState();
-            removeBuddy();
-        }
         if (!destroyBuddy) {
             host = document.createElement('div');
             host.id = HOST_ID;
@@ -101,11 +97,10 @@ async function refresh() {
                 ...options,
                 initialState: pendingState,
                 image: chrome.runtime.getURL(
-                    `public/Assets/cursorBuddy/${buddy === 'kitten' ? 'kitten.png' : 'oneko.gif'}`,
+                    'public/Assets/cursorBuddy/oneko.gif',
                 ),
                 parent: host.attachShadow({ mode: 'closed' }),
             });
-            activeBuddy = buddy;
             pendingState = undefined;
         } else {
             destroyBuddy.updateOptions(options);
@@ -115,7 +110,10 @@ async function refresh() {
         if (token !== revision) return;
         restoring = false;
         removeBuddy();
-        console.warn('RoValra: Cursor Buddy settings could not be loaded.', error);
+        console.warn(
+            'RoValra: Cursor Buddy settings could not be loaded.',
+            error,
+        );
     }
 }
 

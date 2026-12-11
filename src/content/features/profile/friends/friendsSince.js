@@ -328,10 +328,11 @@ function initProfileAboutDialogObserver(friendData, settings) {
     profileDialogObserver = observeElement(
         'div[role="dialog"]',
         (dialog) => {
-            const h2 = dialog.querySelector('h2');
+            const heading = dialog.querySelector(
+                '.group-description-dialog-body-header',
+            );
             if (
-                h2 &&
-                h2.textContent === 'About' &&
+                heading &&
                 Date.now() - lastMoreButtonClickTime < 1500
             ) {
                 injectDialogStats(dialog, friendData, settings);

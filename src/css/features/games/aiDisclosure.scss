@@ -1,0 +1,62 @@
+.rovalra-ai-disclosure icon {
+    vertical-align: text-bottom;
+}
+
+#game-age-recommendation-details-container.rovalra-ai-disclosure-details-host {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    column-gap: 32px;
+    margin-bottom: 10px;
+
+    > *:not(.rovalra-ai-disclosure-details) {
+        display: flex;
+        flex-direction: column;
+    }
+
+    > * {
+        flex: 0 1 auto !important;
+        width: auto !important;
+        min-width: 0;
+        float: none !important;
+    }
+
+    .age-rating-details {
+        flex: 1 1 auto;
+        width: auto !important;
+        height: auto;
+        float: none !important;
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+    }
+
+    > .rovalra-ai-disclosure-details {
+        flex: 1 1 0 !important;
+        min-width: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}
+
+.rovalra-ai-disclosure-details icon {
+    vertical-align: text-bottom;
+}
+
+.rovalra-ai-disclosure-details-reasoning {
+    display: block;
+    font-size: 12px;
+}
+
+.rovalra-ai-report {
+    display: block;
+    clear: both;
+    margin-top: 12px;
+    padding: 0;
+    border: none;
+    background: none;
+
+    &:disabled {
+        opacity: 0.5;
+    }
+}

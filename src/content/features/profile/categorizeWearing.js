@@ -1,12 +1,13 @@
 import { observeElement } from '../../core/observer.js';
 import { getUserIdFromUrl } from '../../core/idExtractor.js';
-import { getAllCategories } from '../../core/utils/itemCategories.js';
 import { createItemCard } from '../../core/ui/items/items.js';
 import { createPillToggle } from '../../core/ui/general/pillToggle.js';
 import { createScrollButtons } from '../../core/ui/general/scrollButtons.js';
 import { safeHtml } from '../../core/packages/dompurify.js';
 import { ts } from '../../core/locale/i18n.js';
 import { getUserAvatar } from '../../core/apis/avatar.js';
+import { getAssetTypeName } from '../../core/utils/assetTypes.js';
+
 let totalPrice = 0;
 const processedBundleIds = new Set();
 let totalPriceElement = null;
@@ -23,18 +24,53 @@ function debounce(func, wait) {
     };
 }
 
-const CONSTANT_IDS = {
-    ANIMATIONS: [48, 50, 51, 52, 53, 54, 55],
-    EMOTES: [61],
-    BODY_PARTS: [17, 27, 28, 29, 30, 31, 78, 79],
+const PROFILE_BACKGROUND_TYPE_ID = 92;
+
+const WEARING_CATEGORY_TYPES = {
+    bodyParts: [
+        'Head',
+        'Face',
+        'Arms',
+        'Legs',
+        'Torso',
+        'RightArm',
+        'LeftArm',
+        'LeftLeg',
+        'RightLeg',
+        'MoodAnimation',
+        'DynamicHead',
+    ],
+    animations: [
+        'Animation',
+        'ClimbAnimation',
+        'DeathAnimation',
+        'FallAnimation',
+        'IdleAnimation',
+        'JumpAnimation',
+        'RunAnimation',
+        'SwimAnimation',
+        'WalkAnimation',
+        'PoseAnimation',
+    ],
+    emotes: ['EmoteAnimation'],
+    cosmetics: ['AvatarBackground', 'AvatarSpawnEffect'],
 };
 
-const ASSET_TYPE_IDS = {
-    WEARABLES: new Set(),
-    EMOTES: new Set(CONSTANT_IDS.EMOTES),
-    ANIMATIONS: new Set(CONSTANT_IDS.ANIMATIONS),
-    BODY_PARTS: new Set(CONSTANT_IDS.BODY_PARTS),
-};
+const normalizeTypeName = (name) =>
+    String(name ?? '')
+        .replace(/[^a-z0-9]/gi, '')
+        .toLowerCase();
+
+const WEARING_CATEGORY_BY_TYPE = new Map(
+    Object.entries(WEARING_CATEGORY_TYPES).flatMap(([category, names]) =>
+        names.map((name) => [normalizeTypeName(name), category]),
+    ),
+);
+
+function getWearingCategory(assetTypeId, assetTypeName = '') {
+    const name = getAssetTypeName(assetTypeId) ?? assetTypeName;
+    return WEARING_CATEGORY_BY_TYPE.get(normalizeTypeName(name)) ?? 'items';
+}
 
 let accessoriesGrid = null;
 let emotesGrid = null;
@@ -55,64 +91,6 @@ export function enableAllCategories() {
     isBodyPartsCategoryEnabled = true;
     isAnimationsCategoryEnabled = true;
     isEmotesCategoryEnabled = true;
-}
-
-export async function loadAssetTypeIds() {
-    try {
-        const allCategories = await getAllCategories();
-        allCategories.forEach((cat) => {
-            const catName = (cat.category || cat.name || '')
-                .replace(/\s+/g, '')
-                .toLowerCase();
-            if (catName.includes('animation')) {
-                if (cat.subcategories) {
-                    cat.subcategories.forEach((sub) => {
-                        const subName = sub.subcategory.toLowerCase();
-                        if (subName.includes('emote')) {
-                            sub.assetTypeIds?.forEach((id) =>
-                                ASSET_TYPE_IDS.EMOTES.add(id),
-                            );
-                        } else {
-                            sub.assetTypeIds?.forEach((id) =>
-                                ASSET_TYPE_IDS.ANIMATIONS.add(id),
-                            );
-                        }
-                    });
-                }
-                cat.assetTypeIds?.forEach((id) =>
-                    ASSET_TYPE_IDS.ANIMATIONS.add(id),
-                );
-            }
-            const isWearable = [
-                'accessories',
-                'clothing',
-                'classicclothing',
-                'bundles',
-            ].some((n) => catName.includes(n));
-            if (isWearable) {
-                cat.assetTypeIds?.forEach((id) =>
-                    ASSET_TYPE_IDS.WEARABLES.add(id),
-                );
-                cat.subcategories?.forEach((sub) => {
-                    sub.assetTypeIds?.forEach((id) =>
-                        ASSET_TYPE_IDS.WEARABLES.add(id),
-                    );
-                });
-            }
-            if (catName.includes('bodyparts')) {
-                cat.assetTypeIds?.forEach((id) =>
-                    ASSET_TYPE_IDS.BODY_PARTS.add(id),
-                );
-                cat.subcategories?.forEach((sub) => {
-                    sub.assetTypeIds?.forEach((id) =>
-                        ASSET_TYPE_IDS.BODY_PARTS.add(id),
-                    );
-                });
-            }
-        });
-    } catch (e) {
-        console.error('RoValra: Failed to load dynamic asset type IDs', e);
-    }
 }
 
 export const pendingItems = new Map();
@@ -192,7 +170,7 @@ export function recalculateTotalPrice() {
             return;
         }
 
-        if (ASSET_TYPE_IDS.EMOTES.has(info.assetType.id)) {
+        if (getWearingCategory(info.assetType.id) === 'emotes') {
             return;
         }
 
@@ -227,34 +205,29 @@ function updateScrollButtonStates(container, leftBtn, rightBtn) {
     rightBtn.classList.toggle('rovalra-btn-disabled', isAtEnd);
 }
 
-function getCategoryName(assetTypeId, assetTypeName = '') {
-    const name = String(assetTypeName).replace(/\s+/g, '').toLowerCase();
-    if (isEmotesCategoryEnabled && name.includes('emote')) return 'emotes';
-    if (isAnimationsCategoryEnabled && name.includes('animation'))
-        return 'animations';
-    if (
-        isBodyPartsCategoryEnabled &&
-        (name.includes('body') ||
-            [
-                'head',
-                'face',
-                'torso',
-                'rightarm',
-                'leftarm',
-                'rightleg',
-                'leftleg',
-            ].includes(name))
-    ) {
-        return 'bodyParts';
+function isCategoryEnabled(category) {
+    switch (category) {
+        case 'bodyParts':
+            return isBodyPartsCategoryEnabled;
+        case 'animations':
+            return isAnimationsCategoryEnabled;
+        case 'emotes':
+            return isEmotesCategoryEnabled;
+        default:
+            return true;
     }
-    const id = parseInt(assetTypeId);
-    if (isEmotesCategoryEnabled && ASSET_TYPE_IDS.EMOTES.has(id))
-        return 'emotes';
-    if (isAnimationsCategoryEnabled && ASSET_TYPE_IDS.ANIMATIONS.has(id))
+}
+
+function getEnabledCategory(category) {
+    if (isCategoryEnabled(category)) return category;
+    if (category === 'emotes' && isAnimationsCategoryEnabled) {
         return 'animations';
-    if (isBodyPartsCategoryEnabled && ASSET_TYPE_IDS.BODY_PARTS.has(id))
-        return 'bodyParts';
+    }
     return 'items';
+}
+
+function getCategoryName(assetTypeId, assetTypeName = '') {
+    return getEnabledCategory(getWearingCategory(assetTypeId, assetTypeName));
 }
 
 function getBundleCategory(bundle) {
@@ -265,22 +238,22 @@ function getBundleCategory(bundle) {
         return undefined;
     }
 
-    if (Number(bundle.bundleType) === 2) return 'animations';
-
-    const bundleAssetTypeIds = (bundle.assetsInBundle || [])
-        .map((asset) => Number(asset.assetType))
-        .filter(Number.isFinite);
-    if (bundleAssetTypeIds.some((id) => ASSET_TYPE_IDS.EMOTES.has(id))) {
-        return 'emotes';
-    }
-    if (bundleAssetTypeIds.some((id) => ASSET_TYPE_IDS.ANIMATIONS.has(id))) {
-        return 'animations';
-    }
-    if (bundleAssetTypeIds.some((id) => ASSET_TYPE_IDS.BODY_PARTS.has(id))) {
-        return 'bodyParts';
+    const assets = bundle.assetsInBundle || [];
+    if (assets.length === 0) {
+        return Number(bundle.bundleType) === 2
+            ? getEnabledCategory('animations')
+            : undefined;
     }
 
-    return undefined;
+    const categories = new Set(
+        assets.map((asset) =>
+            getWearingCategory(asset.assetType, asset.assetType),
+        ),
+    );
+    const category = ['emotes', 'animations', 'bodyParts', 'cosmetics'].find(
+        (cat) => categories.has(cat),
+    );
+    return getEnabledCategory(category || 'items');
 }
 
 function refreshPillToggle() {
@@ -599,9 +572,8 @@ function getProfileAssetEntries(profileData) {
         seenIds.add(backgroundId);
         entries.push({
             id: backgroundId,
-            typeId: null,
+            typeId: PROFILE_BACKGROUND_TYPE_ID,
             itemType: 'Asset',
-            category: 'cosmetics',
         });
     }
 
@@ -615,7 +587,10 @@ function getProfileAssetEntries(profileData) {
                 id,
                 typeId: null,
                 itemType: asset.itemType === 'Bundle' ? 'Bundle' : 'Asset',
-                category: asset.itemType === 'Bundle' ? 'bodyParts' : undefined,
+                category:
+                    asset.itemType === 'Bundle'
+                        ? getEnabledCategory('bodyParts')
+                        : undefined,
             });
         },
     );
@@ -852,7 +827,7 @@ export function addItemToCategoryView(itemEl, assetId) {
 
 function moveAssetCardToCategory(assetId) {
     const info = assetInfoCache.get(assetId);
-    if (!info || info.rovalraCategory === 'cosmetics') return;
+    if (!info) return;
 
     const category =
         info.rovalraCategory ||
@@ -872,6 +847,7 @@ function moveAssetCardToCategory(assetId) {
         emotes: emotesGrid,
         animations: animationsGrid,
         bodyParts: bodyPartsGrid,
+        cosmetics: cosmeticsGrid,
     }[category];
     if (!targetGrid) return;
 
@@ -906,8 +882,6 @@ export async function init() {
     isBodyPartsCategoryEnabled = result.CategorizeBodyParts !== false;
     isAnimationsCategoryEnabled = result.CategorizeAnimations !== false;
     isEmotesCategoryEnabled = result.CategorizeEmotes !== false;
-
-    await loadAssetTypeIds();
 
     observeElement(
         '.profile-content, .profile-tab-content',
