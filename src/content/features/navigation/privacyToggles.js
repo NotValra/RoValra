@@ -13,11 +13,20 @@ import onlineStatus from './privacyToggles/onlineStatus.js';
 import joinStatus from './privacyToggles/joinStatus.js';
 import privateServerPrivacy from './privacyToggles/privateServerPrivacy.js';
 import inventoryPrivacy from './privacyToggles/inventoryPrivacy.js';
+import friendsListPrivacy from './privacyToggles/friendsListPrivacy.js';
+import pastUsernamesPrivacy from './privacyToggles/pastUsernamesPrivacy.js';
+import bioPrivacy from './privacyToggles/bioPrivacy.js';
 
 const SETTING_NAME = 'privacyTogglesEnabled';
 const NAV_ID = 'rovalra-privacy-toggle-navbtn';
 
 const OLD_ICON_SETTING_NAME = 'privacyTogglesOldIconEnabled';
+
+const PROFILE_VISIBILITY_SETTING_KEYS = [
+    'whoCanSeeMyFriendsList',
+    'whoCanSeeMyPastUsernames',
+    'whoCanSeeMyAboutSection',
+];
 
 let abortController = new AbortController();
 let togglesEnabled = 0;
@@ -34,6 +43,9 @@ const DROPDOWNS = [
     joinStatus,
     privateServerPrivacy,
     inventoryPrivacy,
+    friendsListPrivacy,
+    pastUsernamesPrivacy,
+    bioPrivacy,
 ];
 
 function addNavBtn() {
@@ -141,6 +153,28 @@ async function addDropdown(navItem = currentNavItem) {
     });
 
     const accountSettings = await accountSettingsRes.json();
+
+    // Profile visibility settings are only returned by the v3 endpoint, so
+    // fetch them separately and convert them to the v1 shape used above.
+    try {
+        const profileSettingsRes = await callRobloxApi({
+            subdomain: 'apis',
+            endpoint: `/user-settings-api/v3/user-settings/settings-and-options?${PROFILE_VISIBILITY_SETTING_KEYS.map((key) => `settingKeys=${key}`).join('&')}`,
+            noCache: true,
+        });
+        const profileSettings = await profileSettingsRes.json();
+
+        for (const setting of profileSettings?.settings || []) {
+            accountSettings[setting.settingKey] = {
+                currentValue: setting.value?.enumValue,
+                options: (setting.options || []).map((option) => ({
+                    option: { optionValue: option.choice?.enumValue },
+                })),
+            };
+        }
+    } catch (e) {
+        console.warn('RoValra: Failed to fetch profile visibility settings', e);
+    }
 
     const btn = dropdownMenu.panel.querySelector('.rovalra-dropdown-item');
 

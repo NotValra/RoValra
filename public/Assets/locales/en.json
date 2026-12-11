@@ -1595,6 +1595,15 @@
             },
             "inventoryPrivacy": {
                 "name": "Inventory Privacy"
+            },
+            "friendsListPrivacy": {
+                "name": "Friend List"
+            },
+            "pastUsernamesPrivacy": {
+                "name": "Previous Usernames"
+            },
+            "bioPrivacy": {
+                "name": "Bio"
             }
         }
     },
