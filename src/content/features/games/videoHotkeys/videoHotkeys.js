@@ -6,8 +6,8 @@ import { getAssets } from '../../../core/assets.js';
 
 // Roblox's own trailer player (GameDetails bundle, "VideoPlayer"):
 // .game-preview-video-container [data-testid="video-preview-wrapper"] holds the <video>
-// and a controls overlay with MUI IconButtons: play/pause, then a volume control
-// (mute IconButton next to a MUI Slider), then a fullscreen button that Roblox only
+// and a controls overlay: progress Slider, play/pause IconButton, then a volume control
+// (volume Slider and mute IconButton), then a fullscreen IconButton that Roblox only
 // renders when fullscreen is enabled (not on game pages).
 const WRAPPER_SELECTOR =
     '.game-preview-video-container [data-testid="video-preview-wrapper"]';
@@ -56,7 +56,8 @@ function getActiveWrapper() {
 }
 
 function getPlayerButtons(wrapper) {
-    const slider = wrapper.querySelector(SLIDER_SELECTOR);
+    // The progress bar is also a slider; the volume slider comes last.
+    const slider = [...wrapper.querySelectorAll(SLIDER_SELECTOR)].pop();
     const buttons = [...wrapper.querySelectorAll(ICON_BUTTON_SELECTOR)];
     const muteButton = slider
         ? buttons.find((button) => button.parentElement?.contains(slider))
