@@ -14,7 +14,9 @@ const WRAPPER_SELECTOR =
 const ICON_BUTTON_SELECTOR =
     'button.MuiIconButton-root:not(.rovalra-video-fullscreen-btn)';
 const SLIDER_SELECTOR = 'input[type="range"], .MuiSlider-root';
-const READY_CLASS = 'rovalra-video-hotkeys';
+// An attribute, not a class: React rewrites the wrapper's className once the video is ready.
+const READY_ATTRIBUTE = 'data-rovalra-video-hotkeys';
+const READY_SELECTOR = `[${READY_ATTRIBUTE}]`;
 const HINT_SELECTOR = '[data-rovalra-hotkey-hint]';
 const SEEK_SECONDS = 5;
 const buttonObservers = new WeakMap();
@@ -24,7 +26,8 @@ function isTyping(target) {
     return (
         target instanceof Element &&
         (target.isContentEditable ||
-            !!target.closest('input, textarea, select'))
+            // Sliders (the player's progress and volume) are not typing.
+            !!target.closest('input:not([type="range"]), textarea, select'))
     );
 }
 
@@ -36,7 +39,7 @@ function isFullscreen(wrapper) {
 }
 
 function getActiveWrapper() {
-    const wrappers = [...document.querySelectorAll(`.${READY_CLASS}`)];
+    const wrappers = [...document.querySelectorAll(READY_SELECTOR)];
     const focused = document.activeElement;
     const active = wrappers.find(
         (wrapper) => isFullscreen(wrapper) || wrapper.contains(focused),
@@ -180,7 +183,7 @@ function refreshHints(wrapper) {
 
 function updateFullscreenButton(button) {
     const assets = getAssets();
-    const wrapper = button.closest(`.${READY_CLASS}`);
+    const wrapper = button.closest(READY_SELECTOR);
     const active = !!wrapper && isFullscreen(wrapper);
     button.firstElementChild.style.setProperty(
         '--rovalra-video-fullscreen-icon',
@@ -257,7 +260,7 @@ function setupControls(wrapper) {
 
 function setupWrapper(wrapper) {
     if (buttonObservers.has(wrapper)) return;
-    wrapper.classList.add(READY_CLASS);
+    wrapper.setAttribute(READY_ATTRIBUTE, '');
 
     // Media events do not bubble, so listen in the capture phase.
     for (const type of ['play', 'pause', 'volumechange']) {
@@ -285,7 +288,7 @@ export async function init() {
             .querySelectorAll('.rovalra-video-fullscreen-btn')
             .forEach(updateFullscreenButton);
         document
-            .querySelectorAll(`.${READY_CLASS}`)
+            .querySelectorAll(READY_SELECTOR)
             .forEach((wrapper) => refreshHints(wrapper));
     });
 

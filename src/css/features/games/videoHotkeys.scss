@@ -9,7 +9,7 @@
     mask: var(--rovalra-video-fullscreen-icon) center / contain no-repeat;
 }
 
-.rovalra-video-hotkeys:fullscreen {
+[data-rovalra-video-hotkeys]:fullscreen {
     background-color: #000;
 
     div:has(video),
