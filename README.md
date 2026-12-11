@@ -17,6 +17,7 @@
   <a href="https://chromewebstore.google.com/detail/rovalra-roblox-improved/njcickgebhnpgmoodjdgohkclfplejli"><img alt="Chrome Webstore Installs" src="https://img.shields.io/chrome-web-store/users/njcickgebhnpgmoodjdgohkclfplejli?logo=googlechrome&logoColor=white&label=Weekly%20Users&link=https%3A%2F%2Fchromewebstore.google.com%2Fdetail%2Frovalra-roblox-improved%2Fnjcickgebhnpgmoodjdgohkclfplejli"></a>
   <a href="https://chromewebstore.google.com/detail/rovalra-roblox-improved/njcickgebhnpgmoodjdgohkclfplejli/reviews"><img alt="Rating" src="https://img.shields.io/chrome-web-store/stars/njcickgebhnpgmoodjdgohkclfplejli?logo=reverbnation&logoColor=yellow&link=https%3A%2F%2Fchromewebstore.google.com%2Fdetail%2Frovalra-roblox-improved%2Fnjcickgebhnpgmoodjdgohkclfplejli%2Freviews&label=Rating"></a>
   <a href="https://discord.gg/GHd5cSKJRk"><img alt="Discord" src="https://img.shields.io/discord/1143867106765570088?logo=discord&logoColor=white&label=Discord&color=002bff&link=https://discord.gg/GHd5cSKJRk"></a>
+  <a href="https://github.com/NotValra/RoValra/actions/workflows/ci.yml"><img alt="Build" src="https://github.com/NotValra/RoValra/actions/workflows/ci.yml/badge.svg"></a>
 
 </p>
 
@@ -105,6 +106,15 @@ Every single line of code is reviewed by a human. Humans do make mistakes, and w
 Every major Roblox extension with 70k+ weekly active users has used AI in some form, to our knowledge.
 
 If you are truly worried about AI for stuff like safety reasons, or just don't support AI coding in the slightest, please check out [RoKitty](https://rokitty.app). They are committed to staying AI-free, and projects like this should be supported!
+
+---
+
+## Contributing
+
+PRs are welcome, read the [Contributing guide](.github/CONTRIBUTING.md) and the [Code of Conduct](.github/CODE_OF_CONDUCT.md) before opening one.
+
+- Found a security issue? Please follow the [Security Policy](.github/SECURITY.md) instead of opening a public issue.
+- How RoValra handles your data: [Privacy Policy](docs/PRIVACY_POLICY.md)
 
 ---
 
