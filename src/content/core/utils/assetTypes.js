@@ -87,7 +87,7 @@ export const ASSET_TYPES = {
     93: 'TextDocument',
     94: 'Post',
     95: 'AnimatedImage',
-    97: 'SpawnEffect',
+    97: 'AvatarSpawnEffect',
 };
 
 export function getAssetTypeName(assetTypeId) {

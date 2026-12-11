@@ -647,13 +647,13 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
     function getGameIdFromPageUrl() {
         try {
             const pageUrl = new URL(window.location.href);
-            const queryPlaceId = pageUrl.searchParams.get('PlaceId');
-            if (queryPlaceId) return queryPlaceId;
-
             const match = pageUrl.pathname.match(
                 /^(?:\/[a-z]{2}(?:-[a-z]{2})?)?\/(?:games|catalog|bundles|hidden-catalog|looks|library|game-pass|private-games)\/(\d+)/i,
             );
             if (match && match[1]) return match[1];
+
+            const queryPlaceId = pageUrl.searchParams.get('PlaceId');
+            if (queryPlaceId && /^\d+$/.test(queryPlaceId)) return queryPlaceId;
         } catch {}
 
         const match = window.location.href.match(

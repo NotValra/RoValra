@@ -100,6 +100,35 @@ Much later on in development, we started opening up more to AI models with the r
 
 Every single line of code is reviewed by a human. Humans do make mistakes, and we learn from them and adapt. But we use AI as a tool, and not every single line is written by AI.
 
+**NO AI ART IS USED IN THIS EXTENSION** Every image / art was made by talented humans
+
 Every major Roblox extension with 70k+ weekly active users has used AI in some form, to our knowledge.
 
 If you are truly worried about AI for stuff like safety reasons, or just don't support AI coding in the slightest, please check out [RoKitty](https://rokitty.app). They are committed to staying AI-free, and projects like this should be supported!
+
+---
+
+## License
+
+Project Licensing Notice
+
+Unless otherwise stated, the source code in this repository is licensed under the GNU General Public License v3.0 (GPL-3.0), reproduced below.
+
+The following image assets are excluded from the GPL-3.0 license and are not open-source assets:
+
+- public/Assets/Contributor.png
+- public/Assets/icon-16.png
+- public/Assets/icon-48.png
+- public/Assets/icon-128.png
+- public/Assets/RoValraLogo.png
+- public/Assets/DonatorTiers/
+
+These assets, including the RoValra logo and associated branding artwork, are copyrighted by Valra. All rights, title, and ownership in these assets remain with Valra. No license or permission to use these assets is granted except as expressly stated below.
+
+Forks and Contributions
+
+Forking, modifying, and redistributing the source code of this project is permitted under the terms of the GPL-3.0 license.
+Contributors and fork maintainers may create, publish, distribute, and maintain forks of this project. However, the excluded assets listed above are not covered by the GPL-3.0 license. Fork maintainers must remove or replace these assets with their own original or appropriately licensed alternatives before redistributing their forks, unless they obtain prior written permission from Valra to use them.
+Forks may not imply official endorsement by, affiliation with, or ownership by Valra. The RoValra name, logo, and other protected branding may not be used in a way that misrepresents a fork as the official project.
+Nothing in this notice restricts the rights granted by the GPL-3.0 license to the source code covered by that license.
+For permission to use the excluded assets, contact Valra directly.
