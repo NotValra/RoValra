@@ -732,6 +732,15 @@ export const SETTINGS_CONFIG = {
                 type: 'checkbox',
                 default: true,
             },
+            rolimonsGameLinkEnabled: {
+                label: 'Rolimons Button',
+                description: [
+                    'Show a button below the experience stats that opens game analytics on Rolimons in a new tab.',
+                ],
+                type: 'checkbox',
+                default: false,
+                contributors: ['1718514709'],
+            },
             updateHistoryEnabled: {
                 usesRovalraApi: true,
                 label: 'Update History',
