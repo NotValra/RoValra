@@ -152,6 +152,15 @@ async function addDropdown(navItem = currentNavItem) {
         dropdownMenu.panel.querySelector('.flex-dropdown-menu') ||
         dropdownMenu.panel;
 
+    // The menu changes width while it's open (rows loading, or picking a
+    // longer value like "Friends, Following, and Followers"), so keep it
+    // inside the viewport whenever its size changes.
+    if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => dropdownMenu.reposition?.()).observe(
+            dropdownMenu.panel,
+        );
+    }
+
     const accountSettingsRes = await callRobloxApi({
         subdomain: 'apis',
         endpoint: '/user-settings-api/v1/user-settings/settings-and-options',
@@ -332,10 +341,6 @@ async function addDropdown(navItem = currentNavItem) {
     btn.remove();
 
     checkNoToggles(noTogglesEl);
-
-    // The rows are added after the API calls finish, so if the menu was
-    // opened while loading it is wider now: clamp it back into the viewport.
-    dropdownMenu.reposition?.();
 }
 
 function cleanup() {
