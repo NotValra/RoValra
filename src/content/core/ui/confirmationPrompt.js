@@ -16,6 +16,7 @@ export function showConfirmationPrompt({
     closeBtnCallsCancel = true,
     preventBackdropClose = false,
     closeDelay = 0,
+    confirmDelay = 0,
 }) {
     const bodyContent = document.createElement('div');
     bodyContent.innerHTML = DOMPurify.sanitize(
@@ -24,6 +25,7 @@ export function showConfirmationPrompt({
 
     let isConfirmed = false;
     let isCanceled = false;
+    let confirmCountdownId;
 
     const confirmBtn = createButton(confirmText, confirmType, {
         onClick: () => {
@@ -48,6 +50,7 @@ export function showConfirmationPrompt({
         showLogo: true,
         preventBackdropClose,
         onClose: () => {
+            clearInterval(confirmCountdownId);
             if (!isConfirmed && onCancel && (closeBtnCallsCancel || isCanceled))
                 onCancel();
             if (
@@ -93,5 +96,22 @@ export function showConfirmationPrompt({
         updateCountdown();
         countdownId = setInterval(updateCountdown, 1000);
         window.setTimeout(() => clearInterval(countdownId), closeDelay + 1000);
+    }
+
+    if (confirmDelay > 0) {
+        let remainingSeconds = Math.ceil(confirmDelay / 1000);
+
+        const updateConfirmCountdown = () => {
+            const isWaiting = remainingSeconds > 0;
+            confirmBtn.disabled = isWaiting;
+            confirmBtn.textContent = isWaiting
+                ? `${confirmText} (${remainingSeconds})`
+                : confirmText;
+            if (!isWaiting) clearInterval(confirmCountdownId);
+            remainingSeconds -= 1;
+        };
+
+        updateConfirmCountdown();
+        confirmCountdownId = setInterval(updateConfirmCountdown, 1000);
     }
 }

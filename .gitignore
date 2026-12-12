@@ -15,5 +15,6 @@ yarn-error.log*
 .env.local
 .env.*.local
 
-.vscode/
+.vscode/*
+!.vscode/extensions.json
 .idea/

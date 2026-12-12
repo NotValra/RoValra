@@ -1,0 +1,9 @@
+html[data-rovalra-hide-ignore-all-requests='true'] {
+    .request-tab-header .ignore-button {
+        display: none !important;
+    }
+
+    .request-tab-header .rovalra-request-filters {
+        margin-right: 0;
+    }
+}

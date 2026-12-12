@@ -981,6 +981,15 @@ export const SETTINGS_CONFIG = {
                 default: false,
                 contributors: ['4489102289'],
             },
+            thumbnailAltTextEnabled: {
+                label: 'Thumbnail Alt Text',
+                description: [
+                    'Shows an ALT button in the bottom left corner of game thumbnails that displays the thumbnails alt text when you hover over it.',
+                ],
+                type: 'checkbox',
+                default: true,
+                contributors: ['4502342102'],
+            },
         },
     },
     Profile: {
@@ -1323,6 +1332,15 @@ export const SETTINGS_CONFIG = {
                 ],
                 type: 'checkbox',
                 default: true,
+            },
+            hideIgnoreAllRequestsEnabled: {
+                label: 'Hide Ignore All Button',
+                description: [
+                    'Hides the "Ignore all" button on your friend requests page.',
+                ],
+                type: 'checkbox',
+                default: false,
+                contributors: ['112896842'],
             },
             groupRoleEnabled: {
                 label: 'Show Community Roles',
@@ -2114,6 +2132,15 @@ export const SETTINGS_CONFIG = {
                 storageKey: ['rovalra_body_color_presets'],
                 contributors: ['4489102289'],
             },
+            bodyCategoriesEnabled: {
+                label: 'Extra Avatar Categories',
+                description: [
+                    'Adds Mood Animations and Dynamic Heads (Asset) to the Body tab, and Eyebrows (Asset) and Eyelashes (Asset) to the Makeup tab in the avatar editor.',
+                ],
+                type: 'checkbox',
+                default: true,
+                contributors: ['4502342102'],
+            },
             gameOutfitsEnabled: {
                 label: 'Outfits Per Experience',
                 description: [
@@ -2626,6 +2653,24 @@ export const SETTINGS_CONFIG = {
                         contributors: ['4632962611'],
                     },
                 },
+            },
+            friendsNavbarButtonEnabled: {
+                label: 'Friends Navbar Button',
+                description: [
+                    'Adds a <icon>two-people</icon> button to the top navigation bar that opens your friend requests.',
+                ],
+                type: 'checkbox',
+                default: false,
+                contributors: ['4502342102'],
+            },
+            messagesNavbarButtonEnabled: {
+                label: 'Messages Navbar Button',
+                description: [
+                    'Adds a <icon>speech-bubble-align-center</icon> button to the top navigation bar that opens your messages inbox.',
+                ],
+                type: 'checkbox',
+                default: false,
+                contributors: ['4502342102'],
             },
             hideFriendRequestCountEnabled: {
                 label: 'Hide Friend Request Count',
@@ -3719,23 +3764,14 @@ export const SETTINGS_CONFIG = {
                 },
             },
             cursorBuddyEnabled: {
-                label: 'Cursor Buddy',
+                label: 'Cursor Buddy (oneko)',
                 description: [
-                    'A cute little buddy follows your cursor around Roblox.',
+                    'A cute little buddy follows your cursor around Roblox. Based off of oneko - https://github.com/adryd325/oneko.js',
                 ],
                 type: 'checkbox',
                 default: false,
                 contributors: ['476449201'],
                 childSettings: {
-                    cursorBuddyCompanion: {
-                        label: 'Buddy',
-                        type: 'select',
-                        options: [
-                            { label: 'Oneko', value: 'cat' },
-                            { label: 'Kitten', value: 'kitten' },
-                        ],
-                        default: 'cat',
-                    },
                     cursorBuddySize: {
                         label: 'Size',
                         description: 'Choose how big your buddy looks.',

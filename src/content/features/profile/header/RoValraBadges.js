@@ -549,9 +549,9 @@ async function addHeaderBadges(container) {
 
         const robloxGroupFeaturesEnabled =
             (await settings.robloxGroupFeaturesEnabled) !== false;
-        if (robloxGroupFeaturesEnabled) {
+        /*  if (robloxGroupFeaturesEnabled) {
             updateProtectedUserBadge(String(currentUserId));
-        }
+        }*/
         const disabledRuntimeBadges = new Set();
         if ((await settings.videoStarBadgeEnabled) === false) {
             disabledRuntimeBadges.add(VIDEO_STAR_BADGE_NAME);
@@ -782,7 +782,7 @@ export function init() {
             }
             groupRuntimeBadgeCache.set(userId, runtimeBadges);
 
-            updateProtectedUserBadge(userId);
+            //updateProtectedUserBadge(userId);
 
             if (userId !== String(getUserIdFromUrl() || '')) return;
 

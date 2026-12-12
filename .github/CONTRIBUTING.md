@@ -275,7 +275,7 @@ The badge is completely optional.
 ### Using Icons with the Icon Component
 
 You can use the `Icon` Function to create a new icon
-it's located in [src/content/core/ui/buildericon.ts](src/content/core/ui/buildericon.ts)
+it's located in [src/content/core/ui/buildericon.ts](../src/content/core/ui/buildericon.ts)
 
 Example:
 
@@ -297,8 +297,8 @@ function woah() {
 woah();
 ```
 
-When using DOMPurify, make sure to import `CUSTOM_ADDED_TAGS` and use the config in [src/content/core/utils/purifyCfg.js](src/content/core/utils/purifyCfg.js)
-If you want to see an example on how you use it look in [src/content/core/utils/markdown.js](./src/content/core/utils/markdown.js)
+When using DOMPurify, make sure to import `CUSTOM_ADDED_TAGS` and use the config in [src/content/core/utils/purifyCfg.js](../src/content/core/utils/purifyCfg.js)
+If you want to see an example on how you use it look in [src/content/core/utils/markdown.js](../src/content/core/utils/markdown.js)
 
 ### Using Icons with HTML
 
@@ -330,8 +330,8 @@ There are also RoValra Icons you can view them [here](https://github.com/NotValr
 If you need information about what Builder Icons exist, you can visit the [Builder Icons Viewer](https://kaan650.github.io/builder-icons/) by [@kaan650](https://github.com/kaan650)
 If you need information about Material Icons, visit [Material Icons Library](https://fonts.google.com/icons?preview.script=Latn&icon.size=24&icon.color=%23e3e3e3&icon.set=Material%20Icons)
 
-When using DOMPurify, make sure to import `CUSTOM_ADDED_TAGS` and use the config in [src/content/core/utils/purifyCfg.js](src/content/core/utils/purifyCfg.js)
-If you want to see an example on how you use it look in [src/content/core/utils/markdown.js](./src/content/core/utils/markdown.js)
+When using DOMPurify, make sure to import `CUSTOM_ADDED_TAGS` and use the config in [src/content/core/utils/purifyCfg.js](../src/content/core/utils/purifyCfg.js)
+If you want to see an example on how you use it look in [src/content/core/utils/markdown.js](../src/content/core/utils/markdown.js)
 
 ## Code Guidelines
 

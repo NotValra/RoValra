@@ -40,13 +40,19 @@ export function addTooltip(parent, text, options = {}) {
         showArrow = true,
         shouldShow = () => true,
         tooltipClassName = '',
+        pinOnClick = false,
     } = options;
+    let isPinned = false;
     let tooltipElement = null;
     let arrow = null;
     let isUpdateScheduled = false;
     let scrollListenerRef = null;
     let animationFrame = null;
     const owner = Symbol('rovalra-tooltip-owner');
+
+    const onOutsideClick = (e) => {
+        if (!parent.contains(e.target) && !tooltipElement?.contains(e.target)) hideTooltip();
+    };
 
     const getPosition = () =>
         typeof position === 'function' ? position(parent) : position;
@@ -67,6 +73,8 @@ export function addTooltip(parent, text, options = {}) {
         tooltipElement = shell.tooltipElement;
         arrow = shell.arrow;
         tooltipElement.className = getTooltipClassName(initialPosition);
+        tooltipElement.style.pointerEvents = pinOnClick ? 'auto' : 'none';
+        tooltipElement.style.userSelect = pinOnClick ? 'text' : '';
         shell.inner.innerHTML = DOMPurify.sanitize(getText());
         arrow.style.display = showArrow ? '' : 'none';
         activeTooltipOwner = owner;
@@ -197,7 +205,10 @@ export function addTooltip(parent, text, options = {}) {
             tooltipElement.style.display = 'none';
             tooltipElement.style.opacity = '0';
             tooltipElement.style.visibility = 'hidden';
+            tooltipElement.style.pointerEvents = 'none';
+            tooltipElement.style.userSelect = '';
         }
+        document.removeEventListener('click', onOutsideClick, true);
         if (scrollListenerRef) {
             window.removeEventListener('scroll', scrollListenerRef);
             window.removeEventListener('resize', scrollListenerRef);
@@ -207,9 +218,16 @@ export function addTooltip(parent, text, options = {}) {
             activeTooltipCleanup = null;
             activeTooltipOwner = null;
         }
+        isPinned = false;
     };
 
-    parent.addEventListener('mouseenter', showTooltip);
-    parent.addEventListener('mouseleave', hideTooltip);
-    parent.addEventListener('click', hideTooltip);
+    parent.addEventListener('mouseenter', () => { if (!isPinned) showTooltip(); });
+    parent.addEventListener('mouseleave', () => { if (!isPinned) hideTooltip(); });
+    parent.addEventListener('click', () => {
+        if (!pinOnClick) return hideTooltip();
+        isPinned = !isPinned;
+        if (!isPinned) return hideTooltip();
+        if (activeTooltipOwner !== owner) showTooltip();
+        document.addEventListener('click', onOutsideClick, true);
+    });
 }

@@ -19,7 +19,6 @@ import {
 import { ts } from '../../core/locale/i18n.js';
 import { createInteractiveTimestamp } from '../../core/ui/time/time.js';
 import {
-    loadAssetTypeIds,
     createCategorizedWearingSection,
     assetInfoCache,
     addItemToCategoryView,
@@ -590,7 +589,6 @@ async function loadCurrentlyWearing(userId) {
         if (!container) return;
 
         enableAllCategories();
-        await loadAssetTypeIds();
         const wearingSection = createCategorizedWearingSection();
         container.replaceWith(wearingSection);
 

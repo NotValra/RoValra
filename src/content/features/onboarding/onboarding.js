@@ -4,7 +4,7 @@ import { getAssets } from '../../core/assets.js';
 import { ts } from '../../core/locale/i18n.js';
 
 export function init() {
-    chrome.storage.local.get({ onboardingShown: false }, function(settings) {
+    chrome.storage.local.get({ onboardingShown: false }, function (settings) {
         if (!settings.onboardingShown) {
             const bodyContent = document.createElement('div');
             const assets = getAssets();
@@ -29,12 +29,38 @@ export function init() {
                 <p style="line-height: 1.6;">
                     ${ts('onboarding.description')}
                 </p>
-            `;// Verified
+                <p style="margin-top: 10px; font-size: 12px">
+                    ${ts('onboarding.agreement')}
+
+                </p>
+                <p style="margin-top: 10px; font-size: 12px">
+                <a href="https://www.rovalra.com/privacy/"
+                target="_blank"
+                rel="noopener noreferrer"
+                style="text-decoration: underline;">
+                Privacy policy 
+                </a>
+
+                <a href="https://www.rovalra.com/tou/"
+                target="_blank"
+                rel="noopener noreferrer"
+                style="text-decoration: underline;">
+                Terms of Use
+                </a>
+                </p>
+                
+            `; // Verified
+            //I dont think terms of use and privacy policy needs translations support, mainly cuz you cant even see it as a normal user cuz it defaults to english lol
 
             const acknowledgeOnboarding = () => {
-                chrome.storage.local.set({ onboardingShown: true }, function() {
-                    console.log('RoValra: Onboarding acknowledged and marked as shown.');
-                });
+                chrome.storage.local.set(
+                    { onboardingShown: true },
+                    function () {
+                        console.log(
+                            'RoValra: Onboarding acknowledged and marked as shown.',
+                        );
+                    },
+                );
             };
 
             const gotItButton = createButton(ts('onboarding.gotIt'), 'primary');
@@ -46,7 +72,7 @@ export function init() {
                 maxWidth: 'min(550px, 90vw)',
                 showLogo: true,
                 preventBackdropClose: true,
-                onClose: acknowledgeOnboarding
+                onClose: acknowledgeOnboarding,
             });
 
             gotItButton.addEventListener('click', () => {

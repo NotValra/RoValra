@@ -51,7 +51,10 @@ async function buildContent(body, itemId, itemType) {
         content.replaceChildren(...createOwnedCopyRows(copies));
     } catch (err) {
         console.warn('RoValra: Failed to load owned since date', err);
-        content.replaceChildren(createMessage(ts('ownedSince.error')));
+        content.replaceChildren(
+            createMessage(ts('ownedSince.error')),
+            createMessage(ts('ownedSince.plus')),
+        );
     }
 }
 

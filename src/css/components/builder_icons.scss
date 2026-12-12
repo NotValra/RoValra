@@ -1,4 +1,4 @@
-@use "sass:map";
+@use 'sass:map';
 
 $preset-sizes: (
     (
@@ -52,38 +52,21 @@ $preset-sizes: (
             'xxlarge',
             'xx-large',
         ),
-    ),
+    )
 );
 
 @font-face {
-  font-family: 'Builder Icons Outlined';
-  src:
-    local("BuilderIcons-Regular"),
-    url('https://www.rovalra.com/static/fonts/BuilderIcons-Regular.woff2') format('woff2'),
-    url('https://www.rovalra.com/static/fonts/BuilderIcons-Regular.ttf') format('truetype');
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Builder Icons Filled';
-  src:
-    local("BuilderIcons-Filled"),
-    url('https://www.rovalra.com/static/fonts/BuilderIcons-Filled.woff2') format('woff2'),
-    url('https://www.rovalra.com/static/fonts/BuilderIcons-Filled.ttf') format('truetype');
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'RoValra Icons';
-  src:
-    local("RoValra Icons"),
-    url('https://www.rovalra.com/static/fonts/RoValraIcons.woff2') format('woff2'),
-    url('https://www.rovalra.com/static/fonts/RoValraIcons.ttf') format('truetype');
-  font-display: swap;
+    font-family: 'RoValra Icons';
+    src:
+        local('RoValra Icons'),
+        url('https://www.rovalra.com/static/fonts/RoValraIcons.woff2')
+            format('woff2'),
+        url('https://www.rovalra.com/static/fonts/RoValraIcons.ttf')
+            format('truetype');
+    font-display: swap;
 }
 
 icon {
-
     --icon-size: 1em;
 
     font-size: var(--icon-size);
@@ -109,19 +92,24 @@ icon {
     /* Support for Firefox. */
     -moz-osx-font-smoothing: grayscale;
 
-    font-feature-settings: "ccmp" 1, "liga" 1, "calt" 1;
+    font-feature-settings:
+        'ccmp' 1,
+        'liga' 1,
+        'calt' 1;
     font-variant-ligatures: discretionary-ligatures contextual;
 
     font-family: 'Builder Icons Outlined' !important;
 
-    &[filled], &[fill] {
+    &[filled],
+    &[fill] {
         font-family: 'Builder Icons Filled' !important;
     }
 
     &[material] {
         font-family: 'Material Icons Outlined' !important;
 
-        &[filled], &[fill] {
+        &[filled],
+        &[fill] {
             font-family: 'Material Icons' !important;
         }
     }
@@ -129,12 +117,11 @@ icon {
     &[rovalra] {
         font-family: 'RoValra Icons' !important;
 
-        &[filled], &[fill] {
+        &[filled],
+        &[fill] {
             font-family: 'RoValra Icons' !important;
         }
     }
-
-
 
     @each $preset in $preset-sizes {
         $variable: map.get($preset, 'roblox-variable');
@@ -148,7 +135,7 @@ icon {
 }
 
 @supports (width: attr(size type(<length>))) {
-  icon {
-    --icon-size: attr(size type(<length>), 1em);
-  }
+    icon {
+        --icon-size: attr(size type(<length>), 1em);
+    }
 }
