@@ -12,7 +12,7 @@ permissions:
   issues: write
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.issue.number || github.event.pull_request.number }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.issue.number || github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
@@ -20,51 +20,26 @@ jobs:
     if: github.event_name == 'pull_request_target'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/labeler@v5
+      - uses: actions/labeler@v6
         with:
           repo-token: ${{ secrets.ACCESS_TOKEN }}
           sync-labels: true
           dot: true
 
   detect-duplicates:
+    if: >-
+      (github.event_name == 'pull_request_target' && github.event.action != 'synchronize') ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/github-script@v7
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: scripts/ci
+          persist-credentials: false
+      - uses: actions/github-script@v8
         with:
           github-token: ${{ secrets.ACCESS_TOKEN }}
           script: |
-            const event = context.eventName;
-            const repo = context.repo;
-            
-            if (event === 'issue_comment' && context.payload.issue.pull_request) {
-              if (/duplicate of #\d+/i.test(context.payload.comment.body)) {
-                await github.rest.issues.addLabels({
-                  owner: repo.owner,
-                  repo: repo.repo,
-                  issue_number: context.payload.issue.number,
-                  labels: ['duplicate']
-                });
-              }
-            } else if (event === 'pull_request_target') {
-              const current = context.payload.pull_request;
-              const { data: prs } = await github.rest.pulls.list({
-                owner: repo.owner,
-                repo: repo.repo,
-                state: 'open'
-              });
-              
-              const isDuplicate = prs.some(pr => 
-                pr.number !== current.number && 
-                (pr.title.trim().toLowerCase() === current.title.trim().toLowerCase() || 
-                 pr.head.label === current.head.label)
-              );
-              
-              if (isDuplicate) {
-                await github.rest.issues.addLabels({
-                  owner: repo.owner,
-                  repo: repo.repo,
-                  issue_number: current.number,
-                  labels: ['duplicate']
-                });
-              }
-            }
+            const run = require('./scripts/ci/detect-duplicate-prs.js');
+            await run({ github, context });
