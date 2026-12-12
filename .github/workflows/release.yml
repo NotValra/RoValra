@@ -16,10 +16,10 @@ jobs:
 
         steps:
             - name: Checkout code
-              uses: actions/checkout@v6
+              uses: actions/checkout@v7
 
             - name: Setup Node.js
-              uses: actions/setup-node@v6
+              uses: actions/setup-node@v7
               with:
                   node-version-file: .nvmrc
                   cache: 'npm'
@@ -55,14 +55,14 @@ jobs:
 
             - name: Upload packages
               if: github.event_name == 'workflow_dispatch'
-              uses: actions/upload-artifact@v4
+              uses: actions/upload-artifact@v7
               with:
                   name: rovalra-packages
                   path: rovalra-*.zip
 
             - name: Create GitHub Release
               if: github.event_name == 'push'
-              uses: softprops/action-gh-release@v2
+              uses: softprops/action-gh-release@v3
               with:
                   generate_release_notes: true
                   files: |
@@ -73,7 +73,7 @@ jobs:
 
             - name: Upload to Chrome Web Store
               if: github.event_name == 'push'
-              uses: mnao305/chrome-extension-upload@v6.0.0
+              uses: mnao305/chrome-extension-upload@v7.0.0
               with:
                   file-path: rovalra-${{ github.ref_name }}.zip
                   extension-id: ${{ secrets.EXTENSION_ID }}
