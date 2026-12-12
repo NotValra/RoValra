@@ -2590,6 +2590,30 @@ export const SETTINGS_CONFIG = {
                         type: 'checkbox',
                         default: true,
                     },
+                    privacyTogglesDropdownFriendsListPrivacyEnabled: {
+                        label: 'Friend List Privacy Toggle',
+                        description: [
+                            'Quickly manage who can see your friend list on your profile.',
+                        ],
+                        type: 'checkbox',
+                        default: true,
+                    },
+                    privacyTogglesDropdownPastUsernamesPrivacyEnabled: {
+                        label: 'Previous Usernames Privacy Toggle',
+                        description: [
+                            'Quickly manage who can see your previous usernames on your profile.',
+                        ],
+                        type: 'checkbox',
+                        default: true,
+                    },
+                    privacyTogglesDropdownBioPrivacyEnabled: {
+                        label: 'Bio Privacy Toggle',
+                        description: [
+                            'Quickly manage who can see your bio on your profile.',
+                        ],
+                        type: 'checkbox',
+                        default: true,
+                    },
                     // Keep this one last please
                     privacyTogglesOldIconEnabled: {
                         label: 'Old QOL Toggles Icon',
