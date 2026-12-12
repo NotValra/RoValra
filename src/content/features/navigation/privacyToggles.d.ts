@@ -71,7 +71,7 @@ type Dropdown = {
     /**
      * Get notified when the dropdown option changes so you can do things!
      */
-    valueChanged: (value: string) => Promise<void>,
+    valueChanged: (value: string) => Promise<boolean | void>,
     /**
      * Change your settings based on a different option that was changed. Return the new options btw!
      * @param setValue This sets the value of your setting in case you need to.

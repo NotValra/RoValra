@@ -7,6 +7,7 @@ import {
 } from '../../core/ui/navbarButton';
 import { callRobloxApi } from '../../core/api';
 import { Icon } from '../../core/ui/buildericon.ts';
+import { showSystemAlert } from '../../core/ui/roblox/alert.js';
 
 // Privacy Toggles
 import onlineStatus from './privacyToggles/onlineStatus.js';
@@ -197,6 +198,7 @@ async function addDropdown(navItem = currentNavItem) {
         const clonedBtn = btn.cloneNode(true);
 
         let currentItems = await dropdown.getInitialItems(accountSettings);
+        if (!currentItems?.length) continue;
 
         const div = document.createElement('div');
         div.className = clonedBtn.className;
@@ -251,12 +253,26 @@ async function addDropdown(navItem = currentNavItem) {
         titleParent.innerHTML = '';
         titleParent.append(settingIcon, title);
 
+        let selectedValue = currentItems.filter((i) => i.default == true)[0]
+            .value;
         const dropdownEl = createDropdown({
             items: await dropdownItemsFormat(currentItems),
-            initialValue: currentItems.filter((i) => i.default == true)[0]
-                .value,
+            initialValue: selectedValue,
             onValueChange: async (newValue) => {
-                dropdown.valueChanged(newValue);
+                const previousValue = selectedValue;
+                selectedValue = newValue;
+                Promise.resolve(dropdown.valueChanged(newValue)).then(
+                    async (saved) => {
+                        if (saved !== false) return;
+                        // Roblox didn't save it, so put the old value back.
+                        selectedValue = previousValue;
+                        dropdownEl.setValue(previousValue);
+                        showSystemAlert(
+                            await t('privacyToggles.saveFailed'),
+                            'warning',
+                        );
+                    },
+                );
                 toggleChangeSettingFunctions
                     .filter((a) => a.name !== dropdown.name)
                     .forEach((a) => a.callback(dropdown.name, newValue));

@@ -1575,6 +1575,7 @@
             "tooltip": "Privacy Settings"
         },
         "noTogglesEnabled": "No toggles are enabled! Go to RoValra Settings to enable privacy setting toggles.",
+        "saveFailed": "Couldn't save that privacy setting, try again.",
         "dropdowns": {
             "shared": {
                 "allUsers": "Everyone",
