@@ -1,0 +1,318 @@
+.rovalra-favorite-games-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 160px;
+}
+
+.rovalra-favorite-games-message {
+    padding: 32px 16px;
+    color: var(--rovalra-secondary-text-color);
+    text-align: center;
+}
+
+.rovalra-favorite-games-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.rovalra-favorite-games-search {
+    min-width: 0;
+    flex: 1;
+    padding: 10px 12px;
+    border: 1px solid var(--rovalra-secondary-text-color);
+    border-radius: 8px;
+    background: var(--rovalra-container-background-color);
+    color: var(--rovalra-main-text-color);
+}
+
+.rovalra-favorite-games-count {
+    color: var(--rovalra-secondary-text-color);
+    font-size: 12px;
+}
+
+.rovalra-favorite-games-progress,
+.rovalra-favorite-games-result {
+    color: var(--rovalra-secondary-text-color);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.rovalra-favorite-games-result:empty,
+.rovalra-favorite-games-progress:empty {
+    display: none;
+}
+
+.rovalra-favorite-games-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: min(52vh, 520px);
+    overflow-y: auto;
+}
+
+.rovalra-favorite-game-row {
+    display: flex;
+    width: 100%;
+    min-height: 68px;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--rovalra-container-background-color);
+    color: var(--rovalra-main-text-color);
+    cursor: pointer;
+    text-align: left;
+}
+
+.rovalra-favorite-game-row:hover,
+.rovalra-favorite-game-row:focus-visible {
+    border-color: var(--rovalra-secondary-text-color);
+}
+
+.rovalra-favorite-game-row[aria-pressed='true'] {
+    border-color: var(--rovalra-main-text-color);
+}
+
+.rovalra-favorite-game-row:disabled {
+    cursor: default;
+    opacity: 0.7;
+}
+
+.rovalra-favorite-game-row[hidden] {
+    display: none;
+}
+
+.rovalra-favorite-game-thumbnail {
+    display: block;
+    width: 72px;
+    height: 48px;
+    flex: 0 0 72px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: var(--rovalra-icon-blocked-color);
+}
+
+.rovalra-favorite-game-thumbnail > * {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.rovalra-favorite-game-name {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.rovalra-favorite-game-indicator {
+    display: grid;
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+    place-items: center;
+    border: 2px solid var(--rovalra-secondary-text-color);
+    border-radius: 5px;
+    font-size: 15px;
+    line-height: 1;
+}
+
+.rovalra-favorite-game-failure {
+    color: var(--rovalra-warning-color, #f0ad4e);
+    font-size: 12px;
+}
+
+.rovalra-favorite-game-row[aria-pressed='true']
+    .rovalra-favorite-game-indicator {
+    border-color: var(--rovalra-main-text-color);
+}
+
+.rovalra-favorite-games-confirm p + p {
+    color: var(--rovalra-secondary-text-color);
+}
+
+.rovalra-favorite-games-confirm {
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.rovalra-favorite-games-confirm p {
+    margin: 0 0 8px;
+}
+
+.rovalra-favorite-games-confirm p:last-of-type {
+    margin-bottom: 0;
+}
+
+#favorites-container .assets-explorer-title.rovalra-favorite-place-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.rovalra-favorite-place-toolbar,
+.rovalra-favorite-place-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.rovalra-favorite-place-toolbar {
+    margin-left: auto;
+}
+
+.rovalra-favorite-place-toolbar .rovalra-ui-btn {
+    min-height: 32px;
+    padding: 0 10px;
+    border-radius: 6px;
+    font-family: var(--config-theme-text-font, 'Builder Sans'), sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    transition:
+        background-color 120ms ease,
+        border-color 120ms ease;
+}
+
+.rovalra-favorite-place-toolbar .rovalra-ui-btn:focus-visible {
+    outline: 2px solid var(--color-system-emphasis, currentColor);
+    outline-offset: 2px;
+}
+
+.rovalra-favorite-place-toolbar .rovalra-ui-btn.rovalra-btn-alert {
+    color: var(--color-action-alert-foreground, currentColor);
+}
+
+.rovalra-favorite-place-toolbar
+    .rovalra-ui-btn:not(:disabled):not(.rovalra-btn-alert):hover {
+    border-color: var(--color-stroke-default, currentColor);
+    background-color: color-mix(
+        in srgb,
+        var(--color-content-default, currentColor) 8%,
+        var(--color-action-standard-background, transparent)
+    );
+}
+
+.rovalra-favorite-place-toolbar
+    .rovalra-ui-btn:not(:disabled):not(.rovalra-btn-alert):active {
+    background-color: color-mix(
+        in srgb,
+        var(--color-content-default, currentColor) 12%,
+        var(--color-action-standard-background, transparent)
+    );
+}
+
+.rovalra-favorite-place-toolbar .rovalra-btn-alert:not(:disabled):hover {
+    background-color: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.rovalra-favorite-place-toolbar .rovalra-btn-alert:not(:disabled):active {
+    background-color: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.rovalra-favorite-place-toolbar [hidden] {
+    display: none !important;
+}
+
+.rovalra-favorite-place-selected-count,
+.rovalra-favorite-place-status {
+    color: var(--color-content-default, var(--rovalra-secondary-text-color));
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.rovalra-favorite-place-status:empty {
+    display: none;
+}
+
+.rovalra-favorite-place-card .item-card-container {
+    position: relative;
+}
+
+.rovalra-favorite-place-selection {
+    position: absolute;
+    z-index: 2;
+    top: 8px;
+    right: 8px;
+    display: grid;
+    width: 24px;
+    height: 24px;
+    place-items: center;
+    box-sizing: border-box;
+    border: 1px solid color-mix(
+        in srgb,
+        var(--color-extended-gray-100, #f7f7f8) 88%,
+        transparent
+    );
+    border-radius: 4px;
+    background: var(
+        --color-action-over-media-background,
+        rgba(0, 0, 0, 0.72)
+    );
+    color: var(--color-action-over-media-foreground, #f7f7f8);
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    box-shadow: 0 1px 3px var(--color-extended-black-40, rgba(0, 0, 0, 0.4));
+}
+
+.rovalra-favorite-place-selection[aria-pressed='true'] {
+    border-color: var(--color-system-emphasis, #335fff);
+    background: var(--color-system-emphasis, #335fff);
+    color: var(--color-action-emphasis-foreground, #f7f7f8);
+}
+
+.rovalra-favorite-place-selection:focus-visible {
+    outline: 2px solid var(--color-system-emphasis, currentColor);
+    outline-offset: 2px;
+}
+
+.rovalra-favorite-place-selection:not(:disabled):active {
+    filter: brightness(0.92);
+}
+
+.rovalra-favorite-place-selection[data-failed='true'] {
+    border-color: var(--rovalra-warning-color, #f0ad4e);
+}
+
+.rovalra-favorite-place-selection:disabled {
+    cursor: default;
+    opacity: 0.55;
+}
+
+@media (max-width: 600px) {
+    .rovalra-favorite-place-toolbar,
+    .rovalra-favorite-place-actions {
+        width: 100%;
+    }
+
+    .rovalra-favorite-place-actions > button {
+        flex: 1;
+    }
+}
+
+@media (max-width: 480px) {
+    .rovalra-favorite-games-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .rovalra-favorite-games-toolbar > button {
+        width: 100%;
+    }
+
+    .rovalra-favorite-game-thumbnail {
+        width: 60px;
+        flex-basis: 60px;
+    }
+}
