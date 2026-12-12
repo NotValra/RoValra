@@ -132,6 +132,10 @@ export async function performJoinAction(
         let bestServerRegionCode = null;
         let bestServerTier = Infinity;
 
+        let bestFallbackServer = null;
+        let bestFallbackRegionCode = null;
+        let bestFallbackTier = Infinity;
+
         let bestRecycledServer = null;
         let bestRecycledRegionCode = null;
         let bestRecycledTier = Infinity;
@@ -153,27 +157,42 @@ export async function performJoinAction(
 
         updateLoadingOverlayText(ts('preferredRegion.detectingLocation'));
         await getRegionData();
-        const locationData = await getUserLocation(placeId);
+
+        const preferredRegion = preferredRegionCode
+            ? REGIONS[preferredRegionCode]
+            : null;
+        let originLat = preferredRegion?.latitude ?? null;
+        let originLon = preferredRegion?.longitude ?? null;
+
+        if (originLat == null || originLon == null) {
+            const locationData = await getUserLocation(placeId);
+            originLat = locationData?.userLat ?? null;
+            originLon = locationData?.userLon ?? null;
+        }
+
+        const validRegionCodes = Object.keys(REGIONS).filter(
+            (regionCode) => regionCode !== 'AUTO',
+        );
 
         let allRegionsByDistance = [];
-        if (locationData) {
-            const { userLat, userLon } = locationData;
-            const regionsWithDistance = Object.keys(REGIONS).map(
-                (regionCode) => {
-                    const region = REGIONS[regionCode];
-                    const distance = ClosestServer.getDistance(
-                        userLat,
-                        userLon,
-                        region.latitude,
-                        region.longitude,
-                    );
-                    return { regionCode, distance };
-                },
-            );
+        if (originLat != null && originLon != null) {
+            const regionsWithDistance = validRegionCodes.map((regionCode) => {
+                const region = REGIONS[regionCode];
+                const distance =
+                    region.latitude != null && region.longitude != null
+                        ? ClosestServer.getDistance(
+                              originLat,
+                              originLon,
+                              region.latitude,
+                              region.longitude,
+                          )
+                        : Infinity;
+                return { regionCode, distance };
+            });
             regionsWithDistance.sort((a, b) => a.distance - b.distance);
             allRegionsByDistance = regionsWithDistance.map((r) => r.regionCode);
         } else {
-            allRegionsByDistance = Object.keys(REGIONS);
+            allRegionsByDistance = validRegionCodes;
         }
 
         if (preferredRegionCode) {
@@ -376,6 +395,15 @@ export async function performJoinAction(
                                 );
 
                                 if (!isPreviouslyJoined) {
+                                    if (
+                                        thisServerTier > 0 &&
+                                        thisServerTier < bestFallbackTier
+                                    ) {
+                                        bestFallbackServer = server;
+                                        bestFallbackRegionCode = regionCode;
+                                        bestFallbackTier = thisServerTier;
+                                    }
+
                                     if (thisServerTier < bestServerTier) {
                                         bestServerFoundSoFar = server;
                                         bestServerRegionCode = regionCode;
@@ -439,8 +467,9 @@ export async function performJoinAction(
                                 break;
                             } else {
                                 joinedServerIds.add(bestServerFoundSoFar.id);
-                                bestServerFoundSoFar = null;
-                                bestServerTier = Infinity;
+                                bestServerFoundSoFar = bestFallbackServer;
+                                bestServerRegionCode = bestFallbackRegionCode;
+                                bestServerTier = bestFallbackTier;
                             }
                         }
 
@@ -470,7 +499,16 @@ export async function performJoinAction(
                                 break;
                             } else {
                                 joinedServerIds.add(bestServerFoundSoFar.id);
+                                if (
+                                    bestFallbackServer?.id ===
+                                    bestServerFoundSoFar.id
+                                ) {
+                                    bestFallbackServer = null;
+                                    bestFallbackRegionCode = null;
+                                    bestFallbackTier = Infinity;
+                                }
                                 bestServerFoundSoFar = null;
+                                bestServerRegionCode = null;
                                 bestServerTier = Infinity;
                             }
                         }
@@ -495,23 +533,25 @@ export async function performJoinAction(
             if (
                 preferredRegionCode &&
                 !forceLocalSearch &&
+                !settings.simulateRoValraApiTimeout &&
                 !ClosestServer.isRegionApiDisabled(placeId) &&
-                !userRequestedStop &&
-                Date.now() < rovalraDeadline
+                !userRequestedStop
             ) {
                 updateLoadingOverlayText(
                     ts('preferredRegion.searchingClosest', {
                         region: shortTargetName,
                     }),
                 );
+                const fallbackDeadline =
+                    Date.now() + ROVALRA_API_SEARCH_TIMEOUT_MS;
                 const apiFallback = await withDeadline(
                     ClosestServer.findClosestServerViaApi(
                         placeId,
                         preferredRegionCode,
                         () =>
-                            userRequestedStop || Date.now() >= rovalraDeadline,
+                            userRequestedStop || Date.now() >= fallbackDeadline,
                     ),
-                    rovalraDeadline,
+                    fallbackDeadline,
                     null,
                 );
 
