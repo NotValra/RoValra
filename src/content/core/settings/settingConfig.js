@@ -684,7 +684,7 @@ export const SETTINGS_CONFIG = {
             rolimonsGameLinkEnabled: {
                 label: 'Rolimons Button',
                 description: [
-                    'Show a Rolimons button below the stats on experience pages.',
+                    'Show a button below the experience stats that opens game analytics on Rolimons in a new tab.',
                 ],
                 type: 'checkbox',
                 default: false,

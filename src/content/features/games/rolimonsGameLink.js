@@ -25,7 +25,8 @@ function addRolimonsLink(statsContainer, labelText, tooltipText) {
     const rolimonsUrl = `https://www.rolimons.com/game/${placeId}`;
     const button = createButton(labelText, 'secondary', {
         classList: ['rovalra-rolimons-game-link'],
-        onClick: () => window.open(rolimonsUrl, '_blank', 'noopener,noreferrer'),
+        onClick: () =>
+            window.open(rolimonsUrl, '_blank', 'noopener,noreferrer'),
     });
     button.type = 'button';
 
