@@ -49,6 +49,7 @@ export const CONTRIBUTOR_USER_IDS = [
     '112558831',
     '3420105861', //zomop
     '55495469', // Inkthirsty
+    '1689054610', // SatlyBPro
     '965576263', // razor7100 on discord
     '1688886479', // _de.bug | Discord
 ];
