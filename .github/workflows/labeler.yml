@@ -2,7 +2,7 @@ name: Label PRs
 
 on:
   pull_request_target:
-    types: [opened, synchronize, reopened]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
   issue_comment:
     types: [created]
 
@@ -11,26 +11,44 @@ permissions:
   pull-requests: write
   issues: write
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.issue.number || github.event.pull_request.number }}
-  cancel-in-progress: true
-
 jobs:
-  label-files:
+  triage:
     if: github.event_name == 'pull_request_target'
     runs-on: ubuntu-latest
+    concurrency:
+      group: triage-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
     steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            .github/labeler.yml
+            scripts/ci/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/github-script@v8
+        with:
+          github-token: ${{ secrets.ACCESS_TOKEN }}
+          script: await require('./scripts/ci/labels.js').ensureLabels({ github, context });
       - uses: actions/labeler@v6
         with:
           repo-token: ${{ secrets.ACCESS_TOKEN }}
           sync-labels: true
           dot: true
+      - uses: actions/github-script@v8
+        with:
+          github-token: ${{ secrets.ACCESS_TOKEN }}
+          script: await require('./scripts/ci/label-pr.js')({ github, context });
+      - if: github.event.action == 'opened' || github.event.action == 'reopened'
+        uses: actions/github-script@v8
+        with:
+          github-token: ${{ secrets.ACCESS_TOKEN }}
+          script: await require('./scripts/ci/detect-duplicate-prs.js')({ github, context, core });
 
-  detect-duplicates:
+  duplicate-comment:
     if: >-
-      (github.event_name == 'pull_request_target' && github.event.action != 'synchronize') ||
-      (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
-      contains(github.event.comment.body, 'duplicate of #'))
+      github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+      contains(github.event.comment.body, 'duplicate of #')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -40,6 +58,4 @@ jobs:
       - uses: actions/github-script@v8
         with:
           github-token: ${{ secrets.ACCESS_TOKEN }}
-          script: |
-            const run = require('./scripts/ci/detect-duplicate-prs.js');
-            await run({ github, context });
+          script: await require('./scripts/ci/detect-duplicate-prs.js')({ github, context, core });
