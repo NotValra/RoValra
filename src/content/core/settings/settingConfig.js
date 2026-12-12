@@ -1314,6 +1314,14 @@ export const SETTINGS_CONFIG = {
                 type: 'checkbox',
                 default: true,
             },
+            accurateFollowCountsEnabled: {
+                label: 'Accurate Follower & Following Counts',
+                description:
+                    'Shows the exact follower and following counts on the Followers and Following pages instead of 500+.',
+                type: 'checkbox',
+                default: false,
+                contributors: ['4502342102'],
+            },
             friendRequestFiltersEnabled: {
                 label: 'Friend Request Filters',
                 description: [
