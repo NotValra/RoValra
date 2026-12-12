@@ -1,40 +1,74 @@
-import { observeElement } from '../../core/observer.js';
+import {
+    observeAttributes,
+    observeChildren,
+    observeElement,
+    observeResize,
+} from '../../core/observer.js';
 import { getAssets } from '../../core/assets.js';
 import { t } from '../../core/locale/i18n.js';
 import { settings } from '../../core/settings/getSettings.js';
 import { handleSaveSettings } from '../../core/settings/handlesettings.js';
 import { createButton } from '../../core/ui/buttons.js';
 import { createOverlay } from '../../core/ui/overlay.js';
+import { createScrollButtons } from '../../core/ui/general/scrollButtons.js';
 
 const ORDER_STORAGE_KEY = 'rovalra_home_layout_order';
 const CATEGORIES_STORAGE_KEY = 'rovalra_home_layout_categories';
 const HIDDEN_STORAGE_KEY = 'rovalra_home_layout_hidden';
+const COLLAPSED_STORAGE_KEY = 'rovalra_home_layout_collapsed';
+const SHUFFLE_STORAGE_KEY = 'rovalra_home_layout_shuffle';
 const ORDER_SESSION_KEY = 'rovalra_homeLayoutOrder';
 const HIDDEN_SESSION_KEY = 'rovalra_homeLayoutHidden';
+const SHUFFLE_SESSION_KEY = 'rovalra_homeLayoutShuffle';
 const HOLD_THRESHOLD = 200;
 const MOVE_THRESHOLD = 5;
 const FRIEND_CAROUSEL_TOPIC_ID = 600000000;
 const FRIEND_CAROUSEL_TREATMENT_TYPE = 'FriendCarousel';
 const CONTINUE_TOPIC_ID = 100000003;
+const RECOMMENDED_FOR_YOU_TOPIC_ID = 100000000;
+const UNDERRATED_GAMES_TOPIC_ID = 10000013058;
+const STANDOUT_GAMES_TOPIC_ID = 100000008;
+const FAVORITES_TOPIC_ID = 100000001;
+const SHUFFLE_TOPIC_IDS = new Set([
+    RECOMMENDED_FOR_YOU_TOPIC_ID,
+    UNDERRATED_GAMES_TOPIC_ID,
+    STANDOUT_GAMES_TOPIC_ID,
+    FAVORITES_TOPIC_ID,
+]);
 const ACCURATE_CONTINUE_STORAGE_KEY = 'AccurateContinueEnabled';
 const CATEGORY_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 const LAST_SEEN_UPDATE_INTERVAL_MS = 24 * 60 * 60 * 1000;
+
+const GRID_SECTION_SELECTOR = '[data-testid="home-page-game-grid"]';
+const GRID_SELECTOR = '[data-testid="game-grid"]';
+const GRID_TITLE_SELECTOR = '[data-testid="text-icon-row-text"]';
+const ROW_SECTION_CLASS = 'rovalra-home-layout-row-section';
+const ROW_COLLAPSED_CLASS = 'rovalra-home-layout-row-collapsed';
+const ROW_ARROWS_CLASS = 'rovalra-home-layout-row-arrows';
+const ROW_ARROW_CLASS = 'rovalra-home-layout-row-arrow';
+const ROW_ARROW_DISABLED_CLASS = 'rovalra-btn-disabled';
+
 const DEFAULT_LOCALE = {
     untitled: 'Untitled',
     empty: 'Open or refresh Home once so RoValra can learn the current categories.',
-    reset: 'Reset',
+    reset: 'Reset to default',
     save: 'Save',
     overlayTitle: 'Home Layout',
     button: 'Layout',
     edit: 'Edit',
     settingsTitle: 'Category Settings',
-    visibility: 'Visibility',
-    visibilityDescription: 'Choose whether this category appears on Home.',
     accurateContinue: 'Accurate Continue',
     accurateContinueDescription:
         'Sort Continue by when you last played each game.',
+    collapseRow: 'Collapse to one row',
+    collapseRowDescription:
+        'Show one row of games with left and right scroll buttons.',
+    shuffle: 'Shuffle',
+    shuffleDescription: 'Randomly reorder this section each time Home loads.',
     enable: 'Enable',
     disable: 'Disable',
+    scrollLeft: 'Scroll left',
+    scrollRight: 'Scroll right',
     show: 'Show',
     hide: 'Hide',
 };
@@ -42,11 +76,18 @@ const DEFAULT_LOCALE = {
 let categories = [];
 let savedOrder = [];
 let hiddenCategoryKeys = [];
+let collapsedCategoryKeys = [];
+let shuffledCategoryKeys = [];
 let initialized = false;
 let observersInitialized = false;
 let homeLayoutButtonEnabled = true;
 let locale = { ...DEFAULT_LOCALE };
 let dropIndicator = null;
+const observedSections = new WeakSet();
+const observedGrids = new WeakSet();
+const observedSectionAttributes = new WeakSet();
+const observedGridAttributes = new WeakSet();
+const scheduledSections = new WeakSet();
 let dragState = {
     active: false,
     element: null,
@@ -62,13 +103,18 @@ let dragState = {
 function publishHomeLayoutState(
     order = savedOrder,
     hiddenKeys = hiddenCategoryKeys,
+    shuffleKeys = shuffledCategoryKeys,
 ) {
     const normalizedOrder = Array.isArray(order) ? order.map(String) : [];
     const normalizedHiddenKeys = Array.isArray(hiddenKeys)
         ? hiddenKeys.map(String)
         : [];
+    const normalizedShuffleKeys = Array.isArray(shuffleKeys)
+        ? shuffleKeys.map(String)
+        : [];
     savedOrder = normalizedOrder;
     hiddenCategoryKeys = normalizedHiddenKeys;
+    shuffledCategoryKeys = normalizedShuffleKeys;
 
     try {
         sessionStorage.setItem(
@@ -79,6 +125,10 @@ function publishHomeLayoutState(
             HIDDEN_SESSION_KEY,
             JSON.stringify(normalizedHiddenKeys),
         );
+        sessionStorage.setItem(
+            SHUFFLE_SESSION_KEY,
+            JSON.stringify(normalizedShuffleKeys),
+        );
     } catch {}
 
     document.dispatchEvent(
@@ -86,6 +136,7 @@ function publishHomeLayoutState(
             detail: {
                 order: normalizedOrder,
                 hidden: normalizedHiddenKeys,
+                shuffle: normalizedShuffleKeys,
             },
         }),
     );
@@ -107,8 +158,6 @@ async function loadLocale() {
             button: await t('homeLayout.button'),
             edit: await t('homeLayout.edit'),
             settingsTitle: await t('homeLayout.settingsTitle'),
-            visibility: await t('homeLayout.visibility'),
-            visibilityDescription: await t('homeLayout.visibilityDescription'),
             accurateContinue: await translateOrDefault(
                 'homeLayout.accurateContinue',
                 DEFAULT_LOCALE.accurateContinue,
@@ -116,6 +165,30 @@ async function loadLocale() {
             accurateContinueDescription: await translateOrDefault(
                 'homeLayout.accurateContinueDescription',
                 DEFAULT_LOCALE.accurateContinueDescription,
+            ),
+            collapseRow: await translateOrDefault(
+                'homeLayout.collapseRow',
+                DEFAULT_LOCALE.collapseRow,
+            ),
+            collapseRowDescription: await translateOrDefault(
+                'homeLayout.collapseRowDescription',
+                DEFAULT_LOCALE.collapseRowDescription,
+            ),
+            shuffle: await translateOrDefault(
+                'homeLayout.shuffle',
+                DEFAULT_LOCALE.shuffle,
+            ),
+            shuffleDescription: await translateOrDefault(
+                'homeLayout.shuffleDescription',
+                DEFAULT_LOCALE.shuffleDescription,
+            ),
+            scrollLeft: await translateOrDefault(
+                'homeLayout.scrollLeft',
+                DEFAULT_LOCALE.scrollLeft,
+            ),
+            scrollRight: await translateOrDefault(
+                'homeLayout.scrollRight',
+                DEFAULT_LOCALE.scrollRight,
             ),
             enable: await translateOrDefault(
                 'homeLayout.enable',
@@ -183,8 +256,12 @@ function createNormalizedCategory(category) {
     return {
         key: String(category.key),
         topic: category.topic || locale.untitled,
+        label: category.label || '',
         topicId: category.topicId ?? null,
         treatmentType: category.treatmentType || '',
+        firstUniverseId: Number.isFinite(category.firstUniverseId)
+            ? category.firstUniverseId
+            : null,
         lastSeen: Number.isFinite(category.lastSeen)
             ? category.lastSeen
             : Date.now(),
@@ -205,9 +282,418 @@ function isContinueCategory(category) {
     );
 }
 
-function reloadHomeIfNeeded() {
-    if (document.querySelector('[data-testid="home-sdui-page"]')) return;
-    window.location.reload();
+function normalizeCollapsedCategoryKeys(keys) {
+    if (!Array.isArray(keys)) return [];
+    return [...new Set(keys.map(String).filter(Boolean))];
+}
+
+function saveCollapsedCategoryKeys(nextKeys, onSaved) {
+    const normalizedCollapsedKeys = normalizeCollapsedCategoryKeys(nextKeys);
+
+    chrome.storage.local.set(
+        { [COLLAPSED_STORAGE_KEY]: normalizedCollapsedKeys },
+        () => {
+            collapsedCategoryKeys = normalizedCollapsedKeys;
+            applyCollapsedCategories();
+            if (typeof onSaved === 'function') onSaved();
+        },
+    );
+}
+
+function normalizeShuffleCategoryKeys(keys) {
+    if (!Array.isArray(keys)) return [];
+    return [...new Set(keys.map(String).filter(Boolean))];
+}
+
+function saveShuffleCategoryKeys(nextKeys, onSaved) {
+    const normalizedShuffleKeys = normalizeShuffleCategoryKeys(nextKeys);
+
+    chrome.storage.local.set(
+        { [SHUFFLE_STORAGE_KEY]: normalizedShuffleKeys },
+        () => {
+            shuffledCategoryKeys = normalizedShuffleKeys;
+            publishHomeLayoutState();
+            if (typeof onSaved === 'function') onSaved();
+        },
+    );
+}
+
+function getCategoryLabel(category) {
+    return category?.label || category?.topic || locale.untitled;
+}
+
+function getSectionTitle(section) {
+    return (
+        section?.querySelector(GRID_TITLE_SELECTOR)?.textContent?.trim() || ''
+    );
+}
+
+function getSectionFirstUniverseId(section) {
+    const tile = section?.querySelector('[data-testid="wide-game-tile"]');
+    if (!tile) return null;
+
+    if (/^\d+$/.test(tile.id || '')) return Number(tile.id);
+
+    const href = tile.querySelector('a')?.getAttribute('href') || '';
+    const match = href.match(/[?&]universeId=(\d+)/);
+    return match ? Number(match[1]) : null;
+}
+
+function isRecommendedForYouCategory(category) {
+    const key = String(category?.key || '');
+    const baseKey = `topicId:${RECOMMENDED_FOR_YOU_TOPIC_ID}`;
+    if (key === baseKey || key.startsWith(`${baseKey}#`)) return true;
+    if (Number(category?.topicId) === RECOMMENDED_FOR_YOU_TOPIC_ID) return true;
+    return String(category?.topic || '').trim() === 'Recommended For You';
+}
+
+function canShuffleCategory(category) {
+    return SHUFFLE_TOPIC_IDS.has(Number(category?.topicId));
+}
+
+// Duplicate rows (two Recommended For You sections) share a title, so match
+// sections to categories by their first game id when possible and fall back to
+// title occurrence order.
+function buildSectionCategoryMap() {
+    const map = new Map();
+    const sections = [...document.querySelectorAll(GRID_SECTION_SELECTOR)];
+    const unclaimed = new Set(sections);
+
+    const takeSection = (category, section) => {
+        map.set(section, category);
+        unclaimed.delete(section);
+    };
+
+    const unmatched = [];
+    for (const category of categories) {
+        const firstUniverseId = Number.isFinite(category?.firstUniverseId)
+            ? category.firstUniverseId
+            : null;
+        const section = firstUniverseId
+            ? [...unclaimed].find(
+                  (candidate) =>
+                      getSectionFirstUniverseId(candidate) === firstUniverseId,
+              )
+            : null;
+
+        if (section) {
+            takeSection(category, section);
+        } else {
+            unmatched.push(category);
+        }
+    }
+
+    const sectionsByTitle = new Map();
+    for (const section of unclaimed) {
+        const title = getSectionTitle(section);
+        if (!title) continue;
+        if (!sectionsByTitle.has(title)) sectionsByTitle.set(title, []);
+        sectionsByTitle.get(title).push(section);
+    }
+
+    for (const category of unmatched) {
+        const title = String(category.topic || '').trim();
+        const section = sectionsByTitle.get(title)?.shift();
+        if (section) takeSection(category, section);
+    }
+
+    return map;
+}
+
+function getSectionsForCategory(category) {
+    const map = buildSectionCategoryMap();
+    return [...map.entries()]
+        .filter(([, mapped]) => mapped.key === category.key)
+        .map(([section]) => section);
+}
+
+function getSectionCategory(section) {
+    const mapped = buildSectionCategoryMap().get(section);
+    if (mapped) return mapped;
+
+    const title = getSectionTitle(section);
+    if (!title) return null;
+
+    return (
+        categories.find(
+            (category) => String(category.topic || '').trim() === title,
+        ) || null
+    );
+}
+
+function categorySupportsRowCollapse(category) {
+    if (isRecommendedForYouCategory(category)) return true;
+    return getSectionsForCategory(category).length > 0;
+}
+
+function isCategoryCollapsed(category) {
+    return collapsedCategoryKeys.includes(String(category?.key));
+}
+
+function isSectionCollapsed(section) {
+    const category = getSectionCategory(section);
+    return Boolean(category && isCategoryCollapsed(category));
+}
+
+function getSectionGrid(section) {
+    return section?.querySelector(GRID_SELECTOR) || null;
+}
+
+function setRowArrowLabel(arrow, label) {
+    arrow.setAttribute('aria-label', label);
+    arrow.title = label;
+}
+
+function syncGridMetrics(grid) {
+    const computed = getComputedStyle(grid);
+    const count = Math.max(
+        1,
+        parseInt(computed.getPropertyValue('--items-per-row').trim(), 10) || 5,
+    );
+    const columnGap =
+        computed.columnGap && computed.columnGap !== 'normal'
+            ? computed.columnGap
+            : '16px';
+
+    grid.style.setProperty('--rovalra-hl-count', String(count));
+    grid.style.setProperty('--rovalra-hl-gap', columnGap);
+}
+
+// Pin the row to the tile's resting height so Roblox's hover expansion
+// (padding, extra metadata) paints over the row instead of resizing it.
+function syncRowHeight(grid, collapsed) {
+    if (!collapsed) {
+        grid.style.removeProperty('--rovalra-hl-row-height');
+        return;
+    }
+
+    const tile = grid.querySelector('[data-testid="wide-game-tile"]');
+    if (
+        !tile ||
+        tile.matches(':hover') ||
+        tile.classList.contains('focused') ||
+        tile.getAnimations().length > 0
+    ) {
+        return;
+    }
+
+    const height = tile.getBoundingClientRect().height;
+    if (height > 0) {
+        grid.style.setProperty('--rovalra-hl-row-height', `${height}px`);
+    }
+}
+
+function positionRowArrows(section, grid) {
+    const gridRect = grid.getBoundingClientRect();
+    const sectionRect = section.getBoundingClientRect();
+    const computed = getComputedStyle(grid);
+    const paddingTop = parseFloat(computed.paddingTop) || 0;
+    const paddingBottom = parseFloat(computed.paddingBottom) || 0;
+    const rowHeight =
+        parseFloat(grid.style.getPropertyValue('--rovalra-hl-row-height')) ||
+        gridRect.height - paddingTop - paddingBottom;
+    const top = gridRect.top - sectionRect.top + paddingTop + rowHeight / 2;
+
+    section
+        .querySelectorAll(`:scope > .${ROW_ARROW_CLASS}`)
+        .forEach((arrow) => {
+            arrow.style.top = `${top}px`;
+        });
+}
+
+function updateRowArrows(section, grid) {
+    const left = section.querySelector(`:scope > .${ROW_ARROW_CLASS}.left`);
+    const right = section.querySelector(`:scope > .${ROW_ARROW_CLASS}.right`);
+    if (!left || !right) return;
+
+    const maxScroll = grid.scrollWidth - grid.clientWidth;
+    const atStart = grid.scrollLeft <= 4;
+    const atEnd = grid.scrollLeft >= maxScroll - 4;
+
+    left.classList.toggle(ROW_ARROW_DISABLED_CLASS, atStart);
+    right.classList.toggle(ROW_ARROW_DISABLED_CLASS, atEnd);
+    left.setAttribute('aria-disabled', String(atStart));
+    right.setAttribute('aria-disabled', String(atEnd));
+}
+
+function pageSectionGrid(section, direction) {
+    const grid = getSectionGrid(section);
+    if (!grid) return;
+
+    const computed = getComputedStyle(grid);
+    const count = Math.max(
+        1,
+        parseInt(computed.getPropertyValue('--items-per-row').trim(), 10) || 5,
+    );
+    const gap = parseFloat(computed.columnGap) || 0;
+    const padding =
+        parseFloat(computed.paddingLeft) + parseFloat(computed.paddingRight);
+    const contentWidth = grid.clientWidth - (padding || 0);
+    const pitch = (contentWidth + gap) / count;
+    if (!Number.isFinite(pitch) || pitch <= 0) {
+        const page = Math.max(1, Math.round(grid.clientWidth * 0.8));
+        grid.scrollBy({ left: direction * page, behavior: 'smooth' });
+        return;
+    }
+
+    // Always land on a tile boundary so repeated clicks can't drift the row
+    // out of alignment, even when a click interrupts an animation.
+    const index = Math.round(grid.scrollLeft / pitch);
+    const target = Math.max(0, (index + direction * count) * pitch);
+    grid.scrollTo({ left: target, behavior: 'smooth' });
+}
+
+function createRowArrowButtons(section) {
+    const isDisabled = (event) =>
+        event.currentTarget.classList.contains(ROW_ARROW_DISABLED_CLASS);
+
+    const { leftButton, rightButton } = createScrollButtons({
+        builderIcons: true,
+        onLeftClick: (event) => {
+            if (isDisabled(event)) return;
+            pageSectionGrid(section, -1);
+        },
+        onRightClick: (event) => {
+            if (isDisabled(event)) return;
+            pageSectionGrid(section, 1);
+        },
+    });
+
+    leftButton.classList.add(ROW_ARROW_CLASS, 'left');
+    rightButton.classList.add(ROW_ARROW_CLASS, 'right');
+    return { leftButton, rightButton };
+}
+
+function removeRowArrows(section) {
+    section
+        .querySelectorAll(`:scope > .${ROW_ARROW_CLASS}`)
+        .forEach((arrow) => arrow.remove());
+}
+
+function ensureRowArrows(section) {
+    let left = section.querySelector(`:scope > .${ROW_ARROW_CLASS}.left`);
+    let right = section.querySelector(`:scope > .${ROW_ARROW_CLASS}.right`);
+
+    if (!left || !right) {
+        left?.remove();
+        right?.remove();
+        const buttons = createRowArrowButtons(section);
+        left = buttons.leftButton;
+        right = buttons.rightButton;
+        section.append(left, right);
+    }
+
+    setRowArrowLabel(left, locale.scrollLeft);
+    setRowArrowLabel(right, locale.scrollRight);
+}
+
+function scheduleSectionApply(section) {
+    if (scheduledSections.has(section)) return;
+    scheduledSections.add(section);
+
+    window.requestAnimationFrame(() => {
+        scheduledSections.delete(section);
+        if (!section.isConnected) return;
+        applySectionState(section);
+    });
+}
+
+function registerSectionObservers(section) {
+    if (observedSections.has(section)) return;
+    observedSections.add(section);
+
+    observeChildren(section, () => scheduleSectionApply(section));
+
+    if (!observedSectionAttributes.has(section)) {
+        observedSectionAttributes.add(section);
+        observeAttributes(
+            section,
+            () => {
+                if (!section.isConnected) return;
+                if (
+                    section.classList.contains(ROW_ARROWS_CLASS) ===
+                    isSectionCollapsed(section)
+                ) {
+                    return;
+                }
+                scheduleSectionApply(section);
+            },
+            ['class'],
+        );
+    }
+}
+
+function registerGridObservers(section, grid) {
+    if (observedGrids.has(grid)) return;
+    observedGrids.add(grid);
+
+    grid.addEventListener(
+        'scroll',
+        () => {
+            if (!grid.isConnected || !isSectionCollapsed(section)) return;
+            updateRowArrows(section, grid);
+        },
+        { passive: true },
+    );
+
+    observeChildren(grid, () => scheduleSectionApply(section));
+    observeResize(grid, () => scheduleSectionApply(section));
+
+    if (!observedGridAttributes.has(grid)) {
+        observedGridAttributes.add(grid);
+        observeAttributes(
+            grid,
+            () => {
+                if (!grid.isConnected) return;
+
+                const collapsed = isSectionCollapsed(section);
+                const hasMetrics =
+                    grid.style.getPropertyValue('--rovalra-hl-count') !== '';
+                if (
+                    grid.classList.contains(ROW_COLLAPSED_CLASS) ===
+                        collapsed &&
+                    (!collapsed || hasMetrics)
+                ) {
+                    return;
+                }
+                scheduleSectionApply(section);
+            },
+            ['class', 'style'],
+        );
+    }
+}
+
+function applySectionState(section) {
+    if (!section?.isConnected) return;
+
+    const grid = getSectionGrid(section);
+    if (!grid) return;
+
+    const collapsed = isSectionCollapsed(section);
+
+    section.classList.add(ROW_SECTION_CLASS);
+    section.classList.toggle(ROW_ARROWS_CLASS, collapsed);
+    grid.classList.toggle(ROW_COLLAPSED_CLASS, collapsed);
+
+    if (!collapsed) {
+        removeRowArrows(section);
+        grid.style.removeProperty('--rovalra-hl-count');
+        grid.style.removeProperty('--rovalra-hl-gap');
+        syncRowHeight(grid, false);
+        return;
+    }
+
+    registerSectionObservers(section);
+    registerGridObservers(section, grid);
+    syncGridMetrics(grid);
+    syncRowHeight(grid, true);
+    ensureRowArrows(section);
+    positionRowArrows(section, grid);
+    updateRowArrows(section, grid);
+}
+
+function applyCollapsedCategories() {
+    document.querySelectorAll(GRID_SECTION_SELECTOR).forEach(applySectionState);
 }
 
 function getStoredValue(key, defaultValue) {
@@ -252,16 +738,40 @@ function pruneLayoutStateToCategories(nextCategories) {
     const nextHiddenKeys = hiddenCategoryKeys.filter((key) =>
         activeKeys.has(String(key)),
     );
+    const nextCollapsedKeys = collapsedCategoryKeys.filter((key) =>
+        activeKeys.has(String(key)),
+    );
+    const nextShuffleKeys = shuffledCategoryKeys.filter((key) =>
+        activeKeys.has(String(key)),
+    );
     const orderChanged = nextOrder.length !== savedOrder.length;
     const hiddenChanged = nextHiddenKeys.length !== hiddenCategoryKeys.length;
+    const collapsedChanged =
+        nextCollapsedKeys.length !== collapsedCategoryKeys.length;
+    const shuffleChanged = nextShuffleKeys.length !== shuffledCategoryKeys.length;
 
-    if (!orderChanged && !hiddenChanged) return false;
+    if (
+        !orderChanged &&
+        !hiddenChanged &&
+        !collapsedChanged &&
+        !shuffleChanged
+    ) {
+        return false;
+    }
 
-    publishHomeLayoutState(nextOrder, nextHiddenKeys);
+    publishHomeLayoutState(nextOrder, nextHiddenKeys, nextShuffleKeys);
 
     const updates = {};
     if (orderChanged) updates[ORDER_STORAGE_KEY] = nextOrder;
     if (hiddenChanged) updates[HIDDEN_STORAGE_KEY] = nextHiddenKeys;
+    if (collapsedChanged) {
+        updates[COLLAPSED_STORAGE_KEY] = nextCollapsedKeys;
+        collapsedCategoryKeys = nextCollapsedKeys;
+    }
+    if (shuffleChanged) {
+        updates[SHUFFLE_STORAGE_KEY] = nextShuffleKeys;
+        shuffledCategoryKeys = nextShuffleKeys;
+    }
     chrome.storage.local.set(updates);
     return true;
 }
@@ -345,10 +855,14 @@ function getOrderedCategories() {
     return ordered;
 }
 
-function saveOrderFromList(listElement, onSaved) {
-    const order = Array.from(
+function getOrderFromList(listElement) {
+    return Array.from(
         listElement.querySelectorAll('.rovalra-home-layout-item'),
     ).map((item) => item.dataset.categoryKey);
+}
+
+function saveOrderFromList(listElement, onSaved) {
+    const order = getOrderFromList(listElement);
 
     chrome.storage.local.set({ [ORDER_STORAGE_KEY]: order }, () => {
         publishHomeLayoutState(order);
@@ -409,6 +923,36 @@ function isCategoryHidden(categoryKey) {
     return hiddenCategoryKeys.includes(String(categoryKey));
 }
 
+function setIconButtonAsset(button, assetName) {
+    const icon = button.querySelector('.rovalra-home-layout-icon');
+    if (icon) icon.innerHTML = decodeSvgAsset(assetName); // verified
+}
+
+function toggleCategoryVisibility(category, button) {
+    const item = button.closest('.rovalra-home-layout-item');
+    const nextHidden = !item?.classList.contains(
+        'rovalra-home-layout-item-hidden',
+    );
+
+    item?.classList.toggle('rovalra-home-layout-item-hidden', nextHidden);
+    setIconButtonAsset(button, nextHidden ? 'visibilityOff' : 'visibility');
+
+    const label = nextHidden ? locale.show : locale.hide;
+    button.title = label;
+    button.setAttribute('aria-label', label);
+
+    const nextHiddenKeys = Array.from(
+        document.querySelectorAll('.rovalra-home-layout-item'),
+    )
+        .filter((element) =>
+            element.classList.contains('rovalra-home-layout-item-hidden'),
+        )
+        .map((element) => element.dataset.categoryKey)
+        .filter(Boolean);
+
+    saveHiddenCategoryKeys(nextHiddenKeys);
+}
+
 function createCategorySettingRow({ title, description, control }) {
     const row = document.createElement('div');
     row.className = 'rovalra-home-layout-setting-row';
@@ -430,13 +974,28 @@ function createCategorySettingRow({ title, description, control }) {
     return row;
 }
 
-async function openCategorySettingsOverlay(category) {
-    const categoryKey = String(category.key);
-    let isHidden = isCategoryHidden(categoryKey);
-    let accurateContinueEnabled = await getStoredValue(
-        ACCURATE_CONTINUE_STORAGE_KEY,
-        false,
+function hasCategorySettings(category) {
+    return (
+        isContinueCategory(category) ||
+        canShuffleCategory(category) ||
+        categorySupportsRowCollapse(category)
     );
+}
+
+async function openCategorySettingsOverlay(category) {
+    if (!hasCategorySettings(category)) return;
+
+    const categoryKey = String(category.key);
+    const supportsAccurateContinue = isContinueCategory(category);
+    const supportsCollapse = categorySupportsRowCollapse(category);
+    const supportsShuffle = canShuffleCategory(category);
+
+    let accurateContinueEnabled = supportsAccurateContinue
+        ? await getStoredValue(ACCURATE_CONTINUE_STORAGE_KEY, false)
+        : false;
+    let collapseEnabled = supportsCollapse && isCategoryCollapsed(category);
+    let shuffleEnabled =
+        supportsShuffle && shuffledCategoryKeys.includes(categoryKey);
     let overlayHandle = null;
 
     const container = document.createElement('div');
@@ -444,49 +1003,37 @@ async function openCategorySettingsOverlay(category) {
 
     const title = document.createElement('div');
     title.className = 'rovalra-home-layout-settings-category';
-    title.textContent = category.topic;
-
-    const toggleButton = createButton('', 'secondary', {
-        onClick: () => {
-            isHidden = !isHidden;
-            updateState();
-        },
-    });
-    toggleButton.classList.add('rovalra-home-layout-setting-control');
-
-    const accurateContinueToggleButton = createButton('', 'secondary', {
-        onClick: () => {
-            accurateContinueEnabled = !accurateContinueEnabled;
-            updateState();
-        },
-    });
-    accurateContinueToggleButton.classList.add(
-        'rovalra-home-layout-setting-control',
-    );
-
-    const updateState = () => {
-        toggleButton.textContent = isHidden ? locale.show : locale.hide;
-        toggleButton.setAttribute('aria-pressed', String(!isHidden));
-        accurateContinueToggleButton.textContent = accurateContinueEnabled
-            ? locale.disable
-            : locale.enable;
-        accurateContinueToggleButton.setAttribute(
-            'aria-pressed',
-            String(accurateContinueEnabled),
-        );
-        container.classList.toggle('is-hidden-category', isHidden);
-    };
+    title.textContent = getCategoryLabel(category);
 
     const settingsList = document.createElement('div');
     settingsList.className = 'rovalra-home-layout-settings-list';
-    settingsList.appendChild(
-        createCategorySettingRow({
-            title: locale.visibility,
-            description: locale.visibilityDescription,
-            control: toggleButton,
-        }),
-    );
-    if (isContinueCategory(category)) {
+    const stateUpdaters = [];
+
+    const updateState = () => {
+        stateUpdaters.forEach((update) => update());
+    };
+
+    if (supportsAccurateContinue) {
+        const accurateContinueToggleButton = createButton('', 'secondary', {
+            onClick: () => {
+                accurateContinueEnabled = !accurateContinueEnabled;
+                updateState();
+            },
+        });
+        accurateContinueToggleButton.classList.add(
+            'rovalra-home-layout-setting-control',
+        );
+
+        stateUpdaters.push(() => {
+            accurateContinueToggleButton.textContent = accurateContinueEnabled
+                ? locale.disable
+                : locale.enable;
+            accurateContinueToggleButton.setAttribute(
+                'aria-pressed',
+                String(accurateContinueEnabled),
+            );
+        });
+
         settingsList.appendChild(
             createCategorySettingRow({
                 title: locale.accurateContinue,
@@ -496,34 +1043,113 @@ async function openCategorySettingsOverlay(category) {
         );
     }
 
+    if (supportsCollapse) {
+        const collapseToggleButton = createButton('', 'secondary', {
+            onClick: () => {
+                collapseEnabled = !collapseEnabled;
+                updateState();
+            },
+        });
+        collapseToggleButton.classList.add(
+            'rovalra-home-layout-setting-control',
+        );
+
+        stateUpdaters.push(() => {
+            collapseToggleButton.textContent = collapseEnabled
+                ? locale.disable
+                : locale.enable;
+            collapseToggleButton.setAttribute(
+                'aria-pressed',
+                String(collapseEnabled),
+            );
+        });
+
+        settingsList.appendChild(
+            createCategorySettingRow({
+                title: locale.collapseRow,
+                description: locale.collapseRowDescription,
+                control: collapseToggleButton,
+            }),
+        );
+    }
+
+    if (supportsShuffle) {
+        const shuffleToggleButton = createButton('', 'secondary', {
+            onClick: () => {
+                shuffleEnabled = !shuffleEnabled;
+                updateState();
+            },
+        });
+        shuffleToggleButton.classList.add(
+            'rovalra-home-layout-setting-control',
+        );
+
+        stateUpdaters.push(() => {
+            shuffleToggleButton.textContent = shuffleEnabled
+                ? locale.disable
+                : locale.enable;
+            shuffleToggleButton.setAttribute(
+                'aria-pressed',
+                String(shuffleEnabled),
+            );
+        });
+
+        settingsList.appendChild(
+            createCategorySettingRow({
+                title: locale.shuffle,
+                description: locale.shuffleDescription,
+                control: shuffleToggleButton,
+            }),
+        );
+    }
+
     updateState();
     container.append(title, settingsList);
 
     const saveButton = createButton(locale.save, 'primary', {
         onClick: () => {
-            const nextHiddenKeys = new Set(hiddenCategoryKeys.map(String));
-            if (isHidden) {
-                nextHiddenKeys.add(categoryKey);
-            } else {
-                nextHiddenKeys.delete(categoryKey);
+            const nextCollapsedKeys = new Set(
+                collapsedCategoryKeys.map(String),
+            );
+            const nextShuffleKeys = new Set(shuffledCategoryKeys.map(String));
+
+            if (supportsCollapse) {
+                if (collapseEnabled) {
+                    nextCollapsedKeys.add(categoryKey);
+                } else {
+                    nextCollapsedKeys.delete(categoryKey);
+                }
             }
 
-            const saveVisibility = () =>
-                new Promise((resolve) =>
-                    saveHiddenCategoryKeys([...nextHiddenKeys], resolve),
-                );
+            if (supportsShuffle) {
+                if (shuffleEnabled) {
+                    nextShuffleKeys.add(categoryKey);
+                } else {
+                    nextShuffleKeys.delete(categoryKey);
+                }
+            }
 
-            const saveAccurateContinue = isContinueCategory(category)
+            const saveAccurateContinue = supportsAccurateContinue
                 ? handleSaveSettings(
                       ACCURATE_CONTINUE_STORAGE_KEY,
                       accurateContinueEnabled === true,
                   )
                 : Promise.resolve();
 
-            Promise.all([saveVisibility(), saveAccurateContinue]).then(() => {
-                overlayHandle?.close();
-                reloadHomeIfNeeded();
-            });
+            saveAccurateContinue
+                .then(() =>
+                    supportsCollapse
+                        ? saveCollapsedCategoryKeys([...nextCollapsedKeys])
+                        : undefined,
+                )
+                .then(() =>
+                    supportsShuffle
+                        ? saveShuffleCategoryKeys([...nextShuffleKeys])
+                        : undefined,
+                )
+                .then(() => {
+                    overlayHandle?.close();
+                });
         },
     });
 
@@ -551,7 +1177,7 @@ function createHomeLayoutItem(category) {
 
     const label = document.createElement('span');
     label.className = 'rovalra-home-layout-label';
-    label.textContent = category.topic;
+    label.textContent = getCategoryLabel(category);
 
     const text = document.createElement('span');
     text.className = 'rovalra-home-layout-text';
@@ -560,13 +1186,23 @@ function createHomeLayoutItem(category) {
     const actions = document.createElement('span');
     actions.className = 'rovalra-home-layout-actions';
     if (!isFriendCarouselCategory(category)) {
-        actions.appendChild(
-            createIconButton({
-                assetName: 'edit',
-                label: locale.edit,
-                onClick: () => openCategorySettingsOverlay(category),
-            }),
-        );
+        if (hasCategorySettings(category)) {
+            actions.appendChild(
+                createIconButton({
+                    assetName: 'edit',
+                    label: locale.edit,
+                    onClick: () => openCategorySettingsOverlay(category),
+                }),
+            );
+        }
+
+        const isHidden = isCategoryHidden(category.key);
+        const eyeButton = createIconButton({
+            assetName: isHidden ? 'visibilityOff' : 'visibility',
+            label: isHidden ? locale.show : locale.hide,
+            onClick: () => toggleCategoryVisibility(category, eyeButton),
+        });
+        actions.appendChild(eyeButton);
     }
 
     item.append(handle, text, actions);
@@ -795,6 +1431,7 @@ function hideDropIndicator() {
 
 function onMouseUp(event) {
     const wasActive = dragState.active;
+    const list = dragState.list;
 
     document.removeEventListener('mousemove', onMouseMove);
     document.removeEventListener('mouseup', onMouseUp);
@@ -806,6 +1443,7 @@ function onMouseUp(event) {
 
     if (wasActive) {
         finalizeDrop(event.clientY);
+        if (list) publishHomeLayoutState(getOrderFromList(list));
     }
 
     cleanupDragState();
@@ -880,14 +1518,21 @@ function openHomeLayoutOverlay() {
     let overlayHandle = null;
 
     const resetButton = createButton(locale.reset, 'secondary', {
-        disabled: !savedOrder.length && !hiddenCategoryKeys.length,
         onClick: () => {
             chrome.storage.local.remove(
-                [ORDER_STORAGE_KEY, HIDDEN_STORAGE_KEY],
+                [
+                    ORDER_STORAGE_KEY,
+                    HIDDEN_STORAGE_KEY,
+                    CATEGORIES_STORAGE_KEY,
+                    COLLAPSED_STORAGE_KEY,
+                    SHUFFLE_STORAGE_KEY,
+                ],
                 () => {
-                    publishHomeLayoutState([], []);
+                    collapsedCategoryKeys = [];
+                    shuffledCategoryKeys = [];
+                    publishHomeLayoutState([], [], []);
                     overlayHandle?.close();
-                    reloadHomeIfNeeded();
+                    window.location.reload();
                 },
             );
         },
@@ -900,7 +1545,6 @@ function openHomeLayoutOverlay() {
 
             saveOrderFromList(list, () => {
                 overlayHandle?.close();
-                reloadHomeIfNeeded();
             });
         },
     });
@@ -988,12 +1632,20 @@ function hydrateFromStorage() {
                 [ORDER_STORAGE_KEY]: [],
                 [CATEGORIES_STORAGE_KEY]: [],
                 [HIDDEN_STORAGE_KEY]: [],
+                [COLLAPSED_STORAGE_KEY]: [],
+                [SHUFFLE_STORAGE_KEY]: [],
             },
             (data) => {
                 const compacted = compactCategoriesByKey(
                     data[CATEGORIES_STORAGE_KEY],
                 );
                 categories = compacted.categories;
+                collapsedCategoryKeys = normalizeCollapsedCategoryKeys(
+                    data[COLLAPSED_STORAGE_KEY],
+                );
+                shuffledCategoryKeys = normalizeShuffleCategoryKeys(
+                    data[SHUFFLE_STORAGE_KEY],
+                );
                 if (compacted.changed) {
                     chrome.storage.local.set({
                         [CATEGORIES_STORAGE_KEY]: categories,
@@ -1002,7 +1654,9 @@ function hydrateFromStorage() {
                 publishHomeLayoutState(
                     data[ORDER_STORAGE_KEY],
                     data[HIDDEN_STORAGE_KEY],
+                    data[SHUFFLE_STORAGE_KEY],
                 );
+                applyCollapsedCategories();
                 resolve();
             },
         );
@@ -1024,8 +1678,15 @@ export async function init() {
         const hydrated = hydrateFromStorage();
 
         document.addEventListener('rovalra-home-layout-categories', (event) => {
-            hydrated.then(() => replaceCategories(event.detail?.categories));
+            hydrated.then(() => {
+                replaceCategories(event.detail?.categories);
+                applyCollapsedCategories();
+            });
         });
+        document.addEventListener(
+            'rovalra-home-layout',
+            applyCollapsedCategories,
+        );
 
         chrome.storage.onChanged.addListener((changes, namespace) => {
             if (namespace !== 'local') return;
@@ -1041,11 +1702,26 @@ export async function init() {
                 );
             }
 
+            if (changes[COLLAPSED_STORAGE_KEY]) {
+                collapsedCategoryKeys = normalizeCollapsedCategoryKeys(
+                    changes[COLLAPSED_STORAGE_KEY].newValue,
+                );
+                applyCollapsedCategories();
+            }
+
+            if (changes[SHUFFLE_STORAGE_KEY]) {
+                shuffledCategoryKeys = normalizeShuffleCategoryKeys(
+                    changes[SHUFFLE_STORAGE_KEY].newValue,
+                );
+                publishHomeLayoutState();
+            }
+
             if (changes[CATEGORIES_STORAGE_KEY]) {
                 const compacted = compactCategoriesByKey(
                     changes[CATEGORIES_STORAGE_KEY].newValue,
                 );
                 categories = compacted.categories;
+                applyCollapsedCategories();
             }
         });
     }
@@ -1084,6 +1760,17 @@ export async function init() {
         observeElement(
             '.customize-home-layout-btn, #customize-home-layout-btn',
             removeHomeLayoutButton,
+            { multiple: true },
+        );
+        observeElement(GRID_SECTION_SELECTOR, applySectionState, {
+            multiple: true,
+        });
+        observeElement(
+            GRID_SELECTOR,
+            (grid) => {
+                const section = grid.closest(GRID_SECTION_SELECTOR);
+                if (section) applySectionState(section);
+            },
             { multiple: true },
         );
     }

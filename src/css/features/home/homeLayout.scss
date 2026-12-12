@@ -256,3 +256,88 @@
 .rovalra-underrated-games-maturity-separator {
     color: inherit;
 }
+
+.rovalra-home-layout-row-section {
+    position: relative;
+}
+
+.rovalra-home-layout-row-collapsed {
+    display: grid !important;
+    height: auto !important;
+    grid-auto-flow: column !important;
+    grid-template-columns: none !important;
+    grid-template-rows: var(--rovalra-hl-row-height, auto) !important;
+    grid-auto-columns: calc(
+        (100% - (var(--rovalra-hl-count, 5) - 1) * var(--rovalra-hl-gap, 16px)) /
+            var(--rovalra-hl-count, 5)
+    ) !important;
+    grid-auto-rows: var(--rovalra-hl-row-height, auto) !important;
+    justify-content: start !important;
+    align-items: start !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    overscroll-behavior-x: contain;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    // Room for the hover frame to paint outside the row, while the negative
+    // margins keep the page's layout footprint unchanged (12px + 32px of
+    // padding, offset by -12px top and 4px bottom against the existing 36px
+    // margin).
+    padding: 12px 12px 32px !important;
+    margin: -12px -12px 4px !important;
+}
+
+.rovalra-home-layout-row-collapsed::-webkit-scrollbar {
+    display: none;
+}
+
+.rovalra-home-layout-row-arrow {
+    position: absolute;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: rgb(25, 26, 31);
+    color: rgb(247, 247, 248);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    opacity: 0.9;
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition:
+        opacity 0.15s ease,
+        background-color 0.15s ease;
+}
+
+.rovalra-home-layout-row-arrow:hover {
+    background-color: rgb(35, 36, 42);
+    opacity: 1;
+}
+
+.rovalra-home-layout-row-arrow:focus-visible {
+    outline: 2px solid var(--rovalra-playbutton-color, #335fff);
+    outline-offset: 2px;
+}
+
+.rovalra-home-layout-row-arrow.rovalra-btn-disabled {
+    opacity: 0 !important;
+    pointer-events: none;
+}
+
+.rovalra-home-layout-row-arrow.left {
+    left: 8px;
+}
+
+.rovalra-home-layout-row-arrow.right {
+    right: 8px;
+}
+
+.rovalra-home-layout-row-section:not(.rovalra-home-layout-row-arrows)
+    .rovalra-home-layout-row-arrow {
+    display: none;
+}
