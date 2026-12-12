@@ -21,8 +21,17 @@ jobs:
             **/*.cjs
       - if: steps.changed.outputs.any_changed == 'true'
         run: |
+          git fetch -q origin ${{ github.base_ref }} --depth=1
           set +e
-          OUTPUT=$(npx eslint ${{ steps.changed.outputs.all_changed_files }} 2>&1)
+          OUTPUT=$(npx eslint -f json ${{ steps.changed.outputs.all_changed_files }} 2>/dev/null | node -e '
+            const {execSync:x}=require("child_process");
+            for(const f of JSON.parse(require("fs").readFileSync(0,"utf8")||"[]")){
+              const p=require("path").relative(".",f.filePath),c=new Set();
+              for(const [,s,n=1] of String(x(`git diff -U0 origin/${process.argv[1]} -- "${p}"`)).matchAll(/^@@ \S+ \+(\d+)(?:,(\d+))? @@/gm))
+                for(let i=+s;i<+s + +n;i++)c.add(i);
+              f.messages.filter(m=>c.has(m.line)).forEach(m=>console.log(`${p}:${m.line} ${m.message}`));
+            }
+          ' "${{ github.base_ref }}")
           set -e
           echo "$OUTPUT"
           if echo "$OUTPUT" | grep -q "Unsafe innerHTML"; then
