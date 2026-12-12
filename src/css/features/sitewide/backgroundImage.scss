@@ -136,7 +136,7 @@ body.rovalra-custom-background-image-active.rovalra-custom-background-nav-overri
     .profile-slide-container #groups-switcher .slide-item-container-right,
     .profile-platform-container
         .currently-wearing-avatar-with-background
-        > .profile-avatar-left,
+        > .profile-avatar-left:not(.profile-avatar-background-with-image),
     .profile-platform-container
         .currently-wearing-avatar-with-background
         :is(.avatar-toggle-button, .action-buttons)
@@ -307,7 +307,7 @@ body.rovalra-custom-background-image-active.rovalra-custom-background-nav-overri
     .profile-slide-container #groups-switcher .slide-item-container-right,
     .profile-platform-container
         .currently-wearing-avatar-with-background
-        > .profile-avatar-left,
+        > .profile-avatar-left:not(.profile-avatar-background-with-image),
     .profile-platform-container
         .currently-wearing-avatar-with-background
         :is(.avatar-toggle-button, .action-buttons)
