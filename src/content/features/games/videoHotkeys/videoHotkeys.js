@@ -118,6 +118,27 @@ function togglePlay(wrapper, video) {
     else video.pause();
 }
 
+const HOTKEYS_BY_KEY = {
+    m: 'KeyM',
+    f: 'KeyF',
+    ' ': 'Space',
+    ArrowLeft: 'ArrowLeft',
+    ArrowRight: 'ArrowRight',
+};
+
+// Match the letter the layout types (M on AZERTY, F on Dvorak), not the
+// QWERTY position. Layouts that can't type m/f (Cyrillic, Greek...) fall back
+// to the physical key.
+function getHotkey(event) {
+    const key = event.key ?? '';
+    const normalized = key.length === 1 ? key.toLowerCase() : key;
+    if (HOTKEYS_BY_KEY[normalized]) return HOTKEYS_BY_KEY[normalized];
+    if (/^\p{L}$/u.test(normalized) && !/^[a-z]$/.test(normalized)) {
+        return event.code;
+    }
+    return null;
+}
+
 function handleKeydown(event) {
     if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) {
         return;
@@ -128,11 +149,21 @@ function handleKeydown(event) {
     const video = wrapper?.querySelector('video');
     if (!video) return;
 
-    switch (event.code) {
+    const hotkey = getHotkey(event);
+    switch (hotkey) {
         case 'ArrowLeft':
         case 'ArrowRight': {
+            // A focused volume slider handles its own arrow keys.
+            const { volumeControl } = getPlayerButtons(wrapper);
+            if (
+                event.target instanceof Element &&
+                volumeControl?.contains(event.target) &&
+                event.target.closest(SLIDER_SELECTOR)
+            ) {
+                return;
+            }
             const delta =
-                event.code === 'ArrowRight' ? SEEK_SECONDS : -SEEK_SECONDS;
+                hotkey === 'ArrowRight' ? SEEK_SECONDS : -SEEK_SECONDS;
             const end = Number.isFinite(video.duration)
                 ? video.duration
                 : Infinity;
