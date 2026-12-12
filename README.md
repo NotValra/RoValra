@@ -114,7 +114,7 @@ If you are truly worried about AI for stuff like safety reasons, or just don't s
 PRs are welcome, read the [Contributing guide](.github/CONTRIBUTING.md) and the [Code of Conduct](.github/CODE_OF_CONDUCT.md) before opening one.
 
 - Found a security issue? Please follow the [Security Policy](.github/SECURITY.md) instead of opening a public issue.
-- How RoValra handles your data: [Privacy Policy](docs/PRIVACY_POLICY.md)
+- How RoValra handles your data: [Privacy Policy](PrivacyPolicy.md)
 
 ---
 
