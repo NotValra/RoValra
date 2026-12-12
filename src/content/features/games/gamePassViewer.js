@@ -8,7 +8,6 @@ import { init as initGameBanner } from '../../core/ui/games/banner.js';
 import { observeElement } from '../../core/observer.js';
 import { getGamePassIdFromUrl } from '../../core/idExtractor.js';
 import { settings } from '../../core/settings/getSettings.js';
-import { getAuthenticatedUserId } from '../../core/user.js';
 
 const ERROR_SEL =
     '.request-error-page-content, .default-error-page, .error-page-container';
@@ -19,7 +18,14 @@ let renderedFor = null;
 let activeObservation = null;
 
 async function fetchIsOwned(passId) {
-    const userId = await getAuthenticatedUserId().catch(() => null);
+    // getAuthenticatedUserId can return a cached id after logout or an account
+    // switch, and is-owned answers for public inventories even when signed out.
+    const user = await callRobloxApiJson({
+        subdomain: 'users',
+        endpoint: '/v1/users/authenticated',
+        noCache: true,
+    }).catch(() => null);
+    const userId = user?.id;
     if (!userId) return false;
     const owned = await callRobloxApiJson({
         subdomain: 'inventory',
