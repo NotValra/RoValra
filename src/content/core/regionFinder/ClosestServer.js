@@ -409,7 +409,11 @@ async function getRankedRegions(placeId, preferredRegionId) {
             return { region: { ...region, id }, score, distance };
         });
 
-    ranked.sort((a, b) => a.score - b.score || a.distance - b.distance);
+    ranked.sort((a, b) => {
+        if (a.score !== b.score) return a.score - b.score;
+        if (a.distance !== b.distance) return a.distance - b.distance;
+        return 0;
+    });
 
     if (preferredRegionId) {
         const idx = ranked.findIndex((r) => r.region.id === preferredRegionId);

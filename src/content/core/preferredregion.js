@@ -132,6 +132,10 @@ export async function performJoinAction(
         let bestServerRegionCode = null;
         let bestServerTier = Infinity;
 
+        let bestFallbackServer = null;
+        let bestFallbackRegionCode = null;
+        let bestFallbackTier = Infinity;
+
         let bestRecycledServer = null;
         let bestRecycledRegionCode = null;
         let bestRecycledTier = Infinity;
@@ -391,6 +395,15 @@ export async function performJoinAction(
                                 );
 
                                 if (!isPreviouslyJoined) {
+                                    if (
+                                        thisServerTier > 0 &&
+                                        thisServerTier < bestFallbackTier
+                                    ) {
+                                        bestFallbackServer = server;
+                                        bestFallbackRegionCode = regionCode;
+                                        bestFallbackTier = thisServerTier;
+                                    }
+
                                     if (thisServerTier < bestServerTier) {
                                         bestServerFoundSoFar = server;
                                         bestServerRegionCode = regionCode;
@@ -454,8 +467,9 @@ export async function performJoinAction(
                                 break;
                             } else {
                                 joinedServerIds.add(bestServerFoundSoFar.id);
-                                bestServerFoundSoFar = null;
-                                bestServerTier = Infinity;
+                                bestServerFoundSoFar = bestFallbackServer;
+                                bestServerRegionCode = bestFallbackRegionCode;
+                                bestServerTier = bestFallbackTier;
                             }
                         }
 
@@ -485,7 +499,16 @@ export async function performJoinAction(
                                 break;
                             } else {
                                 joinedServerIds.add(bestServerFoundSoFar.id);
+                                if (
+                                    bestFallbackServer?.id ===
+                                    bestServerFoundSoFar.id
+                                ) {
+                                    bestFallbackServer = null;
+                                    bestFallbackRegionCode = null;
+                                    bestFallbackTier = Infinity;
+                                }
                                 bestServerFoundSoFar = null;
+                                bestServerRegionCode = null;
                                 bestServerTier = Infinity;
                             }
                         }
@@ -510,23 +533,25 @@ export async function performJoinAction(
             if (
                 preferredRegionCode &&
                 !forceLocalSearch &&
+                !settings.simulateRoValraApiTimeout &&
                 !ClosestServer.isRegionApiDisabled(placeId) &&
-                !userRequestedStop &&
-                Date.now() < rovalraDeadline
+                !userRequestedStop
             ) {
                 updateLoadingOverlayText(
                     ts('preferredRegion.searchingClosest', {
                         region: shortTargetName,
                     }),
                 );
+                const fallbackDeadline =
+                    Date.now() + ROVALRA_API_SEARCH_TIMEOUT_MS;
                 const apiFallback = await withDeadline(
                     ClosestServer.findClosestServerViaApi(
                         placeId,
                         preferredRegionCode,
                         () =>
-                            userRequestedStop || Date.now() >= rovalraDeadline,
+                            userRequestedStop || Date.now() >= fallbackDeadline,
                     ),
-                    rovalraDeadline,
+                    fallbackDeadline,
                     null,
                 );
 
