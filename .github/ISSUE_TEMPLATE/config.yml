@@ -1,0 +1,10 @@
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/NotValra/RoValra/security/policy
+    about: Please don't open a public issue for security problems, read the security policy instead.
+  - name: Support / FAQ
+    url: https://www.rovalra.com/support/
+    about: Common questions about using RoValra.
+  - name: Discord
+    url: https://discord.gg/GHd5cSKJRk
+    about: Ask questions and talk with the community.

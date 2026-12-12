@@ -3,6 +3,10 @@
   "version": "2.7.7",
   "description": "An extension aiming to provide features that other Roblox extensions pay wall!",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "engines": {
+    "node": ">=20.19"
+  },
   "scripts": {
     "build": "npm run clean && node build.js && node scripts/build-firefox.js",
     "build:chrome": "npm run clean && node build.js",
@@ -11,6 +15,8 @@
     "package:firefox": "web-ext build --source-dir dist-firefox --artifacts-dir build --overwrite-dest",
     "start:firefox": "web-ext run --source-dir dist-firefox --start-url https://www.roblox.com",
     "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "types": "tsc --noEmit"
   },
   "devDependencies": {

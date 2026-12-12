@@ -1,0 +1,7 @@
+*.png binary
+*.gif binary
+*.ico binary
+*.woff2 binary
+*.rbxm binary
+
+package-lock.json linguist-generated=true
