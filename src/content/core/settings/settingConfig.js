@@ -951,6 +951,15 @@ export const SETTINGS_CONFIG = {
                 contributors: ['476449201'],
                 experimental: 'Has a few quality of life issues.',
             },
+            hideEmptyFriendServersEnabled: {
+                label: 'Hide Empty Friends Servers',
+                description: [
+                    "Hides the 'Servers My Friends Are In' section on experiences when none of your friends are playing.",
+                ],
+                type: 'checkbox',
+                default: false,
+                contributors: ['9166511546'],
+            },
             PrivateQuickLinkCopy: {
                 label: 'Quick Private Server Link Copy and Generation',
                 description: [
