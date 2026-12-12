@@ -1,16 +1,20 @@
-import { callRobloxApi } from '../api.js';
+import { callRobloxApi, callRobloxApiJson } from '../api.js';
+import { getWebClientBaseUrl } from '../utils/webClientVersion.js';
 
 const STRICT_CSP_HOSTS = new Set(['create.roblox.com']);
 
+const BUILDER_ICONS_MANIFEST_PATH =
+    '/ExtraContent/LuaPackages/Packages/_Index/BuilderIcons/BuilderIcons/BuilderIcons.json';
+
+const BUILDER_ICON_FONTS = {
+    Regular: { family: 'Builder Icons Outlined', file: 'BuilderIcons-Regular' },
+    Bold: { family: 'Builder Icons Filled', file: 'BuilderIcons-Filled' },
+};
+
+const RBXASSET_FONT_REGEX =
+    /^rbxasset:\/\/((?:[\w-]+\/)*[\w.-]+\.(?:ttf|otf))$/;
+
 const ROVALRA_FONTS = [
-    {
-        family: 'Builder Icons Outlined',
-        endpoint: '/static/fonts/BuilderIcons-Regular.woff2',
-    },
-    {
-        family: 'Builder Icons Filled',
-        endpoint: '/static/fonts/BuilderIcons-Filled.woff2',
-    },
     {
         family: 'RoValra Icons',
         endpoint: '/static/fonts/RoValraIcons.woff2',
@@ -23,6 +27,7 @@ const MATERIAL_ICONS_CSS =
 const FONT_FACE_REGEX = /@font-face\s*\{[^}]*\}/gi;
 
 let loaded = false;
+let builderIconsLoaded = false;
 
 async function readBuffer(response) {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -39,6 +44,14 @@ function fetchRovalraFont(endpoint) {
     }).then(readBuffer);
 }
 
+function fetchRbxcdnFont(fullUrl) {
+    return callRobloxApi({
+        fullUrl,
+        method: 'GET',
+        credentials: 'omit',
+    }).then(readBuffer);
+}
+
 function fetchExternalFont(url) {
     return fetch(url, { credentials: 'omit' }).then(readBuffer); // Verified
 }
@@ -48,9 +61,57 @@ async function addFont(family, loadBuffer, descriptors = {}) {
         const face = new FontFace(family, await loadBuffer(), descriptors);
         await face.load();
         document.fonts.add(face);
+        return true;
     } catch (error) {
         console.warn('RoValra: Failed to load icon font', family, error);
+        return false;
     }
+}
+
+async function getBuilderIconFontUrls() {
+    const baseUrl = await getWebClientBaseUrl();
+    const manifest = await callRobloxApiJson({
+        fullUrl: `${baseUrl}${BUILDER_ICONS_MANIFEST_PATH}`,
+        method: 'GET',
+        credentials: 'omit',
+    });
+
+    const urls = new Map();
+    for (const face of Array.isArray(manifest?.faces) ? manifest.faces : []) {
+        const path = RBXASSET_FONT_REGEX.exec(face?.assetId)?.[1];
+        if (typeof face?.name === 'string' && path) {
+            urls.set(face.name, `${baseUrl}/ExtraContent/${path}`);
+        }
+    }
+    return urls;
+}
+
+async function loadBuilderIconFont({ family, file }, url) {
+    const loadedFromCdn =
+        !!url && (await addFont(family, () => fetchRbxcdnFont(url)));
+    if (!loadedFromCdn) {
+        await addFont(family, () =>
+            fetchRovalraFont(`/static/fonts/${file}.woff2`),
+        );
+    }
+}
+
+export async function loadBuilderIcons() {
+    if (builderIconsLoaded) return;
+    builderIconsLoaded = true;
+
+    let urls = new Map();
+    try {
+        urls = await getBuilderIconFontUrls();
+    } catch (error) {
+        console.warn('RoValra: Failed to get the Builder Icons fonts', error);
+    }
+
+    await Promise.all(
+        Object.entries(BUILDER_ICON_FONTS).map(([faceName, font]) =>
+            loadBuilderIconFont(font, urls.get(faceName)),
+        ),
+    );
 }
 
 function getDescriptor(block, name) {
