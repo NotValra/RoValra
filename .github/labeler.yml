@@ -1,49 +1,219 @@
-documentation:
+games:
   - changed-files:
-    - any-glob-to-any-file:
-      - '**/*.md'
-      - '**/*.txt'
-      - 'docs/**'
+      - any-glob-to-any-file:
+          - src/content/features/games/**
+          - src/content/features/play/**
+          - src/content/core/games/**
+          - src/content/core/gameSearch/**
+          - src/content/core/regionFinder/**
+          - src/content/core/ui/games/**
+          - src/content/core/ui/startModal/**
+          - src/shared/gameBookmarks.js
+          - src/css/features/games/**
+          - src/css/features/play/**
+          - src/css/independent/game-shop.scss
+          - src/css/independent/privategames.scss
+          - src/css/components/{game_card,game_input,gamelaunchmodal,region_filters}.scss
 
-translations:
+home:
   - changed-files:
-    - any-glob-to-any-file:
-      - '_locales/**'
-      - 'public/Assets/locales/**'
-      - '**/*.pot'
-      - '**/*.po'
+      - any-glob-to-any-file:
+          - src/content/features/home/**
+          - src/css/features/home/**
 
-styles:
+profile:
   - changed-files:
-    - any-glob-to-any-file:
-      - 'src/css/**/*.css'
-      - 'src/css/**/*.scss'
-      - 'src/css/**/*.less'
+      - any-glob-to-any-file:
+          - src/content/features/profile/**
+          - src/content/core/profile/**
+          - src/content/core/donators/**
+          - src/content/core/ui/profile/**
+          - src/css/features/profile/**
+          - src/css/independent/profileRender.scss
+          - src/css/components/user_card_tooltip.scss
+
+avatar:
+  - changed-files:
+      - any-glob-to-any-file:
+          - src/content/features/avatar/**
+          - src/css/features/avatar/**
+          - src/css/independent/avatar/**
+
+catalog:
+  - changed-files:
+      - any-glob-to-any-file:
+          - src/content/features/catalog/**
+          - src/content/features/inventory/**
+          - src/content/core/catalog/**
+          - src/content/core/ui/catalog/**
+          - src/content/core/ui/items/**
+          - src/css/features/catalog/**
+          - src/css/independent/itemPage.scss
+          - src/css/components/{item_card,serials}.scss
+
+trading:
+  - changed-files:
+      - any-glob-to-any-file:
+          - src/content/features/trading/**
+          - src/content/core/trade/**
+          - src/css/features/trading/**
+
+economy:
+  - changed-files:
+      - any-glob-to-any-file:
+          - src/content/features/transactions/**
+          - src/content/features/paymentmethods/**
+          - src/content/features/plus/**
+          - src/content/core/transactions/**
+          - src/css/features/transactions/**
+          - src/css/features/plus/**
+
+groups:
+  - changed-files:
+      - any-glob-to-any-file:
+          - src/content/features/groups/**
+          - src/css/features/groups/**
+
+navigation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - src/content/features/navigation/**
+          - src/content/features/search/**
+
+sitewide:
+  - changed-files:
+      - any-glob-to-any-file:
+          - src/content/features/sitewide/**
+          - src/content/features/onboarding/**
+          - src/css/features/sitewide/**
+          - src/css/features/themes/**
+
+settings:
+  - changed-files:
+      - any-glob-to-any-file:
+          - src/content/features/settings/**
+          - src/css/features/settings/**
+          - src/css/independent/settings_layout.scss
+  - changed-files:
+      - all-globs-to-any-file:
+          - src/content/core/settings/**
+          - '!src/content/core/settings/settingConfig.js'
+  - changed-files:
+      - any-glob-to-all-files:
+          - '{src/content/core/settings/settingConfig.js,public/Assets/locales/en.json}'
+
+developer:
+  - changed-files:
+      - any-glob-to-any-file:
+          - src/content/features/developer/**
+          - src/content/features/create.roblox.com/**
+          - src/css/features/developer/**
+          - src/css/features/create/**
+
+safety:
+  - changed-files:
+      - any-glob-to-any-file:
+          - src/content/features/moderation/**
+          - src/content/features/scamprevention/**
+
+credits:
+  - changed-files:
+      - any-glob-to-all-files:
+          - src/content/core/configs/**
+
+core:
+  - changed-files:
+      - any-glob-to-any-file:
+          - src/shared/preact-inject.js
+  - changed-files:
+      - all-globs-to-any-file:
+          - src/content/core/**
+          - '!src/content/core/{games,gameSearch,regionFinder,profile,donators,catalog,trade,transactions}/**'
+          - '!src/content/core/{settings,configs}/**'
+          - '!src/content/core/assets.js'
+          - '!src/content/core/ui/{games,startModal,profile,catalog,items}/**'
 
 background:
   - changed-files:
-    - any-glob-to-any-file:
-      - 'src/background/**/*.js'
-      - 'src/background/**/*.ts'
+      - any-glob-to-any-file:
+          - src/background/**
 
 firefox:
   - changed-files:
-    - any-glob-to-any-file:
-      - 'src/firefox/**'
-      - 'scripts/build-firefox.js'
+      - any-glob-to-any-file:
+          - src/firefox/**
+          - scripts/build-firefox.js
+
+manifest:
+  - changed-files:
+      - any-glob-to-any-file:
+          - manifest.json
+
+styles:
+  - changed-files:
+      - any-glob-to-any-file:
+          - src/css/**
+
+translations:
+  - changed-files:
+      - all-globs-to-any-file:
+          - public/Assets/locales/**
+          - '!public/Assets/locales/en.json'
+  - changed-files:
+      - all-globs-to-any-file:
+          - _locales/**
+          - '!_locales/en/**'
+
+assets:
+  - changed-files:
+      - any-glob-to-any-file:
+          - assets/**
+  - changed-files:
+      - all-globs-to-any-file:
+          - public/**
+          - '!public/Assets/locales/**'
+
+build:
+  - changed-files:
+      - any-glob-to-any-file:
+          - build.js
+          - tsconfig.json
+          - eslint.config.js
+          - .prettierrc
+          - .prettierignore
+          - .editorconfig
+          - .nvmrc
+          - .gitattributes
+          - .gitignore
+          - .vscode/**
+  - changed-files:
+      - all-globs-to-any-file:
+          - scripts/**
+          - '!scripts/ci/**'
+          - '!scripts/build-firefox.js'
 
 ci:
   - changed-files:
-    - any-glob-to-any-file:
-      - '.github/workflows/**'
-      - '.github/*.yml'
-      - '.github/*.yaml'
+      - any-glob-to-any-file:
+          - .github/workflows/**
+          - .github/*.{yml,yaml}
+          - .github/CODEOWNERS
+          - scripts/ci/**
 
 dependencies:
   - changed-files:
-    - any-glob-to-any-file:
-      - 'package.json'
-      - 'package-lock.json'
-      - 'yarn.lock'
-      - 'pnpm-lock.yaml'
-      - '.npmrc'
+      - any-glob-to-any-file:
+          - package.json
+          - package-lock.json
+
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - docs/**
+          - LICENSE
+          - .github/ISSUE_TEMPLATE/**
+  - changed-files:
+      - all-globs-to-any-file:
+          - '**/*.md'
+          - '!public/**'
+          - '!src/**'
