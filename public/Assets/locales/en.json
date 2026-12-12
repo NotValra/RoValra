@@ -1950,6 +1950,50 @@
             "name": "Name (A-Z)"
         }
     },
+    "searchFilters": {
+        "title": "Search Filters",
+        "filters": "Filters",
+        "filtersActive": "Filters ({{count}} active)",
+        "sortTitle": "Sort By",
+        "genreTitle": "Genre",
+        "maturityTitle": "Max Maturity",
+        "countsTitle": "Counts",
+        "updatedTitle": "Updated",
+        "releasedTitle": "Released",
+        "sort": {
+            "relevance": "Relevance",
+            "players": "Playing",
+            "visits": "Visits",
+            "rating": "Rating",
+            "updated": "Last Updated",
+            "released": "Release Date"
+        },
+        "highestFirst": "Highest first",
+        "lowestFirst": "Lowest first",
+        "newestFirst": "Newest first",
+        "oldestFirst": "Oldest first",
+        "allGenres": "All genres",
+        "maturity": {
+            "any": "Any",
+            "minimal": "Minimal",
+            "mild": "Mild",
+            "moderate": "Moderate"
+        },
+        "ranges": {
+            "players": "Playing",
+            "visits": "Visits",
+            "rating": "Rating %",
+            "size": "Server Size"
+        },
+        "min": "Min",
+        "max": "Max",
+        "from": "From",
+        "to": "To",
+        "minAboveMax": "The minimum can't be higher than the maximum.",
+        "reset": "Reset",
+        "apply": "Apply",
+        "count": "Showing {{shown}} of {{total}}"
+    },
     "hiddenBadges": {
         "tabs": {
             "badges": "Badges",
