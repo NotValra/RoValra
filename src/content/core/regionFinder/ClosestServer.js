@@ -75,7 +75,13 @@ export async function findClosestServerViaApi(
     if (!origin || isRegionApiDisabled(placeId)) return null;
 
     const regionsWithDistance = Object.entries(REGIONS)
-        .filter(([id, r]) => id !== originRegionId && id !== 'AUTO')
+        .filter(
+            ([id, r]) =>
+                id !== originRegionId &&
+                id !== 'AUTO' &&
+                r.latitude != null &&
+                r.longitude != null,
+        )
         .map(([id, region]) => ({
             id,
             region,
@@ -364,31 +370,46 @@ async function checkGameActivity(universeId) {
 
 async function getRankedRegions(placeId, preferredRegionId) {
     let ranked = [];
-    const locationData = await getUserLocation(placeId);
+    const preferredRegion = preferredRegionId
+        ? REGIONS[preferredRegionId]
+        : null;
 
-    const userLat = locationData?.userLat;
-    const userLon = locationData?.userLon;
+    let originLat = preferredRegion?.latitude ?? null;
+    let originLon = preferredRegion?.longitude ?? null;
 
-    ranked = Object.entries(REGIONS).map(([id, region]) => {
-        let distance = Infinity;
-        if (userLat != null && userLon != null && region.latitude != null) {
-            distance = getDistance(
-                userLat,
-                userLon,
-                region.latitude,
-                region.longitude,
-            );
-        }
-        let score = Math.floor(distance / 10) + 1;
+    if (originLat == null || originLon == null) {
+        const locationData = await getUserLocation(placeId);
+        originLat = locationData?.userLat ?? null;
+        originLon = locationData?.userLon ?? null;
+    }
 
-        if (preferredRegionId && id === preferredRegionId) {
-            score = 0;
-            distance = 0;
-        }
-        return { region: { ...region, id }, score, distance };
-    });
+    ranked = Object.entries(REGIONS)
+        .filter(([id]) => id !== 'AUTO')
+        .map(([id, region]) => {
+            let distance = Infinity;
+            if (
+                originLat != null &&
+                originLon != null &&
+                region.latitude != null &&
+                region.longitude != null
+            ) {
+                distance = getDistance(
+                    originLat,
+                    originLon,
+                    region.latitude,
+                    region.longitude,
+                );
+            }
+            let score = Math.floor(distance / 10) + 1;
 
-    ranked.sort((a, b) => a.score - b.score);
+            if (preferredRegionId && id === preferredRegionId) {
+                score = 0;
+                distance = 0;
+            }
+            return { region: { ...region, id }, score, distance };
+        });
+
+    ranked.sort((a, b) => a.score - b.score || a.distance - b.distance);
 
     if (preferredRegionId) {
         const idx = ranked.findIndex((r) => r.region.id === preferredRegionId);

@@ -153,27 +153,42 @@ export async function performJoinAction(
 
         updateLoadingOverlayText(ts('preferredRegion.detectingLocation'));
         await getRegionData();
-        const locationData = await getUserLocation(placeId);
+
+        const preferredRegion = preferredRegionCode
+            ? REGIONS[preferredRegionCode]
+            : null;
+        let originLat = preferredRegion?.latitude ?? null;
+        let originLon = preferredRegion?.longitude ?? null;
+
+        if (originLat == null || originLon == null) {
+            const locationData = await getUserLocation(placeId);
+            originLat = locationData?.userLat ?? null;
+            originLon = locationData?.userLon ?? null;
+        }
+
+        const validRegionCodes = Object.keys(REGIONS).filter(
+            (regionCode) => regionCode !== 'AUTO',
+        );
 
         let allRegionsByDistance = [];
-        if (locationData) {
-            const { userLat, userLon } = locationData;
-            const regionsWithDistance = Object.keys(REGIONS).map(
-                (regionCode) => {
-                    const region = REGIONS[regionCode];
-                    const distance = ClosestServer.getDistance(
-                        userLat,
-                        userLon,
-                        region.latitude,
-                        region.longitude,
-                    );
-                    return { regionCode, distance };
-                },
-            );
+        if (originLat != null && originLon != null) {
+            const regionsWithDistance = validRegionCodes.map((regionCode) => {
+                const region = REGIONS[regionCode];
+                const distance =
+                    region.latitude != null && region.longitude != null
+                        ? ClosestServer.getDistance(
+                              originLat,
+                              originLon,
+                              region.latitude,
+                              region.longitude,
+                          )
+                        : Infinity;
+                return { regionCode, distance };
+            });
             regionsWithDistance.sort((a, b) => a.distance - b.distance);
             allRegionsByDistance = regionsWithDistance.map((r) => r.regionCode);
         } else {
-            allRegionsByDistance = Object.keys(REGIONS);
+            allRegionsByDistance = validRegionCodes;
         }
 
         if (preferredRegionCode) {
