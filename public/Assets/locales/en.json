@@ -1906,6 +1906,10 @@
             "error": "Failed to send the report. Please try again later."
         }
     },
+    "thumbnailAiDisclosure": {
+        "label": "Likely AI generated with Build",
+        "tooltip": "This game has likely been made using Build. This is an educated guess not a confirmation."
+    },
     "botDetector": {
         "tooltip": "Bots are accounts running automated scripts to farm items. A single user can sometimes run 50+ bots. Keep in mind that this is not a fault of the game developers. This information can be inaccurate if an experience is mainly played by new Roblox accounts.",
         "lotsOfBots": "<span style=\"color: var(--rovalra-main-text-color)\">{{gameName}}</span> has a lot of bots",
