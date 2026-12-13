@@ -319,11 +319,6 @@
             "all": "All Time"
         }
     },
-    "catalogItemSales": {
-        "sales": "Sales",
-        "revenue": "Revenue",
-        "statsTooltip": "The sales and revenue stats are from a leak and are likely inaccurate."
-    },
     "fortyMethod": {
         "loginRequired": "Could not identify your user ID. Please make sure you are logged in.",
         "setupExperience": "Set Up an Experience",

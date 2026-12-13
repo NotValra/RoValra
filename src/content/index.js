@@ -70,7 +70,6 @@ import { init as initThemeVariables } from './features/sitewide/themeVariables.j
 import { init as initFreeRobloxPlusThemes } from './features/sitewide/freeRobloxPlusThemes.js';
 import { init as initVoiceBanIndicator } from './features/sitewide/voiceBanIndicator.js';
 import { initNotificationCenter as initReceiveRobuxNotificationCenter } from './features/plus/sendRobux.js';
-import { initSitewide as initSitewideAppThemesOnProfiles } from './features/profile/appThemesOnProfiles.js';
 import { init as initQuickPrivacyTogglesNav } from './features/navigation/privacyToggles.js';
 import { init as initFriendsNav } from './features/navigation/friendsNav.js';
 import { init as initMessagesNav } from './features/navigation/messagesNav.js';
@@ -92,7 +91,6 @@ import { init as initAdvancedAvatarTab } from './features/avatar/advancedTab.js'
 
 // Catalog
 import { init as initBetterGraphs } from './features/catalog/betterGraphs.js';
-import { init as initItemSales } from './features/catalog/itemsales.js';
 import { init as init40Method } from './features/catalog/40method.js';
 import { init as initDependencies } from './features/catalog/depenencies.js';
 import { init as initPriceFloor } from './features/catalog/pricefloor.js';
@@ -240,7 +238,6 @@ import { init as initProfileEditFeatures } from './core/profile/profileEdit.js';
 import './features/profile/profileBadges.js';
 import { init as initSocialLinks } from './features/profile/socialLinks.js';
 import { initProfileButton as initSendRobuxProfileButton } from './features/plus/sendRobux.js';
-import { initProfile as initProfileAppThemesOnProfiles } from './features/profile/appThemesOnProfiles.js';
 
 // Settings
 import { init as initSettingsPage } from './features/settings/index.js';
@@ -368,7 +365,6 @@ const featureRoutes = [
             initThemeVariables,
             initReceiveRobuxNotificationCenter,
             initGameOutfits,
-            initSitewideAppThemesOnProfiles,
             initQuickPrivacyTogglesNav,
             initFriendsNav,
             initMessagesNav,
@@ -408,7 +404,6 @@ const featureRoutes = [
         features: [
             initBetterGraphs,
             initDependencies,
-            initItemSales,
             initPriceFloor,
             initCatalogBannerTest,
             initParentItem,
@@ -583,7 +578,6 @@ const featureRoutes = [
             initProfileCustomization,
             initSocialLinks,
             initSendRobuxProfileButton,
-            initProfileAppThemesOnProfiles,
         ],
     },
     {

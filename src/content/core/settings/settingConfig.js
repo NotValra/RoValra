@@ -123,17 +123,6 @@ export const SETTINGS_CONFIG = {
                 default: false,
                 contributors: ['2239549101'],
             },
-            itemSalesEnabled: {
-                label: 'Item Sales',
-                contributors: [447170745],
-                description: [
-                    'This shows the most up to date sales and revenue data we have.',
-                    'The sales data is very likely to be inaccurate on items that are for sale, but very likely to be correct on offsale items.',
-                ],
-                deprecated: 'Sale stats are very old and now inaccurate.',
-                type: 'checkbox',
-                default: false,
-            },
             SaveLotsRobuxEnabledv1: {
                 label: 'Save 10%-40% Robux on Purchases',
                 description: [
@@ -1041,30 +1030,6 @@ export const SETTINGS_CONFIG = {
                 agreementKey: 'rovalra_pronouns_guidelines_agreed',
                 default: null,
                 contributors: ['10646979010'],
-            },
-            displayAppThemeUserProfile: {
-                usesRovalraApi: true,
-                label: 'Display app theme user profiles',
-                description: ['Displays users app theme on their profile!'],
-                type: 'checkbox',
-                default: false,
-                childSettings: {
-                    displayAppThemeOwnProfile: {
-                        label: 'Display your app theme on your profile',
-                        description: [
-                            'Displays your app theme on your profile to other users!',
-                            'To change this setting, you can go to [Roblox Settings > Browser preferences > App theme](https://www.roblox.com/my/account#!/browser-preferences)',
-                            'Enabling this setting will automatically turn on **Free Roblox Plus Themes**.',
-                        ],
-                        type: 'checkbox',
-                        default: false,
-                        donatorTier: 1,
-                        donatorReason:
-                            'Donator Tier 1 is required to display your app theme on your own profile',
-                    },
-                },
-                contributors: ['650766686'],
-                dependedBy: ['displayAppThemeOwnProfile'],
             },
             profileNotesEnabled: {
                 label: 'Profile Notes',
