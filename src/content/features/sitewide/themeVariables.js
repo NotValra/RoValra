@@ -1,7 +1,10 @@
 import { settings } from '../../core/settings/getSettings';
 import { observeAttributes } from '../../core/observer.js';
 import {
-    ALL_PRESET_CLASSES,
+    getRobloxThemePresets,
+    loadRobloxThemePresets,
+} from '../../core/robloxThemePresets.js';
+import {
     DEFAULT_THEME_VARIABLES,
     THEME_VARIABLES_ENABLED_SETTING,
     THEME_VARIABLES_MODES,
@@ -56,12 +59,14 @@ function clearRobloxThemeOverride() {
 
 function displaceOtherPresetClasses() {
     const body = document.body;
-    const others = ALL_PRESET_CLASSES.filter(
-        (className) =>
-            !appliedPresetClasses.includes(className) &&
-            !(className.startsWith('theme-') && isThemeManagedByRoblox()) &&
-            body.classList.contains(className),
-    );
+    const others = getRobloxThemePresets()
+        .flatMap((preset) => getPresetClasses(preset.value))
+        .filter(
+            (className) =>
+                !appliedPresetClasses.includes(className) &&
+                !(className.startsWith('theme-') && isThemeManagedByRoblox()) &&
+                body.classList.contains(className),
+        );
     if (!others.length) return;
     body.classList.remove(...others);
     displacedClasses = [...new Set([...displacedClasses, ...others])];
@@ -99,6 +104,17 @@ function applyPreset(preset) {
             },
             ['class'],
         );
+        loadRobloxThemePresets()
+            .then(() => {
+                if (appliedPresetClasses === classes)
+                    displaceOtherPresetClasses();
+            })
+            .catch((error) =>
+                console.warn(
+                    'RoValra: Failed to load the Roblox theme list.',
+                    error,
+                ),
+            );
     });
 }
 

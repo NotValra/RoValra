@@ -37,18 +37,27 @@ export function createPill(text, tooltipText, options = {}) {
             pill.appendChild(presentation);
         }
         if (iconUrl) {
-            const img = document.createElement('img');
-            img.src = iconUrl;
-            Object.assign(img.style, {
+            const iconHolder = document.createElement('span');
+            Object.assign(iconHolder.style, {
+                display: 'inline-flex',
+                flexShrink: '0',
                 width: '20px',
                 height: '20px',
                 borderRadius: '50%',
                 marginRight: '6px',
-                objectFit: 'cover',
                 position: 'relative',
                 zIndex: '1',
             });
-            pill.appendChild(img);
+            const img = document.createElement('img');
+            img.src = iconUrl;
+            Object.assign(img.style, {
+                width: '100%',
+                height: '100%',
+                borderRadius: '50%',
+                objectFit: 'cover',
+            });
+            iconHolder.appendChild(img);
+            pill.appendChild(iconHolder);
         }
         const content = document.createElement('span');
         content.className = `${isSmall ? '' : 'padding-y-xsmall'} text-no-wrap text-truncate-end`;

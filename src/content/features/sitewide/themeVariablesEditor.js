@@ -14,7 +14,6 @@ import {
     DEFAULT_THEME_VARIABLES,
     MAX_SAVED_THEMES,
     MAX_THEME_NAME_LENGTH,
-    ROBLOX_THEME_PRESETS,
     THEME_VARIABLE_SAVED_SETTING,
     THEME_VARIABLES_ENABLED_SETTING,
     THEME_VARIABLES_MODES,
@@ -32,6 +31,10 @@ import {
     sanitizeThemeVariables,
     themeLooksMatch,
 } from '../../core/themeVariables.js';
+import {
+    getRobloxThemePresets,
+    loadRobloxThemePresets,
+} from '../../core/robloxThemePresets.js';
 import {
     applyThemeVariables,
     previewThemeVariable,
@@ -279,23 +282,54 @@ export function createThemeVariablesEditor() {
         syncAllRows();
     };
 
-    const presetDropdown = createDropdown({
-        items: [
+    const presetControl = document.createElement('div');
+    presetControl.className = 'rovalra-theme-vars-preset-dropdown';
+    let presetDropdown = null;
+    let presetItemsKey = null;
+
+    const getPresetItems = () => {
+        const presets = [...getRobloxThemePresets()];
+        if (
+            config.preset &&
+            !presets.some((preset) => preset.value === config.preset)
+        ) {
+            presets.push({ label: config.preset, value: config.preset });
+        }
+        return [
             { label: text('presetNone', 'None'), value: NO_PRESET },
-            ...ROBLOX_THEME_PRESETS.map((preset) => ({
+            ...presets.map((preset) => ({
                 label: text(`presets.${preset.value}`, preset.label),
                 value: preset.value,
             })),
-        ],
-        initialValue: NO_PRESET,
-        onValueChange: (value) => {
-            loadConfig({ ...config, preset: value === NO_PRESET ? '' : value });
-        },
-    });
+        ];
+    };
+
+    function syncPresetDropdown() {
+        const items = getPresetItems();
+        const value = config.preset || NO_PRESET;
+        const key = JSON.stringify(items);
+        if (presetDropdown && key === presetItemsKey) {
+            presetDropdown.setValue(value);
+            return;
+        }
+        presetItemsKey = key;
+        presetDropdown?.destroy();
+        presetDropdown = createDropdown({
+            items,
+            initialValue: value,
+            onValueChange: (next) => {
+                loadConfig({
+                    ...config,
+                    preset: next === NO_PRESET ? '' : next,
+                });
+            },
+        });
+        presetControl.replaceChildren(presetDropdown.element);
+    }
 
     function loadConfig(next) {
         config = sanitizeThemeVariables(next);
-        presetDropdown.setValue(config.preset || NO_PRESET);
+        syncPresetDropdown();
         baseline = readRobloxThemeValues(config.preset);
         syncAllRows();
         applyAll();
@@ -304,7 +338,7 @@ export function createThemeVariablesEditor() {
         persist().catch(console.error);
         savedSection.refresh();
     }
-    presetDropdown.element.classList.add('rovalra-theme-vars-preset-dropdown');
+    syncPresetDropdown();
 
     const modeLabel = document.createElement('span');
     modeLabel.className = 'rovalra-custom-theme-selector-copy';
@@ -701,9 +735,18 @@ export function createThemeVariablesEditor() {
         };
     }
 
-    const control = presetDropdown.element;
+    const control = presetControl;
     control.dataset.settingName = THEME_VARIABLES_SETTING;
     control.rovalraVisualizer = panel;
+
+    loadRobloxThemePresets()
+        .then(syncPresetDropdown)
+        .catch((error) =>
+            console.warn(
+                'RoValra: Failed to load the Roblox theme list.',
+                error,
+            ),
+        );
 
     loadSettings()
         .then((settings) => {
@@ -714,7 +757,7 @@ export function createThemeVariablesEditor() {
             editorMode = getCurrentPageMode();
             syncModeLabel();
             savedSection.setSavedThemes(settings[THEME_VARIABLE_SAVED_SETTING]);
-            presetDropdown.setValue(config.preset || NO_PRESET);
+            syncPresetDropdown();
             baseline = readRobloxThemeValues(config.preset);
             renderRows();
         })

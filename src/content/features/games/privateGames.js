@@ -862,6 +862,44 @@ function loadAndRenderPrivateGame(placeId, settings, isSkeletonOnly = false) {
                     ),
                 );
 
+            // Private games and their subplaces get no data from the games API
+            // and Open Cloud, but the place's asset details still have its
+            // created and updated dates.
+            callRobloxApiJson({
+                subdomain: 'economy',
+                endpoint: `/v2/assets/${placeId}/details`,
+            })
+                .then((assetRes) => {
+                    if (!gameData.created && assetRes?.Created) {
+                        gameData.created = assetRes.Created;
+                    }
+                    if (!gameData.updated && assetRes?.Updated) {
+                        gameData.updated = assetRes.Updated;
+                    }
+                    updateGameDataUpdated(gameData);
+                })
+                .catch((e) =>
+                    console.warn('RoValra: Failed to fetch place details', e),
+                );
+
+            callRobloxApiJson({
+                subdomain: 'voice',
+                endpoint: `/v1/settings/universe/${universeId}`,
+            })
+                .then((voiceRes) => {
+                    const enabled = voiceRes?.isUniverseEnabledForVoice;
+                    if (
+                        gameData.voiceChatEnabled === null &&
+                        typeof enabled === 'boolean'
+                    ) {
+                        gameData.voiceChatEnabled = enabled;
+                        updateGameDataUpdated(gameData);
+                    }
+                })
+                .catch((e) =>
+                    console.warn('RoValra: Failed to fetch voice settings', e),
+                );
+
             callRobloxApiJson({
                 subdomain: 'games',
                 endpoint: `/v1/games/${universeId}/favorites`,

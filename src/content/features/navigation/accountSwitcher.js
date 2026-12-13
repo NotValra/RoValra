@@ -571,7 +571,7 @@ async function showLoading() {
 
 async function renderMenu() {
     const listRes = await sendMessage({ action: 'accountSwitcher:list' });
-    const currentUserId = await getPageUserId();
+    const currentUserId = (await fetchAuthenticatedUserId()) || 0;
     const accounts = listRes.accounts || [];
     const userIds = accounts.map((a) => a.userId);
 

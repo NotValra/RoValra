@@ -1,4 +1,8 @@
 import { callRobloxApiJson } from '../../../core/api.js';
+import {
+    addAiDisclosureLabel,
+    MATURITY_SELECTOR,
+} from '../../../core/games/aiDisclosureLabel.js';
 import { getPlaceIdFromUrl } from '../../../core/idExtractor.js';
 import { t } from '../../../core/locale/i18n.js';
 import { observeElement } from '../../../core/observer.js';
@@ -8,11 +12,11 @@ import { showConfirmationPrompt } from '../../../core/ui/confirmationPrompt.js';
 import { showSystemAlert } from '../../../core/ui/roblox/alert.js';
 import { addTooltip } from '../../../core/ui/tooltip.js';
 
-const MATURITY_SELECTOR = '#game-age-recommendation-container';
 const ABOUT_SELECTOR = '.game-details-about-tab-container';
-const LABEL_CLASS = 'rovalra-ai-disclosure';
+const DETAILS_SELECTOR = '#game-age-recommendation-details-container';
+const DETAILS_CLASS = 'rovalra-ai-disclosure-details';
 const REPORT_CLASS = 'rovalra-ai-report';
-const REPORT_CONFIRM_DELAY = 10000;
+const REPORT_CONFIRM_DELAY = 3000;
 
 const disclosureCache = new Map();
 const reportedPlaceIds = new Set();
@@ -25,9 +29,21 @@ function getAiDisclosure(placeId) {
             subdomain: 'apis',
             endpoint: `/v1/games/${placeId}/ai/disclosure`,
         })
-            .then((data) =>
-                data?.status === 'success' ? data.ai_disclosure === true : null,
-            )
+            .then((data) => {
+                if (data?.status !== 'success') return null;
+                const message = data.moderator_message || {};
+                return {
+                    disclosed: data.ai_disclosure === true,
+                    location:
+                        typeof message.location === 'string'
+                            ? message.location.trim()
+                            : '',
+                    reasoning:
+                        typeof message.reasoning === 'string'
+                            ? message.reasoning.trim()
+                            : '',
+                };
+            })
             .catch((error) => {
                 console.warn('RoValra: Failed to fetch AI disclosure', error);
                 disclosureCache.delete(placeId);
@@ -38,35 +54,102 @@ function getAiDisclosure(placeId) {
     return disclosureCache.get(placeId);
 }
 
-async function addDisclosureLabel(maturityContainer) {
-    const placeId = getPlaceIdFromUrl();
-    if (!placeId || (await getAiDisclosure(placeId)) !== true) return;
+function escapeHtml(value) {
+    const div = document.createElement('div');
+    div.textContent = value;
+    return div.innerHTML;
+}
 
-    const labelText = await t('aiDisclosure.label');
-    const tooltipText = await t('aiDisclosure.tooltip');
+async function buildTooltipText(disclosure) {
+    const baseText = await t('aiDisclosure.tooltip');
+    const parts = [];
+    if (disclosure.location) {
+        parts.push(
+            `<b>${escapeHtml(await t('aiDisclosure.reviewer.location'))}</b> ${escapeHtml(disclosure.location)}`,
+        );
+    }
+    if (disclosure.reasoning) {
+        parts.push(
+            `<b>${escapeHtml(await t('aiDisclosure.reviewer.reasoning'))}</b> ${escapeHtml(disclosure.reasoning)}`,
+        );
+    }
+    const plainParts = [disclosure.location, disclosure.reasoning].filter(
+        Boolean,
+    );
+    return {
+        html: parts.length
+            ? `${escapeHtml(baseText)}<br><br>${parts.join('<br>')}`
+            : escapeHtml(baseText),
+        plain: [baseText, ...plainParts].join(' '),
+    };
+}
+
+async function addDisclosureDetails(detailsContainer) {
+    const placeId = getPlaceIdFromUrl();
+    if (!placeId) return;
+    const disclosure = await getAiDisclosure(placeId);
+    if (!disclosure?.disclosed) return;
+    if (!disclosure.location && !disclosure.reasoning) return;
+
+    const headingText = await t('aiDisclosure.reviewer.heading');
+    const staticTooltip = await t('aiDisclosure.tooltip');
 
     if (
-        !maturityContainer.isConnected ||
-        maturityContainer.parentElement.querySelector(`.${LABEL_CLASS}`)
+        !detailsContainer.isConnected ||
+        detailsContainer.querySelector(`.${DETAILS_CLASS}`)
     ) {
         return;
     }
 
-    const label = document.createElement('div');
-    label.className = LABEL_CLASS;
+    detailsContainer.classList.add(`${DETAILS_CLASS}-host`);
 
-    const text = document.createElement('span');
-    text.className = 'text';
-    text.textContent = `${labelText} `;
+    const row = document.createElement('div');
+    row.className = `${DETAILS_CLASS} age-rating-details section-content`;
+
+    const heading = document.createElement('span');
+    heading.className = 'age-rating-age-bracket text-lead';
+    heading.textContent = `${headingText} `;
 
     const infoIcon = Icon({ icon: 'circle-i', size: 'small' });
     infoIcon.setAttribute('role', 'img');
-    infoIcon.setAttribute('aria-label', tooltipText);
-    addTooltip(infoIcon, tooltipText, { position: 'top' });
+    infoIcon.setAttribute('aria-label', staticTooltip);
+    addTooltip(infoIcon, escapeHtml(staticTooltip), { position: 'top' });
+    heading.append(infoIcon);
+    row.append(heading);
 
-    text.append(infoIcon);
-    label.append(text);
-    maturityContainer.after(label);
+    if (disclosure.location) {
+        const location = document.createElement('span');
+        location.className = 'age-rating-display-name text';
+        location.textContent = disclosure.location;
+        row.append(location);
+    }
+
+    if (disclosure.reasoning) {
+        const reasoning = document.createElement('span');
+        reasoning.className = `${DETAILS_CLASS}-reasoning text-secondary`;
+        reasoning.textContent = disclosure.reasoning;
+        row.append(reasoning);
+    }
+
+    detailsContainer.append(row);
+}
+
+async function addDisclosureLabel(maturityContainer) {
+    const placeId = getPlaceIdFromUrl();
+    if (!placeId) return;
+    const disclosure = await getAiDisclosure(placeId);
+    if (!disclosure?.disclosed) return;
+
+    const labelText = await t('aiDisclosure.label');
+    const { html: tooltipHtml, plain: tooltip } =
+        await buildTooltipText(disclosure);
+
+    addAiDisclosureLabel(maturityContainer, {
+        source: 'rovalra',
+        text: labelText,
+        tooltip,
+        tooltipHtml,
+    });
 }
 
 async function submitReport(placeId, reportButton) {
@@ -130,7 +213,7 @@ async function openReportPrompt(placeId, reportButton) {
 
 async function addReportButton(aboutContainer) {
     const placeId = getPlaceIdFromUrl();
-    if (!placeId || (await getAiDisclosure(placeId)) === true) return;
+    if (!placeId || (await getAiDisclosure(placeId))?.disclosed) return;
 
     const buttonText = await t('aiDisclosure.report.button');
 
@@ -157,5 +240,6 @@ export async function init() {
     observersInitialized = true;
 
     observeElement(MATURITY_SELECTOR, addDisclosureLabel, { multiple: true });
+    observeElement(DETAILS_SELECTOR, addDisclosureDetails, { multiple: true });
     observeElement(ABOUT_SELECTOR, addReportButton, { multiple: true });
 }

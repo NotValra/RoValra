@@ -1,0 +1,49 @@
+documentation:
+  - changed-files:
+    - any-glob-to-any-file:
+      - '**/*.md'
+      - '**/*.txt'
+      - 'docs/**'
+
+translations:
+  - changed-files:
+    - any-glob-to-any-file:
+      - '_locales/**'
+      - 'public/Assets/locales/**'
+      - '**/*.pot'
+      - '**/*.po'
+
+styles:
+  - changed-files:
+    - any-glob-to-any-file:
+      - 'src/css/**/*.css'
+      - 'src/css/**/*.scss'
+      - 'src/css/**/*.less'
+
+background:
+  - changed-files:
+    - any-glob-to-any-file:
+      - 'src/background/**/*.js'
+      - 'src/background/**/*.ts'
+
+firefox:
+  - changed-files:
+    - any-glob-to-any-file:
+      - 'src/firefox/**'
+      - 'scripts/build-firefox.js'
+
+ci:
+  - changed-files:
+    - any-glob-to-any-file:
+      - '.github/workflows/**'
+      - '.github/*.yml'
+      - '.github/*.yaml'
+
+dependencies:
+  - changed-files:
+    - any-glob-to-any-file:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'yarn.lock'
+      - 'pnpm-lock.yaml'
+      - '.npmrc'

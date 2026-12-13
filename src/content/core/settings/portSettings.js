@@ -247,7 +247,7 @@ export async function importSettings() {
             }
 
             const reader = new FileReader();
-            reader.onload = (readerEvent) => {
+            reader.onload = async (readerEvent) => {
                 try {
                     const content = readerEvent.target.result;
                     const importedData = JSON.parse(content);
@@ -280,7 +280,7 @@ export async function importSettings() {
                             return;
                         }
 
-                        const userTier = getCurrentUserTier();
+                        const userTier = await getCurrentUserTier();
                         for (const key in sanitizedSettings) {
                             const config = findSettingConfig(key);
                             if (config) {
@@ -288,8 +288,9 @@ export async function importSettings() {
                                     config.donatorTier &&
                                     userTier < config.donatorTier;
                                 if (
-                                    (isDonatorLocked || config.locked) &&
-                                    sanitizedSettings[key] === true
+                                    isDonatorLocked ||
+                                    (config.locked &&
+                                        sanitizedSettings[key] === true)
                                 ) {
                                     sanitizedSettings[key] =
                                         config.default ?? false;

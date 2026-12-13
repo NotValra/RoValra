@@ -3,6 +3,6 @@ description: "Not a bug, nor a feature request"
 body:
 - type: "textarea"
   attributes:
-    
+    label: "Description"
   validations:
     required: false
