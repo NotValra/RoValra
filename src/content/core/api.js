@@ -20,6 +20,8 @@ const GITHUB_SPONSOR_AVATAR_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 let gameJoinErrorCount = 0;
 let lastGameJoinRequestTime = 0;
 const GAMEJOIN_TIMEOUT_MS = 2000;
+const GAMEJOIN_UNAUTHORIZED_STATUS = 12;
+const blockedGameJoinPlaces = new Map();
 const rateLimitCooldowns = new Map();
 const RETRY_AFTER_BUFFER_MS = 1000;
 const TEMPORARILY_LIMITED_MESSAGE =
@@ -196,6 +198,46 @@ function createGameJoinFullResponse() {
             headers: { 'Content-Type': 'application/json' },
         },
     );
+}
+
+function getGameJoinBody(body) {
+    if (typeof body !== 'string') return body;
+    try {
+        return JSON.parse(body);
+    } catch {
+        return null;
+    }
+}
+
+function getGameJoinBlockKey(body, data) {
+    const placeId = body?.placeId;
+    if (!placeId) return null;
+    if (body.accessCode || body.linkCode) {
+        return `${placeId}:${body.accessCode || ''}:${body.linkCode || ''}`;
+    }
+    if (body.gameId && data?.message?.includes('private instance')) {
+        return `${placeId}:${body.gameId}`;
+    }
+    return String(placeId);
+}
+
+function getBlockedGameJoinResponse(body) {
+    const placeId = body?.placeId;
+    if (!placeId) return null;
+    const keys = [
+        getGameJoinBlockKey(body),
+        body.gameId ? `${placeId}:${body.gameId}` : null,
+    ];
+    for (const key of keys) {
+        const data = key && blockedGameJoinPlaces.get(key);
+        if (data) {
+            return new Response(JSON.stringify(data), {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' },
+            });
+        }
+    }
+    return null;
 }
 
 function parseServerSentEvents(text) {
@@ -386,6 +428,11 @@ export async function callRobloxApi(options) {
         } else {
             lastGameJoinRequestTime = now;
         }
+
+        const blockedResponse = getBlockedGameJoinResponse(
+            getGameJoinBody(options.body),
+        );
+        if (blockedResponse) return blockedResponse;
     }
 
     const requestKey = getRequestKey(options);
@@ -950,6 +997,12 @@ export async function callRobloxApi(options) {
                             }
                         }
                     } catch (e) {}
+                }
+
+                if (data?.status === GAMEJOIN_UNAUTHORIZED_STATUS) {
+                    const body = getGameJoinBody(options.body);
+                    const key = getGameJoinBlockKey(body, data);
+                    if (key) blockedGameJoinPlaces.set(key, data);
                 }
 
                 if (data.status === 5) {

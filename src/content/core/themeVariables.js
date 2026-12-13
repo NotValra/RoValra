@@ -84,36 +84,22 @@ export const THEME_VARIABLE_KEYS = THEME_VARIABLE_GROUPS.flatMap((group) =>
 );
 const THEME_VARIABLE_KEY_SET = new Set(THEME_VARIABLE_KEYS);
 
-export const ROBLOX_THEME_PRESETS = [
-    { label: 'Classic', value: 'classic' },
-    { label: 'Circuit Rush', value: 'circuit-rush' },
-    { label: 'Cosmic Dust', value: 'cosmic-dust' },
-    { label: 'Electric Lime', value: 'electric-lime' },
-    { label: 'Hyper Plum', value: 'hyper-plum' },
-    { label: 'Inferno Blast', value: 'inferno-blast' },
-    { label: 'Kinetic Energy', value: 'kinetic-energy' },
-    { label: 'Lava Glow', value: 'lava-glow' },
-    { label: 'Nebula Drift', value: 'nebula-drift' },
-    { label: 'Nitro Frost', value: 'nitro-frost' },
-    { label: 'Pixel Pop', value: 'pixel-pop' },
-    { label: 'Polar Freeze', value: 'polar-freeze' },
-    { label: 'Quantum Pulse', value: 'quantum-pulse' },
-    { label: 'Star Burst', value: 'star-burst' },
-    { label: 'Super Charge', value: 'super-charge' },
-];
-const PRESET_VALUES = new Set(
-    ROBLOX_THEME_PRESETS.map((preset) => preset.value),
-);
+const PRESET_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const MAX_PRESET_LENGTH = 40;
+const RESERVED_PRESETS = new Set(['default', 'dark', 'light']);
 
-export function getPresetClasses(preset) {
-    return PRESET_VALUES.has(preset)
-        ? [`theme-${preset}`, `${preset}-theme`]
-        : [];
+function isValidPreset(preset) {
+    return (
+        typeof preset === 'string' &&
+        preset.length <= MAX_PRESET_LENGTH &&
+        PRESET_PATTERN.test(preset) &&
+        !RESERVED_PRESETS.has(preset)
+    );
 }
 
-export const ALL_PRESET_CLASSES = ROBLOX_THEME_PRESETS.flatMap((preset) =>
-    getPresetClasses(preset.value),
-);
+export function getPresetClasses(preset) {
+    return isValidPreset(preset) ? [`theme-${preset}`, `${preset}-theme`] : [];
+}
 
 export const DEFAULT_THEME_VARIABLES = Object.freeze({
     preset: '',
@@ -140,7 +126,7 @@ function sanitizeModeValues(values) {
 export function sanitizeThemeVariables(value) {
     const config = value && typeof value === 'object' ? value : {};
     return {
-        preset: PRESET_VALUES.has(config.preset) ? config.preset : '',
+        preset: isValidPreset(config.preset) ? config.preset : '',
         themeId:
             typeof config.themeId === 'string' &&
             THEME_ID_PATTERN.test(config.themeId)
