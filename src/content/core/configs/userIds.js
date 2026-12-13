@@ -51,6 +51,7 @@ export const CONTRIBUTOR_USER_IDS = [
     '55495469', // Inkthirsty
     '965576263', // razor7100 on discord
     '1688886479', // _de.bug | Discord
+    '9738215476', // mrtheo-hub
 ];
 
 export const TESTER_USER_IDS = [
