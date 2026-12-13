@@ -356,16 +356,15 @@ function renderRows() {
 function onTradesList(event) {
     const trades = event.detail?.data;
     if (!Array.isArray(trades)) return;
+    let newTrades = trades;
     if (event.detail.previousPageCursor) {
         const known = new Set(tradeList.map((trade) => trade.id));
-        tradeList = [
-            ...tradeList,
-            ...trades.filter((trade) => !known.has(trade.id)),
-        ];
+        newTrades = trades.filter((trade) => !known.has(trade.id));
+        tradeList = [...tradeList, ...newTrades];
     } else {
         tradeList = trades;
     }
-    trades
+    newTrades
         .filter((trade) => trade.status === 'Completed')
         .forEach((trade) => getResult(trade));
     requestAnimationFrame(renderRows);
