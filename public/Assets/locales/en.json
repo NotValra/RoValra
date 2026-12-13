@@ -2761,6 +2761,9 @@
         "rotatePreview": "Rotate preview",
         "itemOnly": "Show item only"
     },
+    "favoritedDate": {
+        "tooltip": "Favorited {{date}}"
+    },
     "freeBadgeQuota": {
         "label": "Free Badges",
         "value": "{{count}} left today",

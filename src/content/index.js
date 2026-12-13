@@ -94,6 +94,7 @@ import { init as initAdvancedAvatarTab } from './features/avatar/advancedTab.js'
 import { init as initBetterGraphs } from './features/catalog/betterGraphs.js';
 import { init as initItemSales } from './features/catalog/itemsales.js';
 import { init as init40Method } from './features/catalog/40method.js';
+import { init as initFavoritedDate } from './features/catalog/favoritedDate.js';
 import { init as initDependencies } from './features/catalog/depenencies.js';
 import { init as initPriceFloor } from './features/catalog/pricefloor.js';
 import { init as initCatalogBannerTest } from './features/catalog/bannerTest.js';
@@ -381,7 +382,12 @@ const featureRoutes = [
     // pretty much just the 40% method
     {
         paths: ['/catalog', '/bundles', '/game-pass', '/games'],
-        features: [init40Method, initPurchasePrompt, initDonationLink],
+        features: [
+            init40Method,
+            initPurchasePrompt,
+            initDonationLink,
+            initFavoritedDate,
+        ],
     },
     {
         paths: ['/developer-product/'],

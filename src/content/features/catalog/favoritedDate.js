@@ -1,0 +1,88 @@
+import { callRobloxApi } from '../../core/api.js';
+import { getAuthenticatedUserId } from '../../core/user.js';
+import { observeElement } from '../../core/observer.js';
+import { settings } from '../../core/settings/getSettings.js';
+import { ts } from '../../core/locale/i18n.js';
+import { addTooltip } from '../../core/ui/tooltip.js';
+
+const MARKER = 'rovalraFavoritedDate';
+// Roblox sends its own favorite request on click; give it time to land.
+const REFRESH_DELAY_MS = 1500;
+
+function getTarget() {
+    const match = window.location.pathname.match(
+        /^(?:\/[a-z]{2}(?:-[a-z]{2})?)?\/(games|catalog|bundles)\/(\d+)/i,
+    );
+    if (!match) return null;
+    // Experiences are favorited through their place asset.
+    const type = match[1].toLowerCase() === 'bundles' ? 'bundles' : 'assets';
+    return { type, id: match[2] };
+}
+
+async function fetchFavoritedDate(userId, target) {
+    const response = await callRobloxApi({
+        subdomain: 'catalog',
+        endpoint: `/v1/favorites/users/${userId}/${target.type}/${target.id}/favorite`,
+        method: 'GET',
+        noCache: true,
+    });
+    if (!response.ok) return null;
+    const data = await response.json().catch(() => null);
+    const date = data?.created ? new Date(data.created) : null;
+    return date && !Number.isNaN(date.getTime()) ? date : null;
+}
+
+function formatDate(date) {
+    return date.toLocaleString(undefined, {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+    });
+}
+
+async function setupButton(button) {
+    if (button.dataset[MARKER]) return;
+    button.dataset[MARKER] = 'true';
+
+    const target = getTarget();
+    if (!target) return;
+    // Logged out: the cached id belongs to whoever logged in last.
+    if (!document.querySelector('meta[name="user-data"]')) return;
+    // Re-read the page so an account switch never uses a stale id.
+    const userId = await getAuthenticatedUserId(true);
+    if (!userId) return;
+
+    let favoritedDate = null;
+    let requestId = 0;
+    const refresh = async () => {
+        const id = ++requestId;
+        try {
+            const date = await fetchFavoritedDate(userId, target);
+            if (id === requestId) favoritedDate = date;
+        } catch (e) {
+            console.warn('RoValra: Failed to load favorited date', e);
+        }
+    };
+
+    addTooltip(
+        button,
+        () => ts('favoritedDate.tooltip', { date: formatDate(favoritedDate) }),
+        { position: 'top', shouldShow: () => favoritedDate !== null },
+    );
+    button.addEventListener('click', () => {
+        requestId++;
+        favoritedDate = null;
+        setTimeout(refresh, REFRESH_DELAY_MS);
+    });
+
+    await refresh();
+}
+
+let initialized = false;
+export async function init() {
+    if (initialized) return;
+    if ((await settings.favoritedDateEnabled) === false) return;
+    initialized = true;
+    observeElement('#toggle-game-favorite, #toggle-favorite', setupButton, {
+        multiple: true,
+    });
+}
