@@ -6,8 +6,10 @@ import { ts } from '../../core/locale/i18n.js';
 import { addTooltip } from '../../core/ui/tooltip.js';
 
 const MARKER = 'rovalraFavoritedDate';
-// Roblox sends its own favorite request on click; give it time to land.
+// Roblox sends its own favorite request on click, and the catalog API can
+// take several seconds to reflect it, so re-check until it matches the icon.
 const REFRESH_DELAY_MS = 1500;
+const MAX_REFRESH_ATTEMPTS = 5;
 
 function getTarget() {
     const match = window.location.pathname.match(
@@ -68,10 +70,27 @@ async function setupButton(button) {
         () => ts('favoritedDate.tooltip', { date: formatDate(favoritedDate) }),
         { position: 'top', shouldShow: () => favoritedDate !== null },
     );
+    const isShownAsFavorited = () =>
+        button
+            .querySelector('.icon-favorite')
+            ?.classList.contains('favorited') === true;
+
+    let clickId = 0;
+    const syncAfterClick = async (id, attempt) => {
+        if (id !== clickId) return;
+        await refresh();
+        if (id !== clickId) return;
+        const synced = (favoritedDate !== null) === isShownAsFavorited();
+        if (!synced && attempt < MAX_REFRESH_ATTEMPTS) {
+            setTimeout(() => syncAfterClick(id, attempt + 1), REFRESH_DELAY_MS);
+        }
+    };
+
     button.addEventListener('click', () => {
+        const id = ++clickId;
         requestId++;
         favoritedDate = null;
-        setTimeout(refresh, REFRESH_DELAY_MS);
+        setTimeout(() => syncAfterClick(id, 1), REFRESH_DELAY_MS);
     });
 
     await refresh();
