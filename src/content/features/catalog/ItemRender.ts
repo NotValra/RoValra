@@ -21,15 +21,12 @@ import {
     DataType,
     Instance,
 } from 'roavatar-renderer';
-import { callRobloxApiJson } from '../../core/api.js';
 import { getPlaceIdFromUrl } from '../../core/idExtractor.js';
 import { createDropdown } from '../../core/ui/dropdown.js';
-import { createRadioButton } from '../../core/ui/general/radio.js';
 import { Icon, ChangeIcon } from '../../core/ui/buildericon.js';
 import { getAssets } from '../../core/assets.js';
 import { isDarkMode } from '../../core/theme.js';
 import { ts } from '../../core/locale/i18n.js';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as THREE from 'three';
 import {
     backgroundRendererRequests,
@@ -53,13 +50,6 @@ const HOVER_AUTO_SWITCH_ANIM_TIME = 3;
 const HOVER_CAMERA_ROTATION_SPEED = 120;
 const DEFAULT_ITEM_RENDER_LIGHTING_MULTIPLIER = 1.5;
 const THUMBNAIL_CAMERA_PADDING = 1.1;
-const BASEPLATE_ENVIRONMENT_ENDPOINT = '/static/json/baseplate.json';
-const renderEnvironmentModeValues = new Set([
-    'default',
-    'dark',
-    'baseplate',
-    'dark-baseplate',
-]);
 const R6_ANIMATION_NAMES = ['idle', 'walk', 'jump', 'fall', 'climb'];
 const R15_ANIMATION_NAMES = [
     'idle',
@@ -111,57 +101,12 @@ const thumbnailCameraHandleOffsets = new Map<string, CFrame | null>();
 const pendingThumbnailCameraHandleOffsets = new Set<string>();
 let savedMainCamera:
     { position: THREE.Vector3; target: THREE.Vector3 } | undefined = undefined;
-let selectedRenderEnvironmentMode = 'default';
-
-type RendererEnviromentMenu = {
-    wrapper: HTMLButtonElement;
-    button: HTMLButtonElement;
-    panel: HTMLDivElement;
-};
-
-type RadioElement = HTMLButtonElement & {
-    setChecked: (isChecked: boolean) => {};
-};
-
-let renderEnvironmentMenu: RendererEnviromentMenu | undefined = undefined;
-let renderEnvironmentDarkToggle: RadioElement | undefined = undefined;
-let renderEnvironmentBaseplateToggle: RadioElement | undefined = undefined;
-let baseplateEnvironmentConfig: any = undefined;
-let itemRenderEnvironmentModel: THREE.Group | undefined = undefined;
-let itemRenderEnvironmentModelUrl: string | undefined = undefined;
-
-type SceneLightState = {
-    light: THREE.AmbientLight | THREE.DirectionalLight;
-    intensity: number;
-    visible: boolean;
-};
-
 type ScenePlaneState = {
     plane: boolean;
     shadowPlane: boolean;
 };
 
-type ModelConfig = {
-    url: string;
-    position: Vec3;
-    scale: Vec3;
-    castShadow?: boolean;
-    receiveShadow?: boolean;
-};
-
-type AtmosphereConfig = {
-    showFloor: boolean;
-    lights: {
-        type: string;
-        color: string;
-        intensity: number;
-        position?: Vec3;
-        castShadow?: boolean;
-    }[];
-};
-
 let mainSceneShadowsDisabled = false;
-let defaultMainSceneLightState: SceneLightState[] | undefined = undefined;
 let defaultMainScenePlaneState: ScenePlaneState | undefined = undefined;
 
 let currentlyLoadingAssets: boolean = false;
@@ -285,45 +230,12 @@ function getMainSceneDefaultLights() {
 }
 
 function captureMainSceneDefaults() {
-    if (!defaultMainSceneLightState) {
-        defaultMainSceneLightState = getMainSceneDefaultLights().map(
-            (light) => ({
-                light,
-                intensity: light.intensity,
-                visible: light.visible,
-            }),
-        );
-    }
-
     if (!defaultMainScenePlaneState) {
         defaultMainScenePlaneState = {
             plane: mainScene.plane?.visible || false,
             shadowPlane: mainScene.shadowPlane?.visible || false,
         };
     }
-}
-
-function removeItemRenderEnvironmentLights() {
-    mainScene.scene.children
-        .filter((object) => object.userData?.rovalraItemRenderEnvironmentLight)
-        .forEach((light) => mainScene.scene.remove(light));
-}
-
-function setMainSceneDefaultLightsEnabled(enabled: boolean) {
-    captureMainSceneDefaults();
-
-    if (defaultMainSceneLightState) {
-        defaultMainSceneLightState.forEach(({ light, intensity, visible }) => {
-            light.visible = enabled ? visible : false;
-            light.intensity = enabled ? intensity : 0;
-        });
-    }
-}
-
-function addItemRenderEnvironmentLight(light: THREE.Light) {
-    light.userData.rovalraItemRenderEnvironmentLight = true;
-    mainScene.scene.add(light);
-    updateMainSceneShadows(true);
 }
 
 function updateMainSceneShadows(force = false) {
@@ -333,530 +245,15 @@ function updateMainSceneShadows(force = false) {
     if (mainScene.shadowPlane)
         mainScene.shadowPlane.visible =
             !mainSceneShadowsDisabled &&
-            (defaultMainScenePlaneState?.shadowPlane ?? true) &&
-            !getRenderEnvironmentTogglesFromMode(selectedRenderEnvironmentMode)
-                .baseplate;
+            (defaultMainScenePlaneState?.shadowPlane ?? true);
 
-    const lights = [
-        ...getMainSceneDefaultLights(),
-        ...mainScene.scene.children.filter(
-            (object) => object.userData?.rovalraItemRenderEnvironmentLight,
-        ),
-    ];
-    for (const light of lights) {
+    for (const light of getMainSceneDefaultLights()) {
         if (!(light instanceof THREE.DirectionalLight)) continue;
         if (light.userData.rovalraCastShadow === undefined)
             light.userData.rovalraCastShadow = light.castShadow;
         light.castShadow = mainSceneShadowsDisabled
             ? false
             : light.userData.rovalraCastShadow;
-    }
-}
-
-function applyDarkItemRenderLighting() {
-    setMainSceneDefaultLightsEnabled(false);
-    removeItemRenderEnvironmentLights();
-
-    addItemRenderEnvironmentLight(new THREE.AmbientLight(0xffffff, 0.015));
-
-    const directionalLight = new THREE.DirectionalLight(0xd9e6ff, 0.02);
-    directionalLight.position.set(-4, 8, -6);
-    addItemRenderEnvironmentLight(directionalLight);
-}
-
-function applyAtmosphereItemRenderLighting(atmosphere: AtmosphereConfig) {
-    setMainSceneDefaultLightsEnabled(false);
-    removeItemRenderEnvironmentLights();
-
-    if (atmosphere?.lights && Array.isArray(atmosphere.lights)) {
-        atmosphere.lights.forEach((lightDef) => {
-            let light;
-            const color = new THREE.Color(lightDef.color || 0xffffff);
-            const intensity =
-                lightDef.intensity !== undefined ? lightDef.intensity : 1;
-
-            if (lightDef.type === 'DirectionalLight') {
-                light = new THREE.DirectionalLight(color, intensity);
-                if (lightDef.position) light.position.set(...lightDef.position);
-                if (lightDef.castShadow) light.castShadow = true;
-            } else if (lightDef.type === 'AmbientLight') {
-                light = new THREE.AmbientLight(color, intensity);
-            }
-
-            if (light) addItemRenderEnvironmentLight(light);
-        });
-    }
-}
-
-function resetItemRenderEnvironmentLighting() {
-    removeItemRenderEnvironmentLights();
-    setMainSceneDefaultLightsEnabled(true);
-}
-
-function getRenderEnvironmentTogglesFromMode(mode: string): {
-    [key: string]: boolean;
-} {
-    return {
-        dark: mode === 'dark' || mode === 'dark-baseplate',
-        baseplate: mode === 'baseplate' || mode === 'dark-baseplate',
-    };
-}
-
-function getRenderEnvironmentModeFromToggles({
-    dark,
-    baseplate,
-}: {
-    [key: string]: boolean;
-}) {
-    if (dark && baseplate) return 'dark-baseplate';
-    if (dark) return 'dark';
-    if (baseplate) return 'baseplate';
-    return 'default';
-}
-
-function updateRenderEnvironmentToggleButtons() {
-    const toggles = getRenderEnvironmentTogglesFromMode(
-        selectedRenderEnvironmentMode,
-    );
-    renderEnvironmentDarkToggle?.setChecked(toggles.dark);
-    renderEnvironmentBaseplateToggle?.setChecked(toggles.baseplate);
-}
-
-function setRenderEnvironmentToggle(toggleName: string, isEnabled: boolean) {
-    const toggles = getRenderEnvironmentTogglesFromMode(
-        selectedRenderEnvironmentMode,
-    );
-    toggles[toggleName] = isEnabled;
-
-    selectedRenderEnvironmentMode =
-        getRenderEnvironmentModeFromToggles(toggles);
-
-    chrome.storage.local.set({
-        marketplace3DRenderEnvironment: selectedRenderEnvironmentMode,
-    });
-
-    updateRenderEnvironmentToggleButtons();
-    applyItemRenderEnvironmentMode();
-}
-
-function resolveRenderEnvironmentUrl(url: string) {
-    try {
-        new URL(url);
-        return url;
-    } catch {
-        return chrome.runtime.getURL(url);
-    }
-}
-
-function sortSkyboxUrls(skyboxUrls: string[]) {
-    const mapping: { [key: string]: number } = {
-        _rt: 0,
-        _lf: 1,
-        _up: 2,
-        _dn: 3,
-        _ft: 5,
-        _bk: 4,
-    };
-    const sorted = new Array(6);
-    let matchCount = 0;
-
-    for (const url of skyboxUrls) {
-        const lower = url.toLowerCase();
-        for (const suffix in mapping) {
-            if (
-                lower.includes(suffix) &&
-                sorted[mapping[suffix]] === undefined
-            ) {
-                sorted[mapping[suffix]] = url;
-                matchCount++;
-                break;
-            }
-        }
-    }
-
-    return matchCount === 6 ? sorted : skyboxUrls;
-}
-
-function transformSkyboxImage(url: string, { angle = 0, darken = false } = {}) {
-    if (!angle && !darken) return Promise.resolve(url);
-
-    return new Promise<string>((resolve) => {
-        const img = new Image();
-        img.crossOrigin = 'Anonymous';
-        img.onload = () => {
-            try {
-                const isRotated = Math.abs(angle) % 180 !== 0;
-                const canvas = document.createElement('canvas');
-                canvas.width = isRotated ? img.height : img.width;
-                canvas.height = isRotated ? img.width : img.height;
-                const ctx = canvas.getContext('2d');
-                if (!ctx) throw 'no context';
-                ctx.translate(canvas.width / 2, canvas.height / 2);
-                if (angle) ctx.rotate((angle * Math.PI) / 180);
-                ctx.drawImage(img, -img.width / 2, -img.height / 2);
-                if (darken) {
-                    ctx.setTransform(1, 0, 0, 1, 0, 0);
-                    ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
-                    ctx.fillRect(0, 0, canvas.width, canvas.height);
-                }
-                resolve(canvas.toDataURL());
-            } catch {
-                resolve(url);
-            }
-        };
-        img.onerror = () => resolve(url);
-        img.src = url;
-    });
-}
-
-async function applyItemRenderSkybox(skyboxUrls: string[], darken = false) {
-    if (!Array.isArray(skyboxUrls) || skyboxUrls.length !== 6) return false;
-    if (!skyboxUrls.every((url) => url)) return false;
-
-    skyboxUrls = sortSkyboxUrls(
-        skyboxUrls.map((url) => resolveRenderEnvironmentUrl(url)),
-    );
-
-    try {
-        skyboxUrls = await Promise.all([
-            transformSkyboxImage(skyboxUrls[0], { darken }),
-            transformSkyboxImage(skyboxUrls[1], { darken }),
-            transformSkyboxImage(skyboxUrls[2], { angle: 270, darken }),
-            transformSkyboxImage(skyboxUrls[3], { angle: 90, darken }),
-            transformSkyboxImage(skyboxUrls[4], { darken }),
-            transformSkyboxImage(skyboxUrls[5], { darken }),
-        ]);
-    } catch (error) {
-        console.warn('RoValra: ItemRender skybox transform failed', error);
-    }
-
-    mainScene.scene.background = new THREE.CubeTextureLoader().load(skyboxUrls);
-    return true;
-}
-
-async function applyItemRenderEnvironmentBackground(
-    config: any,
-    usesBaseplate: boolean,
-    usesDarkLighting: boolean,
-) {
-    const atmosphere = config?.atmosphere;
-    const hasSkybox =
-        usesBaseplate &&
-        (await applyItemRenderSkybox(config?.skybox, usesDarkLighting));
-
-    if (!hasSkybox && atmosphere?.background) {
-        mainScene.scene.background = new THREE.Color(atmosphere.background);
-    } else if (!hasSkybox && !RBXRenderer.backgroundTransparent) {
-        mainScene.scene.background = new THREE.Color(
-            RBXRenderer.backgroundColorHex,
-        );
-        setSceneColor(mainScene, getMainColor());
-    } else if (!hasSkybox) {
-        mainScene.scene.background = null;
-    }
-
-    const showDefaultFloor = !usesBaseplate;
-    if (mainScene.plane) {
-        mainScene.plane.visible = showDefaultFloor
-            ? (defaultMainScenePlaneState?.plane ?? true)
-            : false;
-    }
-    if (mainScene.shadowPlane) {
-        mainScene.shadowPlane.visible = showDefaultFloor
-            ? (defaultMainScenePlaneState?.shadowPlane ?? true)
-            : false;
-    }
-
-    if (atmosphere?.fog) {
-        mainScene.scene.fog = new THREE.Fog(
-            new THREE.Color(atmosphere.fog.color || 0xffffff),
-            atmosphere.fog.near || 30,
-            atmosphere.fog.far || 120,
-        );
-    } else {
-        mainScene.scene.fog = null;
-    }
-}
-
-async function getBaseplateEnvironmentConfig() {
-    if (baseplateEnvironmentConfig) return baseplateEnvironmentConfig;
-
-    baseplateEnvironmentConfig = await callRobloxApiJson({
-        isRovalraApi: true,
-        subdomain: 'www',
-        endpoint: BASEPLATE_ENVIRONMENT_ENDPOINT,
-        method: 'GET',
-    });
-
-    return baseplateEnvironmentConfig;
-}
-
-async function loadItemRenderEnvironmentModel(config: ModelConfig) {
-    if (!config?.url) return;
-
-    if (
-        itemRenderEnvironmentModelUrl === config.url &&
-        itemRenderEnvironmentModel
-    ) {
-        if (config.position)
-            itemRenderEnvironmentModel.position.set(...config.position);
-        if (config.scale) itemRenderEnvironmentModel.scale.set(...config.scale);
-        itemRenderEnvironmentModel.updateMatrix();
-        return;
-    }
-
-    await new Promise((resolve, reject) => {
-        const loader = new GLTFLoader();
-        let envUrl = config.url;
-        try {
-            new URL(envUrl);
-        } catch {
-            envUrl = chrome.runtime.getURL(envUrl);
-        }
-
-        loader.load(
-            envUrl,
-            (gltf) => {
-                if (itemRenderEnvironmentModel) {
-                    mainScene.scene.remove(itemRenderEnvironmentModel);
-                }
-
-                itemRenderEnvironmentModel = gltf.scene;
-                itemRenderEnvironmentModelUrl = config.url;
-
-                if (config.position)
-                    itemRenderEnvironmentModel.position.set(...config.position);
-                if (config.scale)
-                    itemRenderEnvironmentModel.scale.set(...config.scale);
-
-                itemRenderEnvironmentModel.traverse((node) => {
-                    if (!(node instanceof THREE.Mesh)) return;
-                    node.userData.isEnvironment = true;
-                    if (config.receiveShadow !== undefined)
-                        node.receiveShadow = config.receiveShadow;
-                    if (config.castShadow !== undefined)
-                        node.castShadow = config.castShadow;
-                    node.matrixAutoUpdate = false;
-                    node.updateMatrix();
-                });
-
-                mainScene.scene.add(itemRenderEnvironmentModel);
-                resolve(null);
-            },
-            undefined,
-            (error) => {
-                console.error('RoValra: ItemRender GLTF Load Error', error);
-                reject(error);
-            },
-        );
-    });
-}
-
-function removeItemRenderEnvironmentModel() {
-    if (!itemRenderEnvironmentModel) return;
-
-    mainScene.scene.remove(itemRenderEnvironmentModel);
-    itemRenderEnvironmentModel = undefined;
-    itemRenderEnvironmentModelUrl = undefined;
-}
-
-async function applyItemRenderEnvironmentMode() {
-    captureMainSceneDefaults();
-
-    const usesBaseplate =
-        selectedRenderEnvironmentMode === 'baseplate' ||
-        selectedRenderEnvironmentMode === 'dark-baseplate';
-    const usesDarkLighting =
-        selectedRenderEnvironmentMode === 'dark' ||
-        selectedRenderEnvironmentMode === 'dark-baseplate';
-
-    let environmentConfig = null;
-    if (usesBaseplate) {
-        try {
-            environmentConfig = await getBaseplateEnvironmentConfig();
-            await loadItemRenderEnvironmentModel(environmentConfig.model);
-        } catch (error) {
-            console.error(
-                'RoValra: Failed to load item render baseplate.',
-                error,
-            );
-        }
-    } else {
-        removeItemRenderEnvironmentModel();
-    }
-
-    await applyItemRenderEnvironmentBackground(
-        environmentConfig,
-        usesBaseplate,
-        usesDarkLighting,
-    );
-
-    if (usesDarkLighting) {
-        applyDarkItemRenderLighting();
-    } else if (usesBaseplate) {
-        applyAtmosphereItemRenderLighting(environmentConfig?.atmosphere);
-    } else {
-        resetItemRenderEnvironmentLighting();
-    }
-
-    updateMainSceneShadows(true);
-}
-
-function closeRenderEnvironmentMenu() {
-    if (!renderEnvironmentMenu) return;
-
-    renderEnvironmentMenu.panel.setAttribute('data-state', 'closed');
-    renderEnvironmentMenu.panel.style.display = 'none';
-    renderEnvironmentMenu.button.setAttribute('data-state', 'closed');
-    renderEnvironmentMenu.button.classList.remove('filter-button-active');
-}
-
-function positionRenderEnvironmentPanel() {
-    if (!renderEnvironmentMenu) return;
-
-    const buttonBounds = renderEnvironmentMenu.button.getBoundingClientRect();
-    const panelBounds = renderEnvironmentMenu.panel.getBoundingClientRect();
-    const panelWidth = panelBounds.width || 260;
-    const panelLeft = Math.min(
-        Math.max(
-            buttonBounds.left + buttonBounds.width / 2 - panelWidth / 2,
-            8,
-        ),
-        window.innerWidth - panelWidth - 8,
-    );
-
-    renderEnvironmentMenu.panel.style.top = `${buttonBounds.bottom + 8}px`;
-    renderEnvironmentMenu.panel.style.left = `${panelLeft}px`;
-    renderEnvironmentMenu.panel.style.right = 'auto';
-}
-
-function createRenderEnvironmentToggleRow({
-    label,
-    toggleName,
-}: {
-    label: string;
-    toggleName: string;
-}) {
-    const row = document.createElement('div');
-    row.className = 'flex items-center justify-between';
-
-    const text = document.createElement('label');
-    text.className = 'text-body';
-    text.textContent = label;
-
-    const toggle = createRadioButton({
-        checked: getRenderEnvironmentTogglesFromMode(
-            selectedRenderEnvironmentMode,
-        )[toggleName],
-        // @ts-ignore
-        onChange: (isChecked: boolean) => {
-            setRenderEnvironmentToggle(toggleName, isChecked);
-        },
-    }) as RadioElement;
-
-    if (toggleName === 'dark') {
-        renderEnvironmentDarkToggle = toggle;
-    } else {
-        renderEnvironmentBaseplateToggle = toggle;
-    }
-
-    row.append(text, toggle);
-    return row;
-}
-
-function updateRenderEnvironmentDropdown() {
-    if (!mainButtonContainer) return;
-
-    if (!renderEnvironmentMenu) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className =
-            'enable-three-dee btn-control button-placement btn-control-md btn--width';
-        button.dataset.rovalraItemRendererControl = 'true';
-        button.setAttribute('aria-label', ts('itemRender.renderOptions'));
-        button.title = ts('itemRender.renderOptions');
-        button.style.zIndex = '2';
-        button.style.display = mainRendererEnabled ? '' : 'none';
-        button.style.alignItems = 'center';
-        button.style.justifyContent = 'center';
-
-        const settingsIcon = document.createElement('img');
-        settingsIcon.src = getSettingsIcon();
-        settingsIcon.alt = '';
-        settingsIcon.setAttribute('aria-hidden', 'true');
-        settingsIcon.style.width = '18px';
-        settingsIcon.style.height = '18px';
-        settingsIcon.style.display = 'block';
-        settingsIcon.style.pointerEvents = 'none';
-
-        button.appendChild(settingsIcon);
-
-        const panel = document.createElement('div');
-        panel.className =
-            'rovalra-dropdown-content foundation-web-menu bg-surface-100 stroke-standard stroke-default shadow-transient-high radius-large';
-        panel.style.display = 'none';
-        panel.style.position = 'fixed';
-        panel.style.minWidth = '260px';
-        panel.style.zIndex = '10010';
-        panel.setAttribute('data-state', 'closed');
-
-        const optionsContainer = document.createElement('div');
-        optionsContainer.className =
-            'padding-x-large padding-y-large flex flex-col gap-medium';
-        optionsContainer.append(
-            createRenderEnvironmentToggleRow({
-                label: ts('itemRender.darkLighting'),
-                toggleName: 'dark',
-            }),
-            createRenderEnvironmentToggleRow({
-                label: ts('itemRender.baseplate'),
-                toggleName: 'baseplate',
-            }),
-        );
-
-        panel.append(optionsContainer);
-        panel.addEventListener('click', (event) => event.stopPropagation());
-
-        button.addEventListener('click', (event) => {
-            event.stopPropagation();
-            const isOpen = panel.getAttribute('data-state') === 'open';
-            panel.setAttribute('data-state', isOpen ? 'closed' : 'open');
-            panel.style.display = isOpen ? 'none' : 'block';
-            if (!isOpen) positionRenderEnvironmentPanel();
-            button.setAttribute('data-state', isOpen ? 'closed' : 'open');
-            button.classList.toggle('filter-button-active', !isOpen);
-        });
-
-        document.addEventListener('click', (event) => {
-            if (
-                // @ts-ignore
-                !button.contains(event.target) &&
-                // @ts-ignore
-                !panel.contains(event.target)
-            ) {
-                closeRenderEnvironmentMenu();
-            }
-        });
-
-        window.addEventListener('resize', positionRenderEnvironmentPanel);
-        window.addEventListener('scroll', positionRenderEnvironmentPanel, true);
-        document.body.appendChild(panel);
-
-        renderEnvironmentMenu = {
-            wrapper: button,
-            button,
-            panel,
-        };
-    }
-
-    updateRenderEnvironmentToggleButtons();
-    renderEnvironmentMenu.button.style.display = mainRendererEnabled
-        ? ''
-        : 'none';
-    positionRenderEnvironmentPanel();
-
-    if (!mainButtonContainer.contains(renderEnvironmentMenu.wrapper)) {
-        mainButtonContainer.prepend(renderEnvironmentMenu.wrapper);
     }
 }
 
@@ -905,13 +302,6 @@ function applyIconTheme(icon: string) {
         return icon.replace('fill%3D%22%23FFFFFF', 'fill%3D%22%23202227');
     }
     return icon;
-}
-
-function getSettingsIcon() {
-    const iconColor = isDarkMode() ? '#FFFFFF' : '#202227';
-    return `data:image/svg+xml,${encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true" viewBox="0 0 24 24"><path fill="${iconColor}" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6"></path></svg>`,
-    )}`;
 }
 
 //filled when only the item is shown, outlined when the avatar is shown
@@ -1633,7 +1023,6 @@ async function startRenderer() {
     }
 
     captureMainSceneDefaults();
-    applyItemRenderEnvironmentMode();
 
     return true;
 }
@@ -1969,18 +1358,11 @@ async function asyncInit() {
     await new Promise((resolve) => {
         chrome.storage.local.get(
             {
-                marketplace3DRenderEnvironment: selectedRenderEnvironmentMode,
                 marketplace3DRenderHoverPreviewDisabled: false,
                 marketplace3DRenderItemOnly: false,
             },
             (data) => {
                 itemOnlyEnabled = data.marketplace3DRenderItemOnly === true;
-                const modeExists = renderEnvironmentModeValues.has(
-                    data.marketplace3DRenderEnvironment,
-                );
-                selectedRenderEnvironmentMode = modeExists
-                    ? data.marketplace3DRenderEnvironment
-                    : 'default';
                 hoverPreviewEnabled =
                     !data.marketplace3DRenderHoverPreviewDisabled;
                 resolve(null);
@@ -2057,7 +1439,6 @@ async function asyncInit() {
                         : assets.viewInArIcon,
                 );
                 updateAnimationDropdown();
-                updateRenderEnvironmentDropdown();
                 if (toggleAccessories)
                     toggleAccessories.style.display = mainRendererEnabled
                         ? ''
@@ -2168,10 +1549,7 @@ async function asyncInit() {
         if (itemOnlyIcon) updateItemOnlyIcon(itemOnlyIcon);
 
         updateAnimationDropdown();
-        updateRenderEnvironmentDropdown();
 
-        if (renderEnvironmentMenu)
-            element.appendChild(renderEnvironmentMenu.wrapper);
         element.appendChild(buttonForItemOnly);
         element.appendChild(buttonForRig);
         element.appendChild(toggleAccessories);

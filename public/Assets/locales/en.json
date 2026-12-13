@@ -1354,9 +1354,6 @@
                 "acknowledge": "I Acknowledge"
             },
             "environment": {
-                "exported": "Environment JSON has been printed to the console (F12).",
-                "imported": "Environment config imported successfully. The page will reload to apply changes.",
-                "parseFailed": "Failed to parse the JSON file.",
                 "storageUsed": "Total Local Storage Used: {{size}}"
             },
             "pronouns": {
@@ -2759,9 +2756,6 @@
         "swim": "Swim"
     },
     "itemRender": {
-        "renderOptions": "Render Options",
-        "darkLighting": "Dark Lighting",
-        "baseplate": "Baseplate",
         "rotatePreview": "Rotate preview",
         "itemOnly": "Show item only"
     },

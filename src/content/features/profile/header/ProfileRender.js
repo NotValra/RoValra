@@ -13,21 +13,11 @@ import { getUserAvatar } from '../../../core/apis/avatar.js';
 import { createSquareButton } from '../../../core/ui/profile/header/squarebutton.js';
 import { createOverlay } from '../../../core/ui/overlay.js';
 import { createDropdown } from '../../../core/ui/dropdown.js';
-import { addTooltip } from '../../../core/ui/tooltip.js';
 import { createToggle } from '../../../core/ui/general/toggle.js';
-import { createStyledInput } from '../../../core/ui/catalog/input.js';
-import { showConfirmationPrompt } from '../../../core/ui/confirmationPrompt.js';
-import { getAuthenticatedUserId } from '../../../core/user.js';
 import { getAssets } from '../../../core/assets.js';
-import { SETTINGS_CONFIG } from '../../../core/settings/settingConfig.js';
 import {
     handleSaveSettings,
 } from '../../../core/settings/handlesettings.js';
-import {
-    getUserSettings,
-    updateUserSettingViaApi,
-} from '../../../core/donators/settingHandler.js';
-import { migrateLegacyEnvironment } from '../../../core/profile/descriptionhandler.js';
 import {
     RegisterWrappers,
     RBXRenderer,
@@ -55,7 +45,6 @@ import {
     getHeadExtents,
     traverseRigCFrame,
 } from 'roavatar-renderer';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as THREE from 'three';
 import { safeHtml } from '../../../core/packages/dompurify.js';
 import { backgroundRendererRequests } from '../../../core/utils/renderer.js';
@@ -80,11 +69,7 @@ let isPreloading = false;
 let globalAvatarData = null;
 let globalAvatarBackgroundId = null;
 let interceptedProfileData = null;
-let profileEnvironmentEnabled = false;
-let customModelInstance = null;
 let avatarDataPromise = null;
-let isCustomEnvLoaded = false;
-let environmentConfig = null;
 let activeEmoteId = null;
 const animationSpeed = 1;
 const EFFECT_BLACK_KEY_THRESHOLD = 0.08;
@@ -128,9 +113,7 @@ function updateProfileBackground(profileData) {
 
     globalAvatarBackgroundId = backgroundId;
     if (profileBackgroundRenderer) {
-        profileBackgroundRenderer.setBackground(
-            profileEnvironmentEnabled ? null : backgroundId,
-        );
+        profileBackgroundRenderer.setBackground(backgroundId);
     }
 }
 
@@ -708,513 +691,12 @@ async function createEmoteRadialMenu(emotesData, onSelect) {
     return container;
 }
 
-function openEnvironmentCreatorOverlay() {
-    chrome.storage.local.get(null, (settings) => {
-        const contentContainer = document.createElement('div');
-        Object.assign(contentContainer.style, {
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '24px',
-            padding: '10px',
-            maxHeight: '70vh',
-            overflowY: 'auto',
-        });
-
-        const createSection = (title) => {
-            const section = document.createElement('div');
-            section.style.marginBottom = '4px';
-            const header = document.createElement('div');
-            header.className = 'text-label-small';
-            header.style.cssText =
-                'margin-bottom:12px; color:var(--rovalra-secondary-text-color); font-weight:bold; border-bottom: 1px solid var(--rovalra-border-color); padding-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;';
-            header.textContent = title;
-            const itemsContainer = document.createElement('div');
-            itemsContainer.style.cssText =
-                'display:flex; flex-direction:column; gap:10px;';
-            section.appendChild(header);
-            section.appendChild(itemsContainer);
-            contentContainer.appendChild(section);
-            return itemsContainer;
-        };
-
-        const createInput = (label, key, placeholder = '', type = 'text') => {
-            const { container: row, input } = createStyledInput({
-                id: `creator-${key}`,
-                label: label,
-                value: settings[key] || '',
-                placeholder: placeholder,
-            });
-            input.type = type;
-            input.addEventListener('input', async (e) => {
-                const val = e.target.value;
-                await chrome.storage.local.set({ [key]: val });
-                updateLive();
-            });
-            return row;
-        };
-
-        const createToggleRow = (label, key) => {
-            const row = document.createElement('div');
-            row.style.cssText =
-                'display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;';
-            const labelEl = document.createElement('span');
-            labelEl.textContent = label;
-            labelEl.className = 'text-label-small';
-            const toggle = createToggle({
-                checked: !!settings[key],
-                onChange: async (checked) => {
-                    await chrome.storage.local.set({ [key]: checked });
-                    settings[key] = checked;
-                    updateLive();
-                },
-            });
-            row.append(labelEl, toggle);
-            return row;
-        };
-
-        const createColorRow = (label, key) => {
-            const row = document.createElement('div');
-            row.style.cssText =
-                'display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;';
-            const labelEl = document.createElement('span');
-            labelEl.textContent = label;
-            labelEl.className = 'text-label-small';
-            const input = document.createElement('input');
-            input.type = 'color';
-            input.value = settings[key] || '#ffffff';
-            input.style.cssText =
-                'border:none; width:30px; height:30px; cursor:pointer; background:none;';
-            input.oninput = async (e) => {
-                await chrome.storage.local.set({ [key]: e.target.value });
-                updateLive();
-            };
-            row.append(labelEl, input);
-            return row;
-        };
-
-        const updateLive = () => {
-            chrome.storage.local.get(null, (current) => {
-                const config = {
-                    model: {
-                        url: current.modelUrl,
-                        position: [
-                            parseFloat(current.modelPosX) || 0,
-                            parseFloat(current.modelPosY) || 0,
-                            parseFloat(current.modelPosZ) || 0,
-                        ],
-                        scale: [
-                            parseFloat(current.modelScaleX) || 1,
-                            parseFloat(current.modelScaleY) || 1,
-                            parseFloat(current.modelScaleZ) || 1,
-                        ],
-                        castShadow: !!current.modelCastShadow,
-                        receiveShadow: !!current.modelReceiveShadow,
-                    },
-                    atmosphere: {
-                        background: current.bgColor || null,
-                        showFloor: !!current.showFloor,
-                        lights: [],
-                        skybox: current.skyboxToggle
-                            ? [
-                                  current.skyboxPx,
-                                  current.skyboxNx,
-                                  current.skyboxPy,
-                                  current.skyboxNy,
-                                  current.skyboxPz,
-                                  current.skyboxNz,
-                              ]
-                            : null,
-                        fog: current.fogToggle
-                            ? {
-                                  color: current.fogColor,
-                                  near: parseFloat(current.fogNear) || 0,
-                                  far: parseFloat(current.fogFar) || 120,
-                              }
-                            : null,
-                    },
-                    camera: { far: parseFloat(current.cameraFar) || 100 },
-                };
-
-                if (current.ambientLightToggle) {
-                    config.atmosphere.lights.push({
-                        type: 'AmbientLight',
-                        color: current.ambientLightColor,
-                        intensity:
-                            parseFloat(current.ambientLightIntensity) || 0,
-                    });
-                }
-                if (current.dirLightToggle) {
-                    config.atmosphere.lights.push({
-                        type: 'DirectionalLight',
-                        color: current.dirLightColor,
-                        intensity: parseFloat(current.dirLightIntensity) || 0,
-                        position: [
-                            parseFloat(current.dirLightPosX) || 0,
-                            parseFloat(current.dirLightPosY) || 0,
-                            parseFloat(current.dirLightPosZ) || 0,
-                        ],
-                        castShadow: !!current.dirLightCastShadow,
-                    });
-                }
-
-                const scene = RBXRenderer.getScene();
-                setupAtmosphere(scene, config.atmosphere, !!config.model.url);
-                if (config.model.url) {
-                    loadCustomEnvironment(scene, config.model);
-                } else if (customModelInstance) {
-                    scene.remove(customModelInstance);
-                    customModelInstance = null;
-                }
-
-                const camera = RBXRenderer.getRendererCamera();
-                if (camera) {
-                    camera.far = config.camera.far;
-                    camera.updateProjectionMatrix();
-                }
-            });
-        };
-
-        const modelSec = createSection('GLB Model');
-        modelSec.appendChild(
-            createInput('URL / Path', 'modelUrl', 'assets/... or https://...'),
-        );
-        const posRow = document.createElement('div');
-        posRow.style.cssText =
-            'display:grid; grid-template-columns: 1fr 1fr 1fr; gap:5px;';
-        posRow.append(
-            createInput('Pos X', 'modelPosX'),
-            createInput('Pos Y', 'modelPosY'),
-            createInput('Pos Z', 'modelPosZ'),
-        );
-        modelSec.appendChild(posRow);
-        const scaleRow = document.createElement('div');
-        scaleRow.style.cssText =
-            'display:grid; grid-template-columns: 1fr 1fr 1fr; gap:5px;';
-        scaleRow.append(
-            createInput('Scale X', 'modelScaleX'),
-            createInput('Scale Y', 'modelScaleY'),
-            createInput('Scale Z', 'modelScaleZ'),
-        );
-        modelSec.appendChild(scaleRow);
-        modelSec.appendChild(createToggleRow('Cast Shadow', 'modelCastShadow'));
-        modelSec.appendChild(
-            createToggleRow('Receive Shadow', 'modelReceiveShadow'),
-        );
-
-        const atmosphereSec = createSection('Atmosphere');
-        atmosphereSec.appendChild(
-            createColorRow('Background Color', 'bgColor'),
-        );
-        atmosphereSec.appendChild(createToggleRow('Show Floor', 'showFloor'));
-        atmosphereSec.appendChild(createInput('Camera Far', 'cameraFar'));
-
-        const ambientSec = createSection('Ambient Light');
-        ambientSec.appendChild(createToggleRow('Enable', 'ambientLightToggle'));
-        ambientSec.appendChild(createColorRow('Color', 'ambientLightColor'));
-        ambientSec.appendChild(
-            createInput('Intensity', 'ambientLightIntensity'),
-        );
-
-        const dirSec = createSection('Directional Light');
-        dirSec.appendChild(createToggleRow('Enable', 'dirLightToggle'));
-        dirSec.appendChild(createColorRow('Color', 'dirLightColor'));
-        dirSec.appendChild(createInput('Intensity', 'dirLightIntensity'));
-        const dirPosRow = document.createElement('div');
-        dirPosRow.style.cssText =
-            'display:grid; grid-template-columns: 1fr 1fr 1fr; gap:5px;';
-        dirPosRow.append(
-            createInput('X', 'dirLightPosX'),
-            createInput('Y', 'dirLightPosY'),
-            createInput('Z', 'dirLightPosZ'),
-        );
-        dirSec.appendChild(dirPosRow);
-        dirSec.appendChild(
-            createToggleRow('Cast Shadow', 'dirLightCastShadow'),
-        );
-
-        const fogSec = createSection('Fog');
-        fogSec.appendChild(createToggleRow('Enable', 'fogToggle'));
-        fogSec.appendChild(createColorRow('Color', 'fogColor'));
-        fogSec.appendChild(createInput('Near', 'fogNear'));
-        fogSec.appendChild(createInput('Far', 'fogFar'));
-
-        const skyboxSec = createSection('Skybox');
-        skyboxSec.appendChild(createToggleRow('Enable Skybox', 'skyboxToggle'));
-
-        const bulkInputRow = createInput(
-            'Bulk URL Paste',
-            'skyboxBulkInput',
-            'Paste all 6 links here...',
-        );
-        const bulkInput = bulkInputRow.querySelector('input');
-
-        const skyMapping = {
-            _rt: 'skyboxPx',
-            _lf: 'skyboxNx',
-            _up: 'skyboxPy',
-            _dn: 'skyboxNy',
-            _bk: 'skyboxPz',
-            _ft: 'skyboxNz',
-        };
-
-        bulkInput.addEventListener('input', async (e) => {
-            const text = e.target.value;
-            const urls = text
-                .split(/[\s,]+/)
-                .filter((u) => u.trim().startsWith('http'));
-            if (urls.length > 0) {
-                const updates = {};
-                urls.forEach((url) => {
-                    const lower = url.toLowerCase();
-                    for (const suffix in skyMapping) {
-                        if (lower.includes(suffix)) {
-                            updates[skyMapping[suffix]] = url;
-                            break;
-                        }
-                    }
-                });
-                if (Object.keys(updates).length > 0) {
-                    await chrome.storage.local.set(updates);
-                    Object.entries(updates).forEach(([key, val]) => {
-                        const input = contentContainer.querySelector(
-                            `#creator-${key}`,
-                        );
-                        if (input) input.value = val;
-                    });
-                    updateLive();
-                }
-            }
-        });
-
-        const skyHelp = document.createElement('p');
-        skyHelp.className = 'text-description';
-        skyHelp.style.fontSize = '11px';
-        skyHelp.textContent =
-            'Faces are automatically detected if URLs end with: _rt (Right), _lf (Left), _up (Top), _dn (Down), _bk (Back), _ft (Front).';
-        skyboxSec.append(bulkInputRow, skyHelp);
-
-        const skyGrid = document.createElement('div');
-        skyGrid.style.cssText =
-            'display:grid; grid-template-columns: 1fr 1fr; gap:5px; margin-top:10px;';
-        skyGrid.append(
-            createInput('Right (_rt)', 'skyboxPx'),
-            createInput('Left (_lf)', 'skyboxNx'),
-            createInput('Top (_up)', 'skyboxPy'),
-            createInput('Bottom (_dn)', 'skyboxNy'),
-            createInput('Back (_bk)', 'skyboxPz'),
-            createInput('Front (_ft)', 'skyboxNz'),
-        );
-        skyboxSec.appendChild(skyGrid);
-
-        const actionSec = createSection('Actions');
-        const actionBtns = document.createElement('div');
-        actionBtns.style.cssText = 'display:flex; gap:10px;';
-
-        const genBtn = document.createElement('button');
-        genBtn.className = 'btn-secondary-sm';
-        genBtn.textContent = 'Print JSON';
-        genBtn.style.flex = '1';
-        genBtn.onclick = () => {
-            chrome.storage.local.get(null, (data) => {
-                const out = {
-                    model: {
-                        url: data.modelUrl,
-                        position: [
-                            parseFloat(data.modelPosX) || 0,
-                            parseFloat(data.modelPosY) || 0,
-                            parseFloat(data.modelPosZ) || 0,
-                        ],
-                        scale: [
-                            parseFloat(data.modelScaleX) || 1,
-                            parseFloat(data.modelScaleY) || 1,
-                            parseFloat(data.modelScaleZ) || 1,
-                        ],
-                        castShadow: !!data.modelCastShadow,
-                        receiveShadow: !!data.modelReceiveShadow,
-                    },
-                    atmosphere: {
-                        background: data.bgColor || null,
-                        showFloor: !!data.showFloor,
-                        lights: [],
-                        fog: data.fogToggle
-                            ? {
-                                  color: data.fogColor,
-                                  near: parseFloat(data.fogNear) || 0,
-                                  far: parseFloat(data.fogFar) || 120,
-                              }
-                            : null,
-                    },
-                    camera: { far: parseFloat(data.cameraFar) || 100 },
-                };
-                if (data.ambientLightToggle)
-                    out.atmosphere.lights.push({
-                        type: 'AmbientLight',
-                        color: data.ambientLightColor,
-                        intensity: parseFloat(data.ambientLightIntensity) || 0,
-                    });
-                if (data.dirLightToggle)
-                    out.atmosphere.lights.push({
-                        type: 'DirectionalLight',
-                        color: data.dirLightColor,
-                        intensity: parseFloat(data.dirLightIntensity) || 0,
-                        position: [
-                            parseFloat(data.dirLightPosX) || 0,
-                            parseFloat(data.dirLightPosY) || 0,
-                            parseFloat(data.dirLightPosZ) || 0,
-                        ],
-                        castShadow: !!data.dirLightCastShadow,
-                    });
-                console.log(
-                    'RoValra Environment Config:',
-                    JSON.stringify(out, null, 2),
-                );
-                alert('Config printed to console (F12)');
-            });
-        };
-
-        const importBtn = document.createElement('button');
-        importBtn.className = 'btn-secondary-sm';
-        importBtn.textContent = 'Import JSON';
-        importBtn.style.flex = '1';
-        importBtn.onclick = () => {
-            const json = prompt('Paste environment JSON here:');
-            if (!json) return;
-            try {
-                const data = JSON.parse(json);
-                const toSet = {};
-                if (data.model) {
-                    toSet.modelUrl = data.model.url || '';
-                    if (data.model.position)
-                        [toSet.modelPosX, toSet.modelPosY, toSet.modelPosZ] =
-                            data.model.position.map(String);
-                    if (data.model.scale)
-                        [
-                            toSet.modelScaleX,
-                            toSet.modelScaleY,
-                            toSet.modelScaleZ,
-                        ] = data.model.scale.map(String);
-                    toSet.modelCastShadow = !!data.model.castShadow;
-                    toSet.modelReceiveShadow = !!data.model.receiveShadow;
-                }
-                if (data.atmosphere) {
-                    toSet.bgColor = data.atmosphere.background || '';
-                    toSet.showFloor = !!data.atmosphere.showFloor;
-                    toSet.fogToggle = !!data.atmosphere.fog;
-                    if (data.atmosphere.fog) {
-                        toSet.fogColor = data.atmosphere.fog.color;
-                        toSet.fogNear = String(data.atmosphere.fog.near);
-                        toSet.fogFar = String(data.atmosphere.fog.far);
-                    }
-                    const amb = data.atmosphere.lights.find(
-                        (l) => l.type === 'AmbientLight',
-                    );
-                    if (amb) {
-                        toSet.ambientLightToggle = true;
-                        toSet.ambientLightColor = amb.color;
-                        toSet.ambientLightIntensity = String(amb.intensity);
-                    }
-                    const dir = data.atmosphere.lights.find(
-                        (l) => l.type === 'DirectionalLight',
-                    );
-                    if (dir) {
-                        toSet.dirLightToggle = true;
-                        toSet.dirLightColor = dir.color;
-                        toSet.dirLightIntensity = String(dir.intensity);
-                        if (dir.position)
-                            [
-                                toSet.dirLightPosX,
-                                toSet.dirLightPosY,
-                                toSet.dirLightPosZ,
-                            ] = dir.position.map(String);
-                        toSet.dirLightCastShadow = !!dir.castShadow;
-                    }
-                }
-                if (data.camera) toSet.cameraFar = String(data.camera.far);
-                chrome.storage.local.set(toSet, () => location.reload());
-            } catch (e) {
-                alert('Invalid JSON');
-            }
-        };
-
-        const resetBtn = document.createElement('button');
-        resetBtn.className = 'btn-secondary-sm';
-        resetBtn.textContent = 'Reset Defaults';
-        resetBtn.style.flex = '1';
-        resetBtn.style.color = 'var(--rovalra-error-color, #ff4444)';
-        resetBtn.onclick = () => {
-            showConfirmationPrompt({
-                title: 'Reset Environment',
-                message:
-                    'Are you sure you want to reset all Environment Creator settings? This will revert the view to the default void and reload the page.',
-                confirmText: 'Reset',
-                onConfirm: async () => {
-                    const keysToClear = [
-                        'modelUrl',
-                        'modelPosX',
-                        'modelPosY',
-                        'modelPosZ',
-                        'modelScaleX',
-                        'modelScaleY',
-                        'modelScaleZ',
-                        'modelCastShadow',
-                        'modelReceiveShadow',
-                        'bgColor',
-                        'showFloor',
-                        'ambientLightToggle',
-                        'ambientLightColor',
-                        'ambientLightIntensity',
-                        'dirLightToggle',
-                        'dirLightColor',
-                        'dirLightIntensity',
-                        'dirLightPosX',
-                        'dirLightPosY',
-                        'dirLightPosZ',
-                        'dirLightCastShadow',
-                        'fogToggle',
-                        'fogColor',
-                        'fogNear',
-                        'fogFar',
-                        'cameraFar',
-                        'skyboxToggle',
-                        'skyboxPx',
-                        'skyboxNx',
-                        'skyboxPy',
-                        'skyboxNy',
-                        'skyboxPz',
-                        'skyboxNz',
-                        'tooltipToggle',
-                        'tooltipText',
-                        'tooltipLink',
-                        'environmentTester',
-                    ];
-                    await chrome.storage.local.remove(keysToClear);
-                    location.reload();
-                },
-            });
-        };
-
-        actionBtns.append(genBtn, importBtn, resetBtn);
-        actionSec.appendChild(actionBtns);
-
-        createOverlay({
-            title: 'Environment Creator',
-            bodyContent: contentContainer,
-            maxWidth: '500px',
-            showLogo: true,
-        });
-    });
-}
-
 async function injectCustomButtons(toggleButton) {
     if (
         !globalAvatarData ||
         toggleButton.querySelector('.rovalra-custom-controls')
     )
         return;
-
-    const globalSettings = await chrome.storage.local.get([
-        'environmentTester',
-    ]);
 
     const controlsWrapper = document.createElement('div');
     controlsWrapper.className = 'rovalra-custom-controls';
@@ -1245,19 +727,6 @@ async function injectCustomButtons(toggleButton) {
     });
     recenterBtnRef = recenterBtn;
     controlsWrapper.appendChild(recenterBtn);
-
-    if (globalSettings.environmentTester) {
-        const envCreatorBtn = createSquareButton({
-            content: 'Env Creator',
-            width: 'auto',
-            fontSize: '12px',
-        });
-        envCreatorBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            openEnvironmentCreatorOverlay();
-        });
-        controlsWrapper.appendChild(envCreatorBtn);
-    }
 
     const R6_DEFAULT_EMOTES = [
         { assetId: 128777973, assetName: 'Wave', position: 1, loop: false },
@@ -1353,7 +822,6 @@ async function injectCustomButtons(toggleButton) {
             gap: '15px',
             padding: '5px',
         });
-        let environmentChanged = false;
 
         const animSection = document.createElement('div');
         animSection.innerHTML =
@@ -1481,50 +949,9 @@ async function injectCustomButtons(toggleButton) {
         updateAnimationDropdown();
         contentContainer.appendChild(animSection);
 
-        const authUserId = await getAuthenticatedUserId();
-        const userId = getUserIdFromUrl();
-        const isOwnProfile = String(userId) === String(authUserId);
         const settings = await chrome.storage.local.get([
-            'profileRenderEnvironment',
             'rendererDeveloperToggles',
         ]);
-
-        if (isOwnProfile) {
-            const envSection = document.createElement('div');
-            envSection.innerHTML =
-                '<div class="text-label-small" style="margin-bottom:5px; color:var(--rovalra-secondary-text-color);">Environment</div>';
-            const profileEnvs =
-                SETTINGS_CONFIG.Profile.settings.profile3DRenderEnabled
-                    .childSettings.profileRenderEnvironment.options;
-            const currentEnv = settings.profileRenderEnvironment || 'void';
-            const { element: envDropdown } = createDropdown({
-                items: profileEnvs,
-                initialValue: currentEnv,
-                onValueChange: async (value) => {
-                    await handleSaveSettings('profileRenderEnvironment', value);
-                    environmentChanged = true;
-                    const selectedEnv = profileEnvs.find(
-                        (opt) => opt.value === value,
-                    );
-                    const envId = selectedEnv ? selectedEnv.id : 1;
-                    try {
-                        await updateUserSettingViaApi('environment', envId);
-                    } catch (error) {
-                        console.error(
-                            'RoValra: Failed to save environment via API.',
-                            error,
-                        );
-                    }
-                },
-            });
-            envDropdown.style.width = '100%';
-            envSection.appendChild(envDropdown);
-            const helpText = document.createElement('p');
-            helpText.style.cssText =
-                'font-size: 11px; color: var(--rovalra-secondary-text-color); margin-top: 5px; margin-bottom: 0;'; //Verified
-            envSection.appendChild(helpText);
-            contentContainer.appendChild(envSection);
-        }
 
         if (settings.rendererDeveloperToggles) {
             const devSection = document.createElement('div');
@@ -1561,41 +988,10 @@ async function injectCustomButtons(toggleButton) {
             maxWidth: '400px',
             overflowVisible: true,
             showLogo: true,
-            onClose: () => {
-                if (environmentChanged) location.reload();
-            },
         });
     });
 
     controlsWrapper.appendChild(settingsBtn);
-
-    if (isCustomEnvLoaded && environmentConfig && environmentConfig.tooltip) {
-        const infoIconContainer = document.createElement('div');
-        infoIconContainer.innerHTML = decodeURIComponent(
-            assets.priceFloorIcon.split(',')[1],
-        ); // Verified
-        const infoIcon = infoIconContainer.querySelector('svg');
-        infoIcon.style.width = '24px';
-        infoIcon.style.height = '24px';
-        infoIcon.style.cursor = 'pointer';
-        infoIcon.style.fill = 'var(--rovalra-main-text-color)';
-        addTooltip(infoIcon, environmentConfig.tooltip.text, {
-            position: 'top',
-        });
-        infoIcon.addEventListener('click', (e) => {
-            e.stopPropagation();
-            showConfirmationPrompt({
-                title: 'External Site',
-                message:
-                    'You are about to be redirected to an external website which may have different privacy policies than Roblox. Do you want to continue?',
-                confirmText: 'Continue',
-                onConfirm: () => {
-                    window.open(environmentConfig.tooltip.link, '_blank');
-                },
-            });
-        });
-        controlsWrapper.appendChild(infoIcon);
-    }
 
     toggleButton.prepend(controlsWrapper);
 }
@@ -1660,146 +1056,25 @@ function startAnimationLoop() {
     };
     requestAnimationFrame(animate);
 }
-let lastLoadedUrl = null;
-async function loadCustomEnvironment(scene, config) {
-    if (!config) return;
+function setupDefaultLighting(scene) {
+    scene.background = RBXRenderer.backgroundTransparent
+        ? null
+        : new THREE.Color(RBXRenderer.backgroundColorHex);
+    if (RBXRenderer.plane) raycastTargets = [RBXRenderer.plane];
 
-    if (!config.url) {
-        if (customModelInstance) scene.remove(customModelInstance);
-        customModelInstance = null;
-        lastLoadedUrl = null;
-        raycastTargets = [];
-        isCustomEnvLoaded = true;
-        return;
-    }
-
-    if (lastLoadedUrl === config.url && customModelInstance) {
-        if (config.position)
-            customModelInstance.position.set(...config.position);
-        if (config.scale) customModelInstance.scale.set(...config.scale);
-        customModelInstance.updateMatrix();
-        return;
-    }
-
-    return new Promise((resolve, reject) => {
-        const loader = new GLTFLoader();
-        let envUrl = config.url;
-        try {
-            new URL(envUrl);
-        } catch (e) {
-            envUrl = chrome.runtime.getURL(envUrl);
-        }
-        loader.load(
-            envUrl,
-            async (gltf) => {
-                if (customModelInstance) scene.remove(customModelInstance);
-                customModelInstance = gltf.scene;
-                lastLoadedUrl = config.url;
-                raycastTargets = [];
-                if (config.position)
-                    customModelInstance.position.set(...config.position);
-                if (config.scale)
-                    customModelInstance.scale.set(...config.scale);
-                customModelInstance.traverse((node) => {
-                    if (node.isMesh) {
-                        node.userData.isEnvironment = true;
-                        if (config.receiveShadow !== undefined)
-                            node.receiveShadow = config.receiveShadow;
-                        if (config.castShadow !== undefined)
-                            node.castShadow = config.castShadow;
-                        node.matrixAutoUpdate = false;
-                        node.updateMatrix();
-                        raycastTargets.push(node);
-                    }
-                });
-                scene.add(customModelInstance);
-                if (RBXRenderer.plane) {
-                    RBXRenderer.plane.visible = false;
-                }
-                if (RBXRenderer.shadowPlane) {
-                    RBXRenderer.shadowPlane.visible = false;
-                }
-                isCustomEnvLoaded = true;
-                resolve();
-            },
-            undefined,
-            (error) => {
-                console.error('RoValra: GLTF Load Error', error);
-                reject(error);
-            },
-        );
-    });
-}
-
-function setupAtmosphere(scene, config, isCustomEnv = false) {
-    if (!config) return;
-
-    if (config.background) {
-        scene.background = new THREE.Color(config.background);
-    } else if (!RBXRenderer.backgroundTransparent) {
-        scene.background = new THREE.Color(RBXRenderer.backgroundColorHex);
-    } else {
-        scene.background = null;
-    }
-    if (!isCustomEnv && RBXRenderer.plane) {
-        raycastTargets = [RBXRenderer.plane];
-    }
     scene.children
         .filter((obj) => obj.isLight)
         .forEach((light) => scene.remove(light));
-    if (config.lights && Array.isArray(config.lights)) {
-        config.lights.forEach((lightDef) => {
-            let light;
-            const color = new THREE.Color(lightDef.color || 0xffffff);
-            const intensity =
-                lightDef.intensity !== undefined ? lightDef.intensity : 1;
 
-            if (lightDef.type === 'DirectionalLight') {
-                light = new THREE.DirectionalLight(color, intensity);
-                if (lightDef.position) light.position.set(...lightDef.position);
-                if (lightDef.castShadow) light.castShadow = true;
-            } else if (lightDef.type === 'AmbientLight') {
-                light = new THREE.AmbientLight(color, intensity);
-            }
+    scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 1.5);
+    directionalLight.position.set(-5, 15, -8);
+    directionalLight.castShadow = true;
+    scene.add(directionalLight);
 
-            if (light) scene.add(light);
-        });
-    }
-
-    if (RBXRenderer.shadowPlane) RBXRenderer.shadowPlane.visible = false;
-    if (RBXRenderer.plane) RBXRenderer.plane.visible = false;
-
-    if (config.fog) {
-        scene.fog = new THREE.Fog(
-            new THREE.Color(config.fog.color || 0xffffff),
-            config.fog.near || 30,
-            config.fog.far || 120,
-        );
-    } else {
-        scene.fog = null;
-    }
+    disableProfileRenderPlanes();
+    scene.fog = null;
 }
-// PRELOADER WITH EMOTE PRERENDERING
-// Define a standard lighting setup to use when no custom environment is active
-const DEFAULT_VOID_CONFIG = {
-    atmosphere: {
-        showFloor: false,
-        lights: [
-            {
-                type: 'AmbientLight',
-                color: '#ffffff',
-                intensity: 1.2,
-            },
-            {
-                type: 'DirectionalLight',
-                color: '#ffffff',
-                intensity: 1.5,
-                position: [-5, 15, -8],
-                castShadow: true,
-            },
-        ],
-    },
-};
 
 function resetProfileRenderState() {
     if (emoteStopTimer) {
@@ -1822,10 +1097,6 @@ function resetProfileRenderState() {
         profileBackgroundRenderer.destroy();
         profileBackgroundRenderer = null;
     }
-    if (customModelInstance) {
-        RBXRenderer.getScene()?.remove(customModelInstance);
-        customModelInstance = null;
-    }
     if (preloadedCanvas) {
         preloadedCanvas.style.visibility = 'hidden';
     }
@@ -1834,12 +1105,8 @@ function resetProfileRenderState() {
     globalAvatarData = null;
     globalAvatarBackgroundId = null;
     interceptedProfileData = null;
-    customModelInstance = null;
     avatarDataPromise = null;
     isPreloading = false;
-    isCustomEnvLoaded = false;
-    profileEnvironmentEnabled = false;
-    environmentConfig = null;
     activeEmoteId = null;
     recenterBtnRef = null;
     intendedDistance = 15;
@@ -1852,7 +1119,6 @@ function resetProfileRenderState() {
     hasMovedCamera = false;
     hasSetInitialCamera = false;
     autoSwitchedProfileUserId = null;
-    lastLoadedUrl = null;
 }
 
 function getActiveAvatarPromise() {
@@ -1886,45 +1152,7 @@ async function preloadAvatar(userId = getUserIdFromUrl()) {
             const [settings, avatarData] = await Promise.all([
                 chrome.storage.local.get([
                     'profileRenderRotateEnabled',
-                    'profileRenderEnvironment',
                     'profile3DRenderBypassCheck',
-                    'environmentTester',
-                    'modelUrl',
-                    'modelPosX',
-                    'modelPosY',
-                    'modelPosZ',
-                    'modelScaleX',
-                    'modelScaleY',
-                    'modelScaleZ',
-                    'modelCastShadow',
-                    'modelReceiveShadow',
-                    'cameraFar',
-                    'skyboxToggle',
-                    'skyboxPx',
-                    'skyboxNx',
-                    'skyboxPy',
-                    'skyboxNy',
-                    'skyboxPz',
-                    'skyboxNz',
-                    'bgColor',
-                    'showFloor',
-                    'ambientLightToggle',
-                    'ambientLightColor',
-                    'ambientLightIntensity',
-                    'dirLightToggle',
-                    'dirLightColor',
-                    'dirLightIntensity',
-                    'dirLightPosX',
-                    'dirLightPosY',
-                    'dirLightPosZ',
-                    'dirLightCastShadow',
-                    'fogToggle',
-                    'fogColor',
-                    'fogNear',
-                    'fogFar',
-                    'tooltipToggle',
-                    'tooltipText',
-                    'tooltipLink',
                 ]),
                 getUserAvatar(requestedUserId),
             ]);
@@ -1995,262 +1223,24 @@ async function preloadAvatar(userId = getUserIdFromUrl()) {
 
             await new Promise((r) => setTimeout(r, 0));
 
-            const setupEnvironment = async () => {
-                const scene = RBXRenderer.getScene();
-                const camera = RBXRenderer.getRendererCamera();
-                const controls = RBXRenderer.getRendererControls();
+            const scene = RBXRenderer.getScene();
+            const camera = RBXRenderer.getRendererCamera();
+            const controls = RBXRenderer.getRendererControls();
 
-                if (controls) {
-                    controls.autoRotate = !!settings.profileRenderRotateEnabled;
-                    controls.autoRotateSpeed = 1.0;
-                    controls.rotateSpeed = 0.5;
-                }
+            if (controls) {
+                controls.autoRotate = !!settings.profileRenderRotateEnabled;
+                controls.autoRotateSpeed = 1.0;
+                controls.rotateSpeed = 0.5;
+            }
 
-                const authUserId = await getAuthenticatedUserId();
-                const isOwnProfile =
-                    String(requestedUserId) === String(authUserId);
-                const useDevEnvironment = settings.environmentTester;
-                profileEnvironmentEnabled = !!useDevEnvironment;
+            setupDefaultLighting(scene);
 
-                if (useDevEnvironment) {
-                    environmentConfig = {
-                        model: {
-                            url: settings.modelUrl,
-                            position: [
-                                parseFloat(settings.modelPosX) || 0,
-                                parseFloat(settings.modelPosY) || 0,
-                                parseFloat(settings.modelPosZ) || 0,
-                            ],
-                            scale: [
-                                parseFloat(settings.modelScaleX) || 1,
-                                parseFloat(settings.modelScaleY) || 1,
-                                parseFloat(settings.modelScaleZ) || 1,
-                            ],
-                            castShadow: settings.modelCastShadow,
-                            receiveShadow: settings.modelReceiveShadow,
-                        },
-                        atmosphere: {
-                            background: settings.bgColor || null,
-                            showFloor: settings.showFloor,
-                            lights: [],
-                            fog: null,
-                        },
-                    };
-                    if (settings.ambientLightToggle)
-                        environmentConfig.atmosphere.lights.push({
-                            type: 'AmbientLight',
-                            color: settings.ambientLightColor,
-                            intensity:
-                                parseFloat(settings.ambientLightIntensity) || 0,
-                        });
-                    if (settings.dirLightToggle)
-                        environmentConfig.atmosphere.lights.push({
-                            type: 'DirectionalLight',
-                            color: settings.dirLightColor,
-                            intensity:
-                                parseFloat(settings.dirLightIntensity) || 0,
-                            position: [
-                                parseFloat(settings.dirLightPosX) || 0,
-                                parseFloat(settings.dirLightPosY) || 0,
-                                parseFloat(settings.dirLightPosZ) || 0,
-                            ],
-                            castShadow: settings.dirLightCastShadow,
-                        });
-                    if (settings.fogToggle)
-                        environmentConfig.atmosphere.fog = {
-                            color: settings.fogColor,
-                            near: parseFloat(settings.fogNear) || 0,
-                            far: parseFloat(settings.fogFar) || 0,
-                        };
-                    if (settings.tooltipToggle)
-                        environmentConfig.tooltip = {
-                            text: settings.tooltipText,
-                            link: settings.tooltipLink,
-                        };
-                    isCustomEnvLoaded = true;
-                } else {
-                    const profileEnvs =
-                        SETTINGS_CONFIG.Profile.settings.profile3DRenderEnabled
-                            .childSettings.profileRenderEnvironment.options;
-                    const { environment: apiEnv } = await getUserSettings(
-                        requestedUserId,
-                        {
-                            useDescription: true,
-                        },
-                    );
+            if (camera) {
+                camera.far = 100;
+                camera.updateProjectionMatrix();
+            }
 
-                    if (activeProfileRenderUserId !== requestedUserId) return;
-
-                    let envIdToRender;
-                    if (isOwnProfile) {
-                        const profileEnvValue =
-                            settings.profileRenderEnvironment || 'void';
-                        const selectedEnvFromSettings = profileEnvs.find(
-                            (opt) => opt.value === profileEnvValue,
-                        );
-                        const localEnvId = selectedEnvFromSettings
-                            ? selectedEnvFromSettings.id
-                            : 1;
-                        envIdToRender = localEnvId;
-                        if (localEnvId !== apiEnv) {
-                            try {
-                                await updateUserSettingViaApi(
-                                    'environment',
-                                    localEnvId,
-                                );
-                            } catch (error) {
-                                console.error(
-                                    'RoValra: Failed to sync environment to API.',
-                                    error,
-                                );
-                            }
-                        }
-                    } else {
-                        envIdToRender = apiEnv;
-                    }
-
-                    const selectedEnv = profileEnvs.find(
-                        (opt) => opt.id === envIdToRender,
-                    );
-                    const environmentEndpoint =
-                        selectedEnv?.environmentEndpoint || null;
-                    profileEnvironmentEnabled = !!environmentEndpoint;
-
-                    if (environmentEndpoint) {
-                        environmentConfig = await callRobloxApiJson({
-                            isRovalraApi: true,
-                            subdomain: 'www',
-                            endpoint: environmentEndpoint,
-                            method: 'GET',
-                        });
-                        isCustomEnvLoaded = !!environmentConfig.model;
-                    } else {
-                        environmentConfig = DEFAULT_VOID_CONFIG;
-                        isCustomEnvLoaded = false;
-                    }
-                }
-
-                setupAtmosphere(
-                    scene,
-                    environmentConfig?.atmosphere ||
-                        DEFAULT_VOID_CONFIG.atmosphere,
-                    isCustomEnvLoaded,
-                );
-
-                if (isCustomEnvLoaded && environmentConfig.model) {
-                    await new Promise((r) => setTimeout(r, 0));
-                    if (activeProfileRenderUserId !== requestedUserId) return;
-                    await loadCustomEnvironment(scene, environmentConfig.model);
-                }
-
-                let skyboxUrls = null;
-                if (useDevEnvironment && settings.skyboxToggle) {
-                    skyboxUrls = [
-                        settings.skyboxPx,
-                        settings.skyboxNx,
-                        settings.skyboxPy,
-                        settings.skyboxNy,
-                        settings.skyboxPz,
-                        settings.skyboxNz,
-                    ];
-                } else if (environmentConfig?.skybox) {
-                    skyboxUrls = environmentConfig.skybox;
-                }
-
-                if (skyboxUrls && skyboxUrls.every((url) => url)) {
-                    const mapping = {
-                        _rt: 0, // px
-                        _lf: 1, // nx
-                        _up: 2, // py
-                        _dn: 3, // ny
-                        _ft: 5, // nz
-                        _bk: 4, // pz
-                    };
-                    const sorted = new Array(6);
-                    let matchCount = 0;
-
-                    for (const url of skyboxUrls) {
-                        const lower = url.toLowerCase();
-                        for (const suffix in mapping) {
-                            if (
-                                lower.includes(suffix) &&
-                                sorted[mapping[suffix]] === undefined
-                            ) {
-                                sorted[mapping[suffix]] = url;
-                                matchCount++;
-                                break;
-                            }
-                        }
-                    }
-                    if (matchCount === 6) skyboxUrls = sorted;
-
-                    const rotateSkyboxImage = (url, angle) => {
-                        return new Promise((resolve) => {
-                            const img = new Image();
-                            img.crossOrigin = 'Anonymous';
-                            img.onload = () => {
-                                const canvas = document.createElement('canvas');
-                                canvas.width = img.height;
-                                canvas.height = img.width;
-                                const ctx = canvas.getContext('2d');
-                                ctx.translate(
-                                    canvas.width / 2,
-                                    canvas.height / 2,
-                                );
-                                ctx.rotate((angle * Math.PI) / 180);
-                                ctx.drawImage(
-                                    img,
-                                    -img.width / 2,
-                                    -img.height / 2,
-                                );
-                                resolve(canvas.toDataURL());
-                            };
-                            img.onerror = () => resolve(url);
-                            img.src = url;
-                        });
-                    };
-
-                    try {
-                        const [up, dn] = await Promise.all([
-                            rotateSkyboxImage(skyboxUrls[2], 270), //top skybox rotation
-                            rotateSkyboxImage(skyboxUrls[3], 90), //bottom skybox rotation
-                        ]);
-                        skyboxUrls[2] = up;
-                        skyboxUrls[3] = dn;
-                    } catch (e) {
-                        console.warn('RoValra: Skybox rotation failed', e);
-                    }
-
-                    const cubeLoader = new THREE.CubeTextureLoader();
-                    scene.background = cubeLoader.load(skyboxUrls);
-                    if (RBXRenderer.plane) RBXRenderer.plane.visible = false;
-                    if (RBXRenderer.shadowPlane)
-                        RBXRenderer.shadowPlane.visible = false;
-                }
-
-                if (camera) {
-                    camera.far = environmentConfig?.camera?.far
-                        ? environmentConfig.camera.far
-                        : useDevEnvironment && settings.cameraFar
-                          ? parseFloat(settings.cameraFar)
-                          : 100;
-                    camera.updateProjectionMatrix();
-                }
-            };
-
-            await setupEnvironment().catch((err) => {
-                console.error('RoValra: Background env load failed', err);
-                profileEnvironmentEnabled = false;
-                setupAtmosphere(
-                    RBXRenderer.getScene(),
-                    DEFAULT_VOID_CONFIG.atmosphere,
-                    false,
-                );
-            });
-
-            profileBackgroundRenderer?.setBackground(
-                profileEnvironmentEnabled ? null : globalAvatarBackgroundId,
-            );
+            profileBackgroundRenderer?.setBackground(globalAvatarBackgroundId);
 
             return globalAvatarData;
         } catch (err) {
@@ -2483,8 +1473,6 @@ function teardownProfileRenderObservers() {
 export function init() {
     FLAGS.ENABLE_API_MESH_CACHE = false;
     FLAGS.ENABLE_API_RBX_CACHE = false;
-
-    migrateLegacyEnvironment();
 
     const userId = getUserIdFromUrl();
     if (!userId) {

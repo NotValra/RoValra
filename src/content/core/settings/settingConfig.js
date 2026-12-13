@@ -1195,7 +1195,7 @@ export const SETTINGS_CONFIG = {
                 label: 'Enable Custom 3D Profile Renderer',
                 description: [
                     'Replaces the default profile avatar with a more customizable and feature-rich 3D renderer.',
-                    'This feature is required for custom environments and other render-related settings.',
+                    'This feature is required for other render-related settings.',
                     'This feature was made possible because of {{[RoAvatar](https://github.com/steinann/RoAvatar) githubLink}} ❤️',
                 ],
                 type: 'checkbox',
@@ -1205,56 +1205,10 @@ export const SETTINGS_CONFIG = {
                 experimental:
                     'This feature may cause performance issues. And may be buggy',
                 childSettings: {
-                    profileRenderEnvironment: {
-                        label: '3D Profile Environment',
-                        description: [
-                            "Choose a custom environment for your own profile's 3D render.",
-                            'This only applies when viewing your own profile.',
-                            '**This is saved on RoValras database so anyone with RoValra can view it. It being saved on RoValras database used to be a tier 1 Donator perk, we are working on a replacement perk.**',
-                        ],
-                        type: 'select',
-                        options: [
-                            { label: 'None', value: 'void', id: 1 },
-                            {
-                                label: 'Purple Space',
-                                value: 'purple',
-                                environmentEndpoint:
-                                    '/static/json/skyboxSpace.json',
-                                id: 2,
-                            },
-
-                            {
-                                label: 'Crossroads',
-                                value: 'crossroads',
-                                environmentEndpoint:
-                                    '/static/json/crossroads.json',
-                                id: 3,
-                            },
-                            {
-                                label: 'Baseplate',
-                                value: 'baseplate',
-                                environmentEndpoint:
-                                    '/static/json/baseplate.json',
-                                id: 4,
-                            },
-                        ],
-                        default: 'void',
-                    },
                     profileRenderRotateEnabled: {
                         label: 'Auto-Rotate Profile Avatar',
                         description: [
                             'Automatically rotates the 3D avatar on the profile page.',
-                        ],
-                        type: 'checkbox',
-                        default: false,
-                    },
-                    environmentTester: {
-                        label: 'Enable Environment Creator',
-                        description: [
-                            'Shows the Environment Creator tool on profiles to make custom client-side environments.',
-                            'This is to prepare for community environments.',
-                            'This will overwrite all environments on profiles.',
-                            '**This feature should only be enabled if you plan to make environments.**',
                         ],
                         type: 'checkbox',
                         default: false,
