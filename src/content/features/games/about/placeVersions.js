@@ -16,13 +16,10 @@ async function getLatestVersion(placeId, versionStatus) {
             subdomain: 'develop',
             endpoint: '/v1/assets/latest-versions',
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
+            body: {
                 assetIds: [Number(placeId)],
                 versionStatus,
-            }),
+            },
         });
         if (!response.ok) return null;
 
