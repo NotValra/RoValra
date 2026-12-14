@@ -10,8 +10,13 @@ import { t } from '../../../core/locale/i18n.js';
 import { observeElement } from '../../../core/observer.js';
 import { settings } from '../../../core/settings/getSettings.js';
 
-const STANDARD_THUMBNAIL_NAMES = ['Personalized Thumbnail', 'Asset Thumbnail'];
+const STANDARD_THUMBNAIL_NAMES = [
+    'Personalized Thumbnail',
+    'Asset Thumbnail',
+    '_Image',
+];
 const UPDATE_THRESHOLD_MS = 1000;
+const MIN_CREATED_DATE = Date.UTC(2026, 0, 1);
 
 const resultCache = new Map();
 let observerInitialized = false;
@@ -39,6 +44,7 @@ function isFlagged(asset) {
 
     const created = Date.parse(asset.Created);
     const updated = Date.parse(asset.Updated);
+    if (created < MIN_CREATED_DATE) return false;
     return !(updated - created > UPDATE_THRESHOLD_MS);
 }
 
