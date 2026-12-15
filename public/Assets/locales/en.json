@@ -319,6 +319,9 @@
             "all": "All Time"
         }
     },
+    "favoritedDate": {
+        "tooltip": "Favorited {{date}}"
+    },
     "catalogItemSales": {
         "sales": "Sales",
         "revenue": "Revenue",
@@ -2760,9 +2763,6 @@
         "baseplate": "Baseplate",
         "rotatePreview": "Rotate preview",
         "itemOnly": "Show item only"
-    },
-    "favoritedDate": {
-        "tooltip": "Favorited {{date}}"
     },
     "freeBadgeQuota": {
         "label": "Free Badges",

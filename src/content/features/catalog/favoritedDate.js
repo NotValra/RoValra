@@ -2,7 +2,8 @@ import { callRobloxApi } from '../../core/api.js';
 import { getAuthenticatedUserId } from '../../core/user.js';
 import { observeElement } from '../../core/observer.js';
 import { settings } from '../../core/settings/getSettings.js';
-import { ts } from '../../core/locale/i18n.js';
+import { getTooltipText } from '../../core/ui/time/time.js';
+import { getLanguage, ts } from '../../core/locale/i18n.js';
 import { addTooltip } from '../../core/ui/tooltip.js';
 
 const MARKER = 'rovalraFavoritedDate';
@@ -34,13 +35,6 @@ async function fetchFavoritedDate(userId, target) {
     return date && !Number.isNaN(date.getTime()) ? date : null;
 }
 
-function formatDate(date) {
-    return date.toLocaleString(undefined, {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-    });
-}
-
 async function setupButton(button) {
     if (button.dataset[MARKER]) return;
     button.dataset[MARKER] = 'true';
@@ -65,9 +59,13 @@ async function setupButton(button) {
         }
     };
 
+    const locale = (await getLanguage()).replace('_', '-');
     addTooltip(
         button,
-        () => ts('favoritedDate.tooltip', { date: formatDate(favoritedDate) }),
+        () =>
+            ts('favoritedDate.tooltip', {
+                date: getTooltipText(favoritedDate, locale),
+            }),
         { position: 'top', shouldShow: () => favoritedDate !== null },
     );
     const isShownAsFavorited = () =>

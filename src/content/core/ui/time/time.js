@@ -107,15 +107,15 @@ function getCompactDateParts(date, options = {}) {
     };
 }
 
-function getTooltipText(date) {
-    return date.toLocaleString(undefined, {
+export function getTooltipText(date, locale = undefined) {
+    return date.toLocaleString(locale, {
         month: 'short',
         day: 'numeric',
         year: 'numeric',
         hour: 'numeric',
         minute: '2-digit',
         second: '2-digit',
-        hour12: true,
+        hour12: locale ? undefined : true,
     });
 }
 
