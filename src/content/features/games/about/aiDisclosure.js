@@ -1,4 +1,8 @@
 import { callRobloxApiJson } from '../../../core/api.js';
+import {
+    addAiDisclosureLabel,
+    MATURITY_SELECTOR,
+} from '../../../core/games/aiDisclosureLabel.js';
 import { getPlaceIdFromUrl } from '../../../core/idExtractor.js';
 import { t } from '../../../core/locale/i18n.js';
 import { observeElement } from '../../../core/observer.js';
@@ -8,10 +12,8 @@ import { showConfirmationPrompt } from '../../../core/ui/confirmationPrompt.js';
 import { showSystemAlert } from '../../../core/ui/roblox/alert.js';
 import { addTooltip } from '../../../core/ui/tooltip.js';
 
-const MATURITY_SELECTOR = '#game-age-recommendation-container';
 const ABOUT_SELECTOR = '.game-details-about-tab-container';
 const DETAILS_SELECTOR = '#game-age-recommendation-details-container';
-const LABEL_CLASS = 'rovalra-ai-disclosure';
 const DETAILS_CLASS = 'rovalra-ai-disclosure-details';
 const REPORT_CLASS = 'rovalra-ai-report';
 const REPORT_CONFIRM_DELAY = 3000;
@@ -139,31 +141,15 @@ async function addDisclosureLabel(maturityContainer) {
     if (!disclosure?.disclosed) return;
 
     const labelText = await t('aiDisclosure.label');
-    const { html: tooltipText, plain: tooltipLabel } =
+    const { html: tooltipHtml, plain: tooltip } =
         await buildTooltipText(disclosure);
 
-    if (
-        !maturityContainer.isConnected ||
-        maturityContainer.parentElement.querySelector(`.${LABEL_CLASS}`)
-    ) {
-        return;
-    }
-
-    const label = document.createElement('div');
-    label.className = LABEL_CLASS;
-
-    const text = document.createElement('span');
-    text.className = 'text';
-    text.textContent = `${labelText} `;
-
-    const infoIcon = Icon({ icon: 'circle-i', size: 'small' });
-    infoIcon.setAttribute('role', 'img');
-    infoIcon.setAttribute('aria-label', tooltipLabel);
-    addTooltip(infoIcon, tooltipText, { position: 'top' });
-
-    text.append(infoIcon);
-    label.append(text);
-    maturityContainer.after(label);
+    addAiDisclosureLabel(maturityContainer, {
+        source: 'rovalra',
+        text: labelText,
+        tooltip,
+        tooltipHtml,
+    });
 }
 
 async function submitReport(placeId, reportButton) {

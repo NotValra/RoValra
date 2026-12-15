@@ -3,7 +3,6 @@ import { getAssets } from '../../core/assets.js';
 import { t } from '../../core/locale/i18n.js';
 import { settings } from '../../core/settings/getSettings.js';
 import { callRobloxApi } from '../../core/api.js';
-import { freePlusThemeCallback } from '../profile/appThemesOnProfiles.js';
 import {
     get as getCache,
     set as setCache,
@@ -86,6 +85,7 @@ function getThemeClass(accountTheme) {
 
     const kebabTheme = accountTheme
         .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+        .replace(/([A-Za-z])([0-9])/g, '$1-$2')
         .toLowerCase();
 
     return `${kebabTheme}-theme`;
@@ -110,7 +110,6 @@ function applyAccountTheme(accountTheme) {
 
     document.body.classList.add(themeClass);
     injectedThemeClass = themeClass;
-    freePlusThemeCallback();
 }
 
 async function loadCachedAccountTheme() {

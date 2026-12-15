@@ -319,11 +319,6 @@
             "all": "All Time"
         }
     },
-    "catalogItemSales": {
-        "sales": "Sales",
-        "revenue": "Revenue",
-        "statsTooltip": "The sales and revenue stats are from a leak and are likely inaccurate."
-    },
     "fortyMethod": {
         "loginRequired": "Could not identify your user ID. Please make sure you are logged in.",
         "setupExperience": "Set Up an Experience",
@@ -1354,9 +1349,6 @@
                 "acknowledge": "I Acknowledge"
             },
             "environment": {
-                "exported": "Environment JSON has been printed to the console (F12).",
-                "imported": "Environment config imported successfully. The page will reload to apply changes.",
-                "parseFailed": "Failed to parse the JSON file.",
                 "storageUsed": "Total Local Storage Used: {{size}}"
             },
             "pronouns": {
@@ -1905,6 +1897,10 @@
             "success": "Report sent for review.",
             "error": "Failed to send the report. Please try again later."
         }
+    },
+    "thumbnailAiDisclosure": {
+        "label": "Likely AI generated with Build",
+        "tooltip": "This game has likely been made using Build. This is an educated guess not a confirmation."
     },
     "botDetector": {
         "tooltip": "Bots are accounts running automated scripts to farm items. A single user can sometimes run 50+ bots. Keep in mind that this is not a fault of the game developers. This information can be inaccurate if an experience is mainly played by new Roblox accounts.",
@@ -2755,9 +2751,6 @@
         "swim": "Swim"
     },
     "itemRender": {
-        "renderOptions": "Render Options",
-        "darkLighting": "Dark Lighting",
-        "baseplate": "Baseplate",
         "rotatePreview": "Rotate preview",
         "itemOnly": "Show item only"
     },

@@ -28,6 +28,7 @@ import { API, fileMeshToTHREEGeometry } from 'roavatar-renderer';
 import { openAccessoryPreview } from './explorerAccessoryPreview.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import classIconIndex from '../../../../public/Assets/ClassIcons/index.json';
 
 backgroundRendererRequests();
 
@@ -44,36 +45,18 @@ function sortInstances(instances) {
     });
 }
 
-function classIconEndpoint(className) {
-    const folder = isDarkMode() ? 'class_icons_dark' : 'class_icons_light';
-    return `/static/${folder}/${encodeURIComponent(className)}.png`;
-}
+const CLASS_ICON_ROOT = 'public/Assets/ClassIcons';
+const classIconNames = new Set(classIconIndex);
 
-const classIconCache = new Map();
-
-function fetchIconBlobUrl(endpoint) {
-    if (!classIconCache.has(endpoint)) {
-        classIconCache.set(
-            endpoint,
-            callRobloxApi({
-                isRovalraApi: true,
-                subdomain: 'www',
-                endpoint,
-                method: 'GET',
-                credentials: 'omit',
-            })
-                .then((response) => (response.ok ? response.blob() : null))
-                .then((blob) => (blob ? URL.createObjectURL(blob) : null))
-                .catch(() => null),
-        );
-    }
-    return classIconCache.get(endpoint);
-}
-
-async function getClassIcon(className) {
-    const url = await fetchIconBlobUrl(classIconEndpoint(className));
-    if (url || !/Value$/.test(className)) return url;
-    return fetchIconBlobUrl(classIconEndpoint('Value'));
+function getClassIcon(className) {
+    let iconName = null;
+    if (classIconNames.has(className)) iconName = className;
+    else if (/Value$/.test(className)) iconName = 'Value';
+    if (!iconName) return null;
+    const folder = isDarkMode() ? 'dark' : 'light';
+    return chrome.runtime.getURL(
+        `${CLASS_ICON_ROOT}/${folder}/${iconName}.png`,
+    );
 }
 
 function applyMaskIcon(el, url) {
@@ -4502,12 +4485,9 @@ function buildExplorer(roots, expandAll, options = {}) {
         const icon = document.createElement('img');
         icon.className = 'rovalra-explorer-icon';
         icon.alt = '';
-        icon.style.visibility = 'hidden';
-        getClassIcon(instance.ClassName).then((url) => {
-            if (!url) return;
-            icon.src = url;
-            icon.style.visibility = '';
-        });
+        const iconUrl = getClassIcon(instance.ClassName);
+        if (iconUrl) icon.src = iconUrl;
+        else icon.style.visibility = 'hidden';
 
         const label = document.createElement('span');
         label.className = 'rovalra-explorer-label';

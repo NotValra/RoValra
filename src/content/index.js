@@ -70,7 +70,6 @@ import { init as initThemeVariables } from './features/sitewide/themeVariables.j
 import { init as initFreeRobloxPlusThemes } from './features/sitewide/freeRobloxPlusThemes.js';
 import { init as initVoiceBanIndicator } from './features/sitewide/voiceBanIndicator.js';
 import { initNotificationCenter as initReceiveRobuxNotificationCenter } from './features/plus/sendRobux.js';
-import { initSitewide as initSitewideAppThemesOnProfiles } from './features/profile/appThemesOnProfiles.js';
 import { init as initQuickPrivacyTogglesNav } from './features/navigation/privacyToggles.js';
 import { init as initFriendsNav } from './features/navigation/friendsNav.js';
 import { init as initMessagesNav } from './features/navigation/messagesNav.js';
@@ -92,7 +91,6 @@ import { init as initAdvancedAvatarTab } from './features/avatar/advancedTab.js'
 
 // Catalog
 import { init as initBetterGraphs } from './features/catalog/betterGraphs.js';
-import { init as initItemSales } from './features/catalog/itemsales.js';
 import { init as init40Method } from './features/catalog/40method.js';
 import { init as initDependencies } from './features/catalog/depenencies.js';
 import { init as initPriceFloor } from './features/catalog/pricefloor.js';
@@ -116,6 +114,7 @@ import { init as initHiddenCatalog } from './features/catalog/hiddenCatalog.js';
 // Games
 import { init as initBotDetector } from './features/games/about/botDetector.js';
 import { init as initAiDisclosure } from './features/games/about/aiDisclosure.js';
+import { init as initThumbnailAiDisclosure } from './features/games/about/thumbnailAiDisclosure.js';
 import { init as initQuickPlay } from './features/games/quickplay.js';
 import { init as initHiddenBadges } from './features/games/hiddenBadges.js';
 import { init as initBadgeLayoutToggle } from './features/games/badgeLayoutToggle.js';
@@ -240,7 +239,6 @@ import { init as initProfileEditFeatures } from './core/profile/profileEdit.js';
 import './features/profile/profileBadges.js';
 import { init as initSocialLinks } from './features/profile/socialLinks.js';
 import { initProfileButton as initSendRobuxProfileButton } from './features/plus/sendRobux.js';
-import { initProfile as initProfileAppThemesOnProfiles } from './features/profile/appThemesOnProfiles.js';
 
 // Settings
 import { init as initSettingsPage } from './features/settings/index.js';
@@ -261,7 +259,10 @@ import { init as initHideAddFriendsButton } from './features/home/hideAddFriends
 import { init as initFriendsCarouselRedesign } from './features/home/friendsCarouselRedesign.js';
 import { init as initHomeGreeting } from './features/home/homeGreeting.js';
 import { init as initPinnedFriends } from './features/sitewide/pinnedFriends.js';
-import { loadIconFontsForStrictCsp } from './core/ui/iconFonts.js';
+import {
+    loadBuilderIcons,
+    loadIconFontsForStrictCsp,
+} from './core/ui/iconFonts.js';
 // create
 import { init as initCreateDownload } from './features/create.roblox.com/download.js';
 import { init as initOffSaleCreatePage } from './features/create.roblox.com/offSaleCreatePage.js';
@@ -365,7 +366,6 @@ const featureRoutes = [
             initThemeVariables,
             initReceiveRobuxNotificationCenter,
             initGameOutfits,
-            initSitewideAppThemesOnProfiles,
             initQuickPrivacyTogglesNav,
             initFriendsNav,
             initMessagesNav,
@@ -405,7 +405,6 @@ const featureRoutes = [
         features: [
             initBetterGraphs,
             initDependencies,
-            initItemSales,
             initPriceFloor,
             initCatalogBannerTest,
             initParentItem,
@@ -463,6 +462,7 @@ const featureRoutes = [
             initServerIdExtraction,
             initBotDetector,
             initAiDisclosure,
+            initThumbnailAiDisclosure,
             initServerList,
             initRegionPlayButton,
             initHidePlayInBrowser,
@@ -580,7 +580,6 @@ const featureRoutes = [
             initProfileCustomization,
             initSocialLinks,
             initSendRobuxProfileButton,
-            initProfileAppThemesOnProfiles,
         ],
     },
     {
@@ -867,20 +866,6 @@ async function initializePage() {
     };
 
     // preload stuff
-    const builderIconsReg = document.createElement('link');
-    builderIconsReg.rel = 'preload';
-    builderIconsReg.href =
-        'https://www.rovalra.com/static/fonts/BuilderIcons-Regular.woff2';
-    builderIconsReg.as = 'font';
-    builderIconsReg.type = 'font/woff2';
-    builderIconsReg.crossOrigin = 'anonymous';
-    const builderIconsFill = document.createElement('link');
-    builderIconsFill.rel = 'preload';
-    builderIconsFill.href =
-        'https://www.rovalra.com/static/fonts/BuilderIcons-Filled.woff2';
-    builderIconsFill.as = 'font';
-    builderIconsFill.type = 'font/woff2';
-    builderIconsFill.crossOrigin = 'anonymous';
     const rovalraIconsWOFF = document.createElement('link');
     rovalraIconsWOFF.rel = 'preload';
     rovalraIconsWOFF.href =
@@ -896,22 +881,12 @@ async function initializePage() {
     googleIcons.crossOrigin = 'anonymous';
 
     if (document.head) {
-        document.head.append(
-            googleIcons,
-            rovalraIconsWOFF,
-            builderIconsReg,
-            builderIconsFill,
-        );
+        document.head.append(googleIcons, rovalraIconsWOFF);
     } else {
         const docObserverForHead = new MutationObserver((_, obs) => {
             if (document.head) {
                 obs.disconnect();
-                document.head.append(
-                    googleIcons,
-                    rovalraIconsWOFF,
-                    builderIconsReg,
-                    builderIconsFill,
-                );
+                document.head.append(googleIcons, rovalraIconsWOFF);
             }
         }); //Verified
         docObserverForHead.observe(document.documentElement, {
@@ -919,6 +894,7 @@ async function initializePage() {
         });
     }
 
+    loadBuilderIcons();
     loadIconFontsForStrictCsp();
 
     if (document.body) {

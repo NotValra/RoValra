@@ -1,0 +1,63 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+
+      - name: Check versions match
+        run: |
+          node -e '
+            const m = require("./manifest.json").version, p = require("./package.json").version;
+            if (m !== p) { console.log(`::error file=manifest.json::manifest.json is ${m} but package.json is ${p}`); process.exit(1); }
+            console.log(`version ${m}`);
+          '
+
+      - name: Check locale files
+        run: |
+          node -e '
+            const fs = require("fs"), path = require("path");
+            const files = [
+              ...fs.readdirSync("_locales").map((l) => path.join("_locales", l, "messages.json")),
+              ...fs.readdirSync("public/Assets/locales").filter((f) => f.endsWith(".json")).map((f) => path.join("public/Assets/locales", f)),
+            ];
+            let bad = 0;
+            for (const f of files) {
+              try { JSON.parse(fs.readFileSync(f, "utf8").replace(/^﻿/, "")); }
+              catch (e) { console.log(`::error file=${f}::${e.message}`); bad++; }
+            }
+            console.log(`${files.length} locale files checked`);
+            process.exit(bad ? 1 : 0);
+          '
+
+      - run: npm run build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rovalra-chrome
+          path: dist
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rovalra-firefox
+          path: dist-firefox
+          retention-days: 14
