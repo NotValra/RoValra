@@ -296,6 +296,9 @@
         "gotIt": "Got It!",
         "agreement": "When using RoValra you agree to our privacy policy and terms of use"
     },
+    "favoritedDate": {
+        "tooltip": "Favorited {{date}}"
+    },
     "catalogDependencies": {
         "scan": "Scan Dependencies",
         "loading": "Loading Info ({{count}})...",
@@ -318,9 +321,6 @@
             "1y": "1 Year",
             "all": "All Time"
         }
-    },
-    "favoritedDate": {
-        "tooltip": "Favorited {{date}}"
     },
     "catalogItemSales": {
         "sales": "Sales",
