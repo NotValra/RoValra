@@ -354,3 +354,4 @@ If you want to see an example on how you use it look in [src/content/core/utils/
 - For svgs always add them in `assets.js` with a proper name so it can be reused. RoValra mostly uses Material Icons since they look the most like Robloxs, but feel free to use others if you think they match Robloxs svgs more.
 - Please keep the PRs simple, single feature focused avoid big over hauls or giant features.
 - If there is a script for stuff e.g buttons.js for button creation using Roblox's classes make sure you use that instead of creating them yourself.
+- **DO NOT HAMMER ROBLOX APIS** RoValra is really big and we DO NOT wanna cause issues with Roblox. Please verify your PR does not send more requests than needed. TL;DR Dont hammer APIs as we dont wanna cause extra work for people at Roblox.
