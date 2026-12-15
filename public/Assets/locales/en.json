@@ -1932,6 +1932,9 @@
             "all": "No events found."
         }
     },
+    "badgesTab": {
+        "title": "Badges"
+    },
     "badgeSort": {
         "label": "Sort badges",
         "seeMore": "See More",
@@ -2760,9 +2763,6 @@
         "baseplate": "Baseplate",
         "rotatePreview": "Rotate preview",
         "itemOnly": "Show item only"
-    },
-    "badgesTab": {
-        "title": "Badges"
     },
     "freeBadgeQuota": {
         "label": "Free Badges",
