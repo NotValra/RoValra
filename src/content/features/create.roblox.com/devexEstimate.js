@@ -56,6 +56,7 @@ let hoveringRobuxChart = false;
 let pageQuery = null;
 // Last query for a preset range (not Custom), used to rebuild other presets.
 let presetQuery = null;
+let featureEnabled = false;
 let renderId = 0;
 
 function getPage() {
@@ -1016,6 +1017,7 @@ function addInfoTooltip(trigger, text) {
 function createCard(page) {
     const card = document.createElement('div');
     card.className = `${CARD_CLASS} relative clip radius-[var(--size-300)] stroke-standard stroke-default`;
+    card.dataset.metric = page.metric;
 
     const header = document.createElement('div');
     header.className =
@@ -1098,7 +1100,40 @@ function addTooltipEstimate(element) {
     element.after(estimate);
 }
 
+// Creator Hub switches sections without reloading, so the card is rebuilt
+// whenever the section changes and kept above the section's first chart.
+function placeCard() {
+    const page = getPage();
+    const existing = document.querySelector(`.${CARD_CLASS}`);
+    if (!featureEnabled || !page || !getPageUniverseId()) {
+        existing?.remove();
+        tooltipRate = null;
+        return;
+    }
+
+    const anchor = document
+        .querySelector('.highcharts-container')
+        ?.closest('.stroke-standard');
+    if (existing && existing.dataset.metric !== page.metric) {
+        existing.remove();
+        tooltipRate = null;
+    } else if (existing) {
+        if (anchor && existing.nextElementSibling !== anchor) {
+            anchor.before(existing);
+        }
+        return;
+    }
+    anchor?.before(createCard(page));
+}
+
 if (location.hostname === 'create.roblox.com') {
+    let lastPath = location.pathname;
+    setInterval(() => {
+        if (location.pathname === lastPath) return;
+        lastPath = location.pathname;
+        placeCard();
+    }, RANGE_WATCH_MS);
+
     document.addEventListener('pointerover', (event) => {
         const chart = event.target.closest?.('.highcharts-container');
         if (!chart) return;
@@ -1143,14 +1178,13 @@ export async function init() {
     tooltipRate = null;
 
     if (location.hostname !== 'create.roblox.com') return;
-    const page = getPage();
-    if (!page || !getPageUniverseId()) return;
-    if (!(await isEnabled())) return;
+    featureEnabled = await isEnabled();
+    if (!featureEnabled) return;
 
-    anchorRequest = observeElement('.highcharts-container', (chart) => {
-        if (document.querySelector(`.${CARD_CLASS}`)) return;
-        chart.closest('.stroke-standard')?.before(createCard(page));
+    anchorRequest = observeElement('.highcharts-container', placeCard, {
+        multiple: true,
     });
+    placeCard();
 
     tooltipRequest = observeElement(
         '.highcharts-tooltip-box span',
