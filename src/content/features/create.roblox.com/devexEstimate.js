@@ -41,6 +41,8 @@ const MAX_POLLS = 20;
 const QUERY_FALLBACK_DELAY_MS = 3000;
 const QUERY_STORAGE_PREFIX = 'rovalra-devex-query';
 const QUERY_MAX_AGE_MS = 6 * 60 * 60 * 1000;
+const RANGE_WATCH_MS = 400;
+const DEFAULT_RANGE_DAYS = 28;
 const ELIGIBLE_COUNTRY = 'US';
 const ELIGIBLE_AGE_GROUPS = ['Age18AndOverToUnder21', 'Age21OrOver'];
 const ELIGIBLE_SOURCES = ['GamePass', 'DevProduct', 'Subscription'];
@@ -83,39 +85,90 @@ function saveQuery(detail) {
     }
 }
 
+function hasCurrentQuery(page, universeId) {
+    return (
+        pageQuery?.query?.metric === page.metric &&
+        String(pageQuery.universeId) === universeId &&
+        pageQuery.search === location.search
+    );
+}
+
+function getSavedQuery(universeId, metric) {
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem(getQueryStorageKey(universeId, metric)),
+        );
+        return saved?.query &&
+            saved.search === location.search &&
+            Date.now() - saved.savedAt < QUERY_MAX_AGE_MS
+            ? saved.query
+            : null;
+    } catch {
+        return null;
+    }
+}
+
+// Builds the query for the newly selected range from the last one the page
+// made, keeping its filters and end date.
+function getShiftedQuery(page, universeId) {
+    const rangeDays = getRangeDays();
+    if (
+        !rangeDays ||
+        pageQuery?.query?.metric !== page.metric ||
+        String(pageQuery.universeId) !== universeId
+    ) {
+        return null;
+    }
+    const end = new Date(pageQuery.query.endTime);
+    return {
+        ...pageQuery.query,
+        startTime: new Date(end - (rangeDays - 1) * DAY_MS).toISOString(),
+    };
+}
+
+// Creator Hub can reuse cached data and skip the request we listen for, so
+// when no fresh query arrives the estimate asks for the data itself.
 async function loadFallbackQuery(stats) {
     const page = getPage();
     const universeId = getPageUniverseId();
-    if (!page || !universeId) return;
-    if (
-        pageQuery?.query?.metric === page.metric &&
-        String(pageQuery.universeId) === universeId
-    ) {
-        return;
-    }
+    if (!page || !universeId || hasCurrentQuery(page, universeId)) return;
 
-    let saved = null;
-    try {
-        saved = JSON.parse(
-            localStorage.getItem(getQueryStorageKey(universeId, page.metric)),
-        );
-    } catch {
-        return;
-    }
-    if (
-        !saved?.query ||
-        saved.search !== location.search ||
-        !(Date.now() - saved.savedAt < QUERY_MAX_AGE_MS)
-    ) {
-        return;
-    }
+    const search = location.search;
+    const query =
+        getSavedQuery(universeId, page.metric) ||
+        getShiftedQuery(page, universeId);
+    if (!query) return;
 
-    const values = await queryRevenue(universeId, saved.query).catch(
-        () => null,
-    );
-    if (!values || pageQuery?.query?.metric === page.metric) return;
-    pageQuery = { universeId, query: saved.query, values };
+    const values = await queryRevenue(universeId, query).catch(() => null);
+    if (!values || search !== location.search) return;
+    if (hasCurrentQuery(page, universeId)) return;
+    pageQuery = { universeId, query, values, search, receivedAt: Date.now() };
     if (stats.isConnected) renderEstimate(stats);
+}
+
+function watchRange(stats) {
+    let lastSearch = location.search;
+    let fallbackTimer = null;
+    const timer = setInterval(() => {
+        if (!stats.isConnected) {
+            clearInterval(timer);
+            clearTimeout(fallbackTimer);
+            return;
+        }
+        if (location.search === lastSearch) return;
+        lastSearch = location.search;
+
+        // The page may have fetched the new range just before the URL changed.
+        if (pageQuery && Date.now() - pageQuery.receivedAt < 1000) {
+            pageQuery.search = location.search;
+        }
+        renderEstimate(stats);
+        clearTimeout(fallbackTimer);
+        fallbackTimer = setTimeout(
+            () => loadFallbackQuery(stats),
+            QUERY_FALLBACK_DELAY_MS,
+        );
+    }, RANGE_WATCH_MS);
 }
 
 async function queryRevenue(universeId, query) {
@@ -157,12 +210,29 @@ function sumRevenue(values, since = null) {
     );
 }
 
+// Days in the selected range, read from the URL. Pages don't always ask for
+// the previous period too, so the query length alone can't be trusted.
+function getRangeDays() {
+    const rangeType = new URLSearchParams(location.search).get('rangeType');
+    if (!rangeType) return DEFAULT_RANGE_DAYS;
+    if (rangeType === 'Custom' || /month|year/i.test(rangeType)) return null;
+    const count = Number(rangeType.match(/\d+/)?.[0]);
+    if (!count) return null;
+    return /week/i.test(rangeType) ? count * 7 : count;
+}
+
 function getSelectedPeriodStart(query) {
     const rangeType = new URLSearchParams(location.search).get('rangeType');
     if (rangeType === 'Custom') return new Date(query.startTime);
 
     const end = new Date(query.endTime);
-    const days = Math.round((end - new Date(query.startTime)) / DAY_MS) + 1;
+    const start = new Date(query.startTime);
+    const rangeDays = getRangeDays();
+    if (rangeDays) {
+        const periodStart = new Date(end - (rangeDays - 1) * DAY_MS);
+        return periodStart > start ? periodStart : start;
+    }
+    const days = Math.round((end - start) / DAY_MS) + 1;
     return new Date(end - (Math.floor(days / 2) - 1) * DAY_MS);
 }
 
@@ -542,11 +612,7 @@ async function renderEstimate(stats) {
 
     const page = getPage();
     const universeId = getPageUniverseId();
-    if (
-        !page ||
-        pageQuery?.query?.metric !== page.metric ||
-        String(pageQuery.universeId) !== universeId
-    ) {
+    if (!page || !hasCurrentQuery(page, universeId)) {
         stats.replaceChildren(createStatusText(ts('devexEstimate.loading')));
         return;
     }
@@ -969,6 +1035,7 @@ function createCard(page) {
     card.append(header, body);
     renderEstimate(stats);
     setTimeout(() => loadFallbackQuery(stats), QUERY_FALLBACK_DELAY_MS);
+    watchRange(stats);
     return card;
 }
 
@@ -1012,7 +1079,11 @@ if (location.hostname === 'create.roblox.com') {
         ) {
             return;
         }
-        pageQuery = event.detail;
+        pageQuery = {
+            ...event.detail,
+            search: location.search,
+            receivedAt: Date.now(),
+        };
         saveQuery(event.detail);
 
         const stats = document.querySelector(`.${CARD_CLASS}-stats`);
