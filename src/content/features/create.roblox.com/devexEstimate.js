@@ -113,6 +113,20 @@ function getSavedQuery(universeId, metric) {
 // Builds the query for the newly selected range from the last one the page
 // made, keeping its filters and end date.
 function getShiftedQuery(page, universeId) {
+    const custom = getCustomRange();
+    const base = [presetQuery, pageQuery].find(
+        (candidate) =>
+            candidate?.query?.metric === page.metric &&
+            String(candidate.universeId) === universeId,
+    );
+    if (custom && base) {
+        return {
+            ...base.query,
+            startTime: custom.start.toISOString(),
+            endTime: custom.end.toISOString(),
+        };
+    }
+
     const rangeDays = getRangeDays();
     if (
         !rangeDays ||
@@ -224,13 +238,28 @@ function getRangeDays() {
     return /week/i.test(rangeType) ? count * 7 : count;
 }
 
+// A Custom range keeps its dates in the URL as minTime and maxTime (ms).
+function getCustomRange() {
+    const params = new URLSearchParams(location.search);
+    if (params.get('rangeType') !== 'Custom') return null;
+    const start = new Date(Number(params.get('minTime')));
+    const end = new Date(Number(params.get('maxTime')));
+    if (!params.get('minTime') || !params.get('maxTime')) return null;
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+        return null;
+    }
+    return start <= end ? { start, end } : null;
+}
+
 function isPresetRange() {
     return new URLSearchParams(location.search).get('rangeType') !== 'Custom';
 }
 
 function getSelectedPeriodStart(query) {
     const rangeType = new URLSearchParams(location.search).get('rangeType');
-    if (rangeType === 'Custom') return new Date(query.startTime);
+    if (rangeType === 'Custom') {
+        return getCustomRange()?.start || new Date(query.startTime);
+    }
 
     const end = new Date(query.endTime);
     const start = new Date(query.startTime);
@@ -345,7 +374,7 @@ async function getEstimate({ universeId, query, values }, page) {
 
     return {
         periodStart,
-        periodEnd: new Date(query.endTime),
+        periodEnd: getCustomRange()?.end || new Date(query.endTime),
         spentRobux,
         rewardsRobux,
         adsRobux,
