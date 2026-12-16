@@ -560,6 +560,11 @@ function renderStats(
         );
     }
 
+    // The extra pills can make the row wider than the profile column, so
+    // let it wrap instead of running under the buttons on the right.
+    container.style.flexWrap = 'wrap';
+    container.style.minWidth = '0';
+    container.style.maxWidth = '100%';
     container.append(...pills);
 
     return true;
