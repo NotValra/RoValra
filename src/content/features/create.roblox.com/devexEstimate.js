@@ -27,7 +27,7 @@ const PAGES = [
         tooltip: 'devexEstimate.rewardsTooltip',
     },
     {
-        path: /\/monetization\/ads\/?$/,
+        path: /\/monetization\/immersive-ads\/?$/,
         metric: 'AdsPublisherReportingTotalRevenueRobux',
         splitEligible: false,
         isAds: true,
@@ -38,6 +38,9 @@ const CARD_CLASS = 'rovalra-devex-estimate';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const POLL_DELAY_MS = 1000;
 const MAX_POLLS = 20;
+const QUERY_FALLBACK_DELAY_MS = 3000;
+const QUERY_STORAGE_PREFIX = 'rovalra-devex-query';
+const QUERY_MAX_AGE_MS = 6 * 60 * 60 * 1000;
 const ELIGIBLE_COUNTRY = 'US';
 const ELIGIBLE_AGE_GROUPS = ['Age18AndOverToUnder21', 'Age21OrOver'];
 const ELIGIBLE_SOURCES = ['GamePass', 'DevProduct', 'Subscription'];
@@ -57,6 +60,62 @@ function getPage() {
 
 function getPageUniverseId() {
     return getPage() ? getCreatorHubUniverseIdFromUrl() : null;
+}
+
+function getQueryStorageKey(universeId, metric) {
+    return `${QUERY_STORAGE_PREFIX}:${universeId}:${metric}`;
+}
+
+// Creator Hub can reuse cached data on reload and skip the request we listen
+// for, so the last query seen for this page and range is saved and replayed.
+function saveQuery(detail) {
+    try {
+        localStorage.setItem(
+            getQueryStorageKey(detail.universeId, detail.query.metric),
+            JSON.stringify({
+                search: location.search,
+                query: detail.query,
+                savedAt: Date.now(),
+            }),
+        );
+    } catch {
+        // Storage can be unavailable; the live request still works.
+    }
+}
+
+async function loadFallbackQuery(stats) {
+    const page = getPage();
+    const universeId = getPageUniverseId();
+    if (!page || !universeId) return;
+    if (
+        pageQuery?.query?.metric === page.metric &&
+        String(pageQuery.universeId) === universeId
+    ) {
+        return;
+    }
+
+    let saved = null;
+    try {
+        saved = JSON.parse(
+            localStorage.getItem(getQueryStorageKey(universeId, page.metric)),
+        );
+    } catch {
+        return;
+    }
+    if (
+        !saved?.query ||
+        saved.search !== location.search ||
+        !(Date.now() - saved.savedAt < QUERY_MAX_AGE_MS)
+    ) {
+        return;
+    }
+
+    const values = await queryRevenue(universeId, saved.query).catch(
+        () => null,
+    );
+    if (!values || pageQuery?.query?.metric === page.metric) return;
+    pageQuery = { universeId, query: saved.query, values };
+    if (stats.isConnected) renderEstimate(stats);
 }
 
 async function queryRevenue(universeId, query) {
@@ -909,6 +968,7 @@ function createCard(page) {
     body.append(stats);
     card.append(header, body);
     renderEstimate(stats);
+    setTimeout(() => loadFallbackQuery(stats), QUERY_FALLBACK_DELAY_MS);
     return card;
 }
 
@@ -953,6 +1013,7 @@ if (location.hostname === 'create.roblox.com') {
             return;
         }
         pageQuery = event.detail;
+        saveQuery(event.detail);
 
         const stats = document.querySelector(`.${CARD_CLASS}-stats`);
         if (stats) renderEstimate(stats);
