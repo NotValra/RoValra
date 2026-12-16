@@ -511,6 +511,7 @@ function renderStats(
             existingStats.has(stat),
         )
     ) {
+        fitRowToFreeSpace(container);
         return true;
     }
 
@@ -560,14 +561,56 @@ function renderStats(
         );
     }
 
-    // The extra pills can make the row wider than the profile column, so
-    // let it wrap instead of running under the buttons on the right.
-    container.style.flexWrap = 'wrap';
-    container.style.minWidth = '0';
-    container.style.maxWidth = '100%';
     container.append(...pills);
+    fitRowToFreeSpace(container);
 
     return true;
+}
+
+// The profile's action column (Join, Add Friend, ...) is drawn over the right
+// side of the header, so the stats row is limited to the space left of it and
+// allowed to wrap.
+function fitRowToFreeSpace(container) {
+    const overlay =
+        container.closest('.profile-header-overlay') ||
+        container.closest('.user-profile-header')?.parentElement;
+    if (!overlay) return;
+
+    container.style.flexWrap = 'wrap';
+    container.style.maxWidth = '';
+
+    const row = container.getBoundingClientRect();
+    let freeRight = Infinity;
+
+    overlay.querySelectorAll('button').forEach((button) => {
+        if (container.contains(button)) return;
+        const rect = button.getBoundingClientRect();
+        if (!rect.width || rect.left <= row.left + row.width * 0.4) return;
+        // Only buttons near the row, not the avatar buttons at the top.
+        if (rect.bottom < row.top - 150 || rect.top > row.bottom + 150) {
+            return;
+        }
+        freeRight = Math.min(freeRight, rect.left);
+    });
+
+    if (Number.isFinite(freeRight) && freeRight < row.right) {
+        container.style.maxWidth = `${Math.max(
+            0,
+            freeRight - row.left - 16,
+        )}px`;
+    }
+}
+
+let resizeListenerAdded = false;
+
+function fitAllRows() {
+    document
+        .querySelectorAll(`.${STAT_CLASS}`)
+        .forEach((pill) => {
+            if (pill.parentElement) {
+                fitRowToFreeSpace(pill.parentElement);
+            }
+        });
 }
 
 function scheduleRender(
@@ -618,6 +661,11 @@ async function attachHeader(
     }
 
     headerChildrenObserver?.disconnect();
+
+    if (!resizeListenerAdded) {
+        resizeListenerAdded = true;
+        window.addEventListener('resize', fitAllRows);
+    }
 
     headerChildrenObserver =
         observeChildren(header, () => {
