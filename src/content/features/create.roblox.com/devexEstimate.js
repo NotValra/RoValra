@@ -156,20 +156,36 @@ async function getRewardsRobux(universeId, query, periodStart) {
     return sumRevenue(values);
 }
 
+// Robux earned from ads shown in the experience (Ads page of the Creator Hub).
+// They are not part of DailyRevenue, so they are added on top like rewards.
+async function getAdsRobux(universeId, query, periodStart) {
+    const values = await queryRevenue(universeId, {
+        metric: 'AdsPublisherReportingTotalRevenueRobux',
+        breakdown: [],
+        granularity: query.granularity,
+        startTime: periodStart.toISOString(),
+        endTime: query.endTime,
+    });
+    return sumRevenue(values);
+}
+
 async function getEstimate({ universeId, query, values }, page) {
     const periodStart = getSelectedPeriodStart(query);
     const pageRobux = sumRevenue(values, periodStart);
     const spentRobux = page.splitEligible ? pageRobux : 0;
 
-    const [eligibleByAge, rewardsRobux] = await Promise.all([
+    const [eligibleByAge, rewardsRobux, adsRobux] = await Promise.all([
         page.splitEligible
             ? getEligibleRobux(universeId, query, periodStart)
             : {},
         page.splitEligible
             ? getRewardsRobux(universeId, query, periodStart).catch(() => 0)
             : pageRobux,
+        page.splitEligible
+            ? getAdsRobux(universeId, query, periodStart).catch(() => 0)
+            : 0,
     ]);
-    const totalRobux = spentRobux + rewardsRobux;
+    const totalRobux = spentRobux + rewardsRobux + adsRobux;
     const { standardRate, premiumRate } = await getDevexRates();
 
     const eligibleRobux = Object.values(eligibleByAge).reduce(
@@ -185,6 +201,7 @@ async function getEstimate({ universeId, query, values }, page) {
         periodEnd: new Date(query.endTime),
         spentRobux,
         rewardsRobux,
+        adsRobux,
         totalRobux,
         eligibleByAge,
         premiumRobux,
@@ -192,7 +209,7 @@ async function getEstimate({ universeId, query, values }, page) {
         standardRate,
         premiumRate,
         chartRateUsd: spentRobux ? spentUsd / spentRobux : standardRate,
-        revenueUsd: spentUsd + rewardsRobux * standardRate,
+        revenueUsd: spentUsd + (rewardsRobux + adsRobux) * standardRate,
     };
 }
 
@@ -524,6 +541,12 @@ async function renderEstimate(stats) {
                         formatRobux(estimate.rewardsRobux),
                         true,
                     ),
+                estimate.adsRobux > 0 &&
+                    createStat(
+                        ts('devexEstimate.adsRobux'),
+                        formatRobux(estimate.adsRobux),
+                        true,
+                    ),
             ].filter(Boolean),
         );
 
@@ -574,6 +597,18 @@ async function renderEstimate(stats) {
                 toCurrency(estimate.rewardsRobux * estimate.standardRate),
             ),
         });
+        if (estimate.adsRobux > 0) {
+            rows.push({
+                icon: 'megaphone',
+                label: ts('devexEstimate.adsRobux'),
+                source: bd('adsSource'),
+                robux: formatRobux(estimate.adsRobux),
+                rate: formatRate(estimate.standardRate),
+                amount: format(
+                    toCurrency(estimate.adsRobux * estimate.standardRate),
+                ),
+            });
+        }
         rows.push({
             icon: 'robux',
             label: ts('devexEstimate.earnings'),
@@ -675,6 +710,12 @@ async function renderEstimate(stats) {
                     ],
                 },
             );
+            if (estimate.adsRobux > 0) {
+                details.push({
+                    icon: 'megaphone',
+                    text: bd('details.ads'),
+                });
+            }
         } else {
             details.push({
                 icon: 'trophy',

@@ -228,7 +228,7 @@
     },
     "devexEstimate": {
         "title": "Estimated DevEx earnings",
-        "tooltip": "Estimated DevEx earnings for the selected period, creator rewards included. Passes, developer products and subscriptions bought by US players aged 18+ earn a higher rate.",
+        "tooltip": "Estimated DevEx earnings for the selected period, creator rewards and ad earnings included. Passes, developer products and subscriptions bought by US players aged 18+ earn a higher rate.",
         "rewardsTooltip": "Estimated DevEx earnings for the selected period, at the standard DevEx rate.",
         "loading": "Loading...",
         "loadFailed": "Couldn't load the DevEx estimate.",
@@ -242,6 +242,7 @@
         "eligibleRobux": "US 18+ Robux",
         "standardRobux": "Other Robux",
         "rewardsRobux": "Creator rewards",
+        "adsRobux": "Ads",
         "details": {
             "show": "How it's calculated",
             "hide": "Hide how it's calculated"
@@ -252,6 +253,7 @@
             "details": {
                 "eligible": "{{young}} Robux came from US players aged 18-20 and {{adult}} from players 21 and over, {{percent}} of what players spent. Avatar item commissions don't count.",
                 "rewards": "Roblox's US 18+ rate only covers purchases players make, so creator rewards use the standard rate.",
+                "ads": "Ad earnings come from the Ads page and aren't player purchases either, so they also use the standard rate.",
                 "rates": "DevEx pays {{premium}} per Robux for US 18+ purchases and {{standard}} for the rest, depending on how much you cash out.",
                 "exchange": "Today's rate is 1 USD = {{rate}} {{currency}}.",
                 "tax": "Roblox sets your US tax withholding from your tax form.",
@@ -277,6 +279,7 @@
             "eligibleSource": "Passes, products and subscriptions bought by US players aged 18+",
             "otherSource": "Everything else players spent",
             "rewardsSource": "Paid by Roblox at the standard rate",
+            "adsSource": "Earned from ads shown in your experience",
             "tax": "US tax withholding",
             "taxSource": "From your Taxes page",
             "fee": "{{method}} fee",
