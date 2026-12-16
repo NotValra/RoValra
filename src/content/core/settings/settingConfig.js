@@ -721,6 +721,16 @@ export const SETTINGS_CONFIG = {
                 type: 'checkbox',
                 default: true,
             },
+            exactVisitsEnabled: {
+                label: 'Exact Visit Count',
+                description: [
+                    'Shows the exact number of visits when hovering over the shortened visit count on experience pages.',
+                    'Click the visit count to switch between the shortened and the exact number. Your choice is remembered.',
+                ],
+                type: 'checkbox',
+                default: true,
+                storageKey: ['rovalra_visits_format_preference'],
+            },
             updateHistoryEnabled: {
                 usesRovalraApi: true,
                 label: 'Update History',
