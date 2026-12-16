@@ -26,6 +26,13 @@ const PAGES = [
         splitEligible: false,
         tooltip: 'devexEstimate.rewardsTooltip',
     },
+    {
+        path: /\/monetization\/ads\/?$/,
+        metric: 'AdsPublisherReportingTotalRevenueRobux',
+        splitEligible: false,
+        isAds: true,
+        tooltip: 'devexEstimate.adsTooltip',
+    },
 ];
 const CARD_CLASS = 'rovalra-devex-estimate';
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -180,10 +187,14 @@ async function getEstimate({ universeId, query, values }, page) {
             : {},
         page.splitEligible
             ? getRewardsRobux(universeId, query, periodStart).catch(() => 0)
-            : pageRobux,
+            : page.isAds
+              ? 0
+              : pageRobux,
         page.splitEligible
             ? getAdsRobux(universeId, query, periodStart).catch(() => 0)
-            : 0,
+            : page.isAds
+              ? pageRobux
+              : 0,
     ]);
     const totalRobux = spentRobux + rewardsRobux + adsRobux;
     const { standardRate, premiumRate } = await getDevexRates();
@@ -587,16 +598,18 @@ async function renderEstimate(stats) {
                   },
               ]
             : [];
-        rows.push({
-            icon: 'trophy',
-            label: bd('robux'),
-            source: bd('rewardsSource'),
-            robux: formatRobux(estimate.rewardsRobux),
-            rate: formatRate(estimate.standardRate),
-            amount: format(
-                toCurrency(estimate.rewardsRobux * estimate.standardRate),
-            ),
-        });
+        if (!page.isAds) {
+            rows.push({
+                icon: 'trophy',
+                label: bd('robux'),
+                source: bd('rewardsSource'),
+                robux: formatRobux(estimate.rewardsRobux),
+                rate: formatRate(estimate.standardRate),
+                amount: format(
+                    toCurrency(estimate.rewardsRobux * estimate.standardRate),
+                ),
+            });
+        }
         if (estimate.adsRobux > 0) {
             rows.push({
                 icon: 'megaphone',
@@ -716,6 +729,11 @@ async function renderEstimate(stats) {
                     text: bd('details.ads'),
                 });
             }
+        } else if (page.isAds) {
+            details.push({
+                icon: 'megaphone',
+                text: bd('details.adsPage'),
+            });
         } else {
             details.push({
                 icon: 'trophy',
