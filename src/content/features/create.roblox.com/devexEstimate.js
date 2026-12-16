@@ -24,6 +24,8 @@ const PAGES = [
         path: /\/monetization\/creator-rewards\/?$/,
         metric: 'PayoutRobuxV2',
         splitEligible: false,
+        // Creator Rewards opens on the last 90 days instead of 28.
+        defaultRangeDays: 90,
         tooltip: 'devexEstimate.rewardsTooltip',
     },
     {
@@ -296,7 +298,7 @@ function sumRevenue(values, since = null) {
 // the previous period too, so the query length alone can't be trusted.
 function getRangeDays() {
     const rangeType = new URLSearchParams(location.search).get('rangeType');
-    if (!rangeType) return DEFAULT_RANGE_DAYS;
+    if (!rangeType) return getPage()?.defaultRangeDays || DEFAULT_RANGE_DAYS;
     if (rangeType === 'Custom' || /month|year/i.test(rangeType)) return null;
     const count = Number(rangeType.match(/\d+/)?.[0]);
     if (!count) return null;
