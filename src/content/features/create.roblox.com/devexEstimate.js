@@ -54,6 +54,8 @@ let tooltipRequest = null;
 let tooltipRate = null;
 let hoveringRobuxChart = false;
 let pageQuery = null;
+// Last query for a preset range (not Custom), used to rebuild other presets.
+let presetQuery = null;
 let renderId = 0;
 
 function getPage() {
@@ -114,14 +116,14 @@ function getShiftedQuery(page, universeId) {
     const rangeDays = getRangeDays();
     if (
         !rangeDays ||
-        pageQuery?.query?.metric !== page.metric ||
-        String(pageQuery.universeId) !== universeId
+        presetQuery?.query?.metric !== page.metric ||
+        String(presetQuery.universeId) !== universeId
     ) {
         return null;
     }
-    const end = new Date(pageQuery.query.endTime);
+    const end = new Date(presetQuery.query.endTime);
     return {
-        ...pageQuery.query,
+        ...presetQuery.query,
         startTime: new Date(end - (rangeDays - 1) * DAY_MS).toISOString(),
     };
 }
@@ -143,6 +145,7 @@ async function loadFallbackQuery(stats) {
     if (!values || search !== location.search) return;
     if (hasCurrentQuery(page, universeId)) return;
     pageQuery = { universeId, query, values, search, receivedAt: Date.now() };
+    if (isPresetRange()) presetQuery = pageQuery;
     if (stats.isConnected) renderEstimate(stats);
 }
 
@@ -219,6 +222,10 @@ function getRangeDays() {
     const count = Number(rangeType.match(/\d+/)?.[0]);
     if (!count) return null;
     return /week/i.test(rangeType) ? count * 7 : count;
+}
+
+function isPresetRange() {
+    return new URLSearchParams(location.search).get('rangeType') !== 'Custom';
 }
 
 function getSelectedPeriodStart(query) {
@@ -671,7 +678,7 @@ async function renderEstimate(stats) {
                         formatRobux(estimate.regularRobux),
                         true,
                     ),
-                page.splitEligible &&
+                !page.isAds &&
                     createStat(
                         ts('devexEstimate.rewardsRobux'),
                         formatRobux(estimate.rewardsRobux),
@@ -1085,6 +1092,7 @@ if (location.hostname === 'create.roblox.com') {
             receivedAt: Date.now(),
         };
         saveQuery(event.detail);
+        if (isPresetRange()) presetQuery = pageQuery;
 
         const stats = document.querySelector(`.${CARD_CLASS}-stats`);
         if (stats) renderEstimate(stats);
