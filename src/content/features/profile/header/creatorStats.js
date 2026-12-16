@@ -110,8 +110,11 @@ function findSocialStatsContainer(header, userId) {
     return null;
 }
 
-async function getCreatedUniverseIds(userId) {
-    const universeIds = new Set();
+// Collects public universe ids from a paged games endpoint.
+async function addUniverseIds(
+    universeIds,
+    endpointBase,
+) {
     const seenCursors = new Set();
 
     let cursor = '';
@@ -130,7 +133,7 @@ async function getCreatedUniverseIds(userId) {
         const data = await callRobloxApiJson({
             subdomain: 'games',
             endpoint:
-                `/v2/users/${userId}/games?${params.toString()}`,
+                `${endpointBase}?${params.toString()}`,
             method: 'GET',
         });
 
@@ -164,13 +167,46 @@ async function getCreatedUniverseIds(userId) {
         seenCursors.add(nextCursor);
         cursor = nextCursor;
     }
+}
+
+// Public experiences made by the user and by the communities they own.
+async function getCreatedUniverseIds(
+    userId,
+    ownedGroupIds,
+) {
+    const universeIds = new Set();
+
+    await addUniverseIds(
+        universeIds,
+        `/v2/users/${userId}/games`,
+    );
+
+    for (const groupId of ownedGroupIds) {
+        try {
+            await addUniverseIds(
+                universeIds,
+                `/v2/groups/${groupId}/gamesV2`,
+            );
+        } catch (error) {
+            console.warn(
+                `RoValra: Failed to load experiences for community ${groupId}`,
+                error,
+            );
+        }
+    }
 
     return Array.from(universeIds);
 }
 
-async function getCombinedGameStats(userId) {
+async function getCombinedGameStats(
+    userId,
+    ownedGroupIds,
+) {
     const universeIds =
-        await getCreatedUniverseIds(userId);
+        await getCreatedUniverseIds(
+            userId,
+            ownedGroupIds,
+        );
 
     if (!universeIds.length) {
         return {
@@ -282,20 +318,9 @@ async function getCommunityMemberCount(membership) {
     }
 }
 
-async function getOwnedCommunityStats(userId) {
-    const memberships =
-        await getUserCommunityMemberships(
-            userId,
-        );
-
-    const ownedMemberships = memberships.filter(
-        (membership) =>
-            isOwnedMembership(
-                membership,
-                userId,
-            ),
-    );
-
+async function getOwnedCommunityStats(
+    ownedMemberships,
+) {
     if (!ownedMemberships.length) {
         return {
             hasOwnedCommunities: false,
@@ -331,11 +356,54 @@ async function getOwnedCommunityStats(userId) {
     };
 }
 
+function getGroupId(membership) {
+    const groupId = Number(
+        membership?.group?.id,
+    );
+
+    return Number.isSafeInteger(groupId) &&
+        groupId > 0
+        ? groupId
+        : null;
+}
+
 async function loadCreatorStats(userId) {
+    const membershipResult =
+        await getUserCommunityMemberships(
+            userId,
+        ).then(
+            (memberships) => ({
+                memberships,
+            }),
+            (error) => ({ error }),
+        );
+
+    const ownedMemberships = (
+        membershipResult.memberships || []
+    ).filter((membership) =>
+        isOwnedMembership(
+            membership,
+            userId,
+        ),
+    );
+
+    const ownedGroupIds = ownedMemberships
+        .map(getGroupId)
+        .filter(Boolean);
+
     const [gameResult, communityResult] =
         await Promise.allSettled([
-            getCombinedGameStats(userId),
-            getOwnedCommunityStats(userId),
+            getCombinedGameStats(
+                userId,
+                ownedGroupIds,
+            ),
+            membershipResult.error
+                ? Promise.reject(
+                      membershipResult.error,
+                  )
+                : getOwnedCommunityStats(
+                      ownedMemberships,
+                  ),
         ]);
 
     if (gameResult.status === 'rejected') {
