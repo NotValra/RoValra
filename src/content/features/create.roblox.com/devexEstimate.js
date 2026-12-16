@@ -38,7 +38,9 @@ const CARD_CLASS = 'rovalra-devex-estimate';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const POLL_DELAY_MS = 1000;
 const MAX_POLLS = 20;
-const QUERY_FALLBACK_DELAY_MS = 3000;
+const QUERY_FALLBACK_DELAY_MS = 2000;
+// Extra days asked for when building a query, since some metrics lag behind.
+const QUERY_LAG_BUFFER_DAYS = 7;
 const QUERY_STORAGE_PREFIX = 'rovalra-devex-query';
 const QUERY_MAX_AGE_MS = 6 * 60 * 60 * 1000;
 const RANGE_WATCH_MS = 400;
@@ -143,6 +145,58 @@ function getShiftedQuery(page, universeId) {
     };
 }
 
+// Builds a query from the URL alone, for when the page hasn't asked for the
+// data yet (charts lower on the page only load once scrolled into view).
+function buildQuery(page) {
+    const custom = getCustomRange();
+    if (custom) {
+        return {
+            metric: page.metric,
+            granularity: 'METRIC_GRANULARITY_ONE_DAY',
+            startTime: custom.start.toISOString(),
+            endTime: custom.end.toISOString(),
+        };
+    }
+    const rangeDays = getRangeDays();
+    if (!rangeDays) return null;
+    const today = new Date();
+    const end = Date.UTC(
+        today.getUTCFullYear(),
+        today.getUTCMonth(),
+        today.getUTCDate(),
+    );
+    return {
+        metric: page.metric,
+        granularity: 'METRIC_GRANULARITY_ONE_DAY',
+        startTime: new Date(
+            end - (rangeDays + QUERY_LAG_BUFFER_DAYS) * DAY_MS,
+        ).toISOString(),
+        endTime: new Date(end).toISOString(),
+        endsAtLatestData: true,
+    };
+}
+
+// The page ends its range on the latest day with data, so a built query is
+// moved to end there too.
+function withoutLatestFlag(query) {
+    const rest = { ...query };
+    delete rest.endsAtLatestData;
+    return rest;
+}
+
+function endAtLatestData(query, values) {
+    if (!query.endsAtLatestData) return query;
+    const rest = withoutLatestFlag(query);
+    const latest = Math.max(
+        ...values.flatMap((value) =>
+            value.dataPoints.map((point) => new Date(point.time).getTime()),
+        ),
+    );
+    return Number.isFinite(latest)
+        ? { ...rest, endTime: new Date(latest).toISOString() }
+        : rest;
+}
+
 // Creator Hub can reuse cached data and skip the request we listen for, so
 // when no fresh query arrives the estimate asks for the data itself.
 async function loadFallbackQuery(stats) {
@@ -153,13 +207,23 @@ async function loadFallbackQuery(stats) {
     const search = location.search;
     const query =
         getSavedQuery(universeId, page.metric) ||
-        getShiftedQuery(page, universeId);
+        getShiftedQuery(page, universeId) ||
+        buildQuery(page);
     if (!query) return;
 
-    const values = await queryRevenue(universeId, query).catch(() => null);
+    const values = await queryRevenue(
+        universeId,
+        withoutLatestFlag(query),
+    ).catch(() => null);
     if (!values || search !== location.search) return;
     if (hasCurrentQuery(page, universeId)) return;
-    pageQuery = { universeId, query, values, search, receivedAt: Date.now() };
+    pageQuery = {
+        universeId,
+        query: endAtLatestData(query, values),
+        values,
+        search,
+        receivedAt: Date.now(),
+    };
     if (isPresetRange()) presetQuery = pageQuery;
     if (stats.isConnected) renderEstimate(stats);
 }
