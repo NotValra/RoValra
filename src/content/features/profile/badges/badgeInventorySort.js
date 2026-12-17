@@ -135,10 +135,11 @@ function compareBadges(a, b, dates) {
     return byDefault;
 }
 
-async function getAwardedTimes(userId, badges) {
+async function getAwardedTimes(userId, badges, onProgress) {
     const results = await getBadgeAwardedDates(
         userId,
         badges.map((badge) => badge.id),
+        onProgress,
     );
     const times = new Map();
     results.forEach((result, badgeId) => {
@@ -290,8 +291,17 @@ async function render() {
         );
         let dates = new Map();
         if (state.sort === 'newest' || state.sort === 'oldest') {
-            setStatus(ts('badgeInventorySort.loadingDates'));
-            dates = await getAwardedTimes(userId, filtered);
+            setStatus(
+                ts('badgeInventorySort.loadingDates', {
+                    done: 0,
+                    total: filtered.length,
+                }),
+            );
+            dates = await getAwardedTimes(userId, filtered, (done, total) =>
+                setStatus(
+                    ts('badgeInventorySort.loadingDates', { done, total }),
+                ),
+            );
             if (id !== state.renderId) return;
         }
 

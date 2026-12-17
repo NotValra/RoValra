@@ -99,10 +99,13 @@ export function getBadgeAwardedDate(userId, badgeId) {
     return promise;
 }
 
-const BULK_LIMIT = 100;
+// Roblox may accept fewer ids per request than this. When it refuses a batch
+// the batch is split and the smaller size is used from then on.
+let bulkLimit = 100;
+const REJECTED = 'rejected';
 
-// Returns null when the bulk endpoint can't be used, so callers can fall back
-// to one request per badge.
+// Resolves to a Map of badgeId -> awardedDate, REJECTED when Roblox refuses
+// the request, or null when it kept failing.
 async function requestAwardedDates(userId, badgeIds) {
     for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
         const wait = cooldownUntil - Date.now();
@@ -132,12 +135,12 @@ async function requestAwardedDates(userId, badgeIds) {
             continue;
         }
 
-        if (!response.ok) return null;
+        if (!response.ok) return REJECTED;
 
         // Badge ids can be larger than Number.MAX_SAFE_INTEGER, so they are
         // read from the raw text instead of JSON.parse to keep every digit.
         const text = await response.text().catch(() => null);
-        if (!text || !text.includes('"data"')) return null;
+        if (!text || !text.includes('"data"')) return REJECTED;
 
         const dates = new Map();
         for (const [entry] of text.matchAll(/\{[^{}]*\}/g)) {
@@ -155,11 +158,48 @@ async function requestAwardedDates(userId, badgeIds) {
     return null;
 }
 
+function saveDates(userId, badgeIds, dates, results) {
+    badgeIds.forEach((badgeId) => {
+        const awardedDate = dates.get(badgeId) || null;
+        const result = { owned: Boolean(awardedDate), awardedDate };
+        awardedDateCache.set(`${userId}:${badgeId}`, result);
+        results.set(badgeId, result);
+    });
+}
+
+async function loadBatch(userId, badgeIds, results, onBatch) {
+    const dates = await runQueued(() => requestAwardedDates(userId, badgeIds));
+
+    if (dates instanceof Map) {
+        saveDates(userId, badgeIds, dates, results);
+        onBatch(badgeIds.length);
+        return;
+    }
+
+    if (dates === REJECTED && badgeIds.length > 1) {
+        const half = Math.ceil(badgeIds.length / 2);
+        bulkLimit = Math.min(bulkLimit, half);
+        await Promise.all([
+            loadBatch(userId, badgeIds.slice(0, half), results, onBatch),
+            loadBatch(userId, badgeIds.slice(half), results, onBatch),
+        ]);
+        return;
+    }
+
+    if (dates === REJECTED) {
+        const single = await getBadgeAwardedDate(userId, badgeIds[0]);
+        if (single) results.set(badgeIds[0], single);
+    }
+    // Badges whose date couldn't be loaded are left out of the results.
+    onBatch(badgeIds.length);
+}
+
 /**
- * Gets the awarded dates of many badges for one user, up to 100 per request.
- * Resolves to a Map of badgeId -> { owned, awardedDate }.
+ * Gets the awarded dates of many badges for one user, many per request.
+ * Resolves to a Map of badgeId -> { owned, awardedDate }. onProgress is called
+ * with how many of the badges are done.
  */
-export async function getBadgeAwardedDates(userId, badgeIds) {
+export async function getBadgeAwardedDates(userId, badgeIds, onProgress) {
     const results = new Map();
     const missing = [];
 
@@ -169,27 +209,20 @@ export async function getBadgeAwardedDates(userId, badgeIds) {
         else missing.push(badgeId);
     });
 
-    for (let i = 0; i < missing.length; i += BULK_LIMIT) {
-        const chunk = missing.slice(i, i + BULK_LIMIT);
-        const dates = await runQueued(() => requestAwardedDates(userId, chunk));
+    let done = results.size;
+    const total = done + missing.length;
+    const onBatch = (count) => {
+        done += count;
+        onProgress?.(done, total);
+    };
 
-        if (!dates) {
-            const singles = await Promise.all(
-                chunk.map((badgeId) => getBadgeAwardedDate(userId, badgeId)),
-            );
-            chunk.forEach((badgeId, index) => {
-                if (singles[index]) results.set(badgeId, singles[index]);
-            });
-            continue;
-        }
-
-        chunk.forEach((badgeId) => {
-            const awardedDate = dates.get(badgeId) || null;
-            const result = { owned: Boolean(awardedDate), awardedDate };
-            awardedDateCache.set(`${userId}:${badgeId}`, result);
-            results.set(badgeId, result);
-        });
+    const batches = [];
+    for (let i = 0; i < missing.length; i += bulkLimit) {
+        batches.push(missing.slice(i, i + bulkLimit));
     }
+    await Promise.all(
+        batches.map((batch) => loadBatch(userId, batch, results, onBatch)),
+    );
 
     return results;
 }

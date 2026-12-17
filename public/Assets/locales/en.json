@@ -967,7 +967,7 @@
         "nameDesc": "Name Z-A",
         "search": "Search by name or ID",
         "loading": "Loading badges... {{count}}",
-        "loadingDates": "Loading award dates...",
+        "loadingDates": "Loading award dates... {{done}}/{{total}}",
         "empty": "No badges found.",
         "loadFailed": "Couldn't load the badges.",
         "page": "Page {{page}} of {{total}}",
