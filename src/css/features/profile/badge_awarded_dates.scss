@@ -25,15 +25,44 @@
     opacity: 1;
 }
 
-// Sort menu next to the "Badges" title of inventories.
+// Search and sort controls next to the "Badges" title of inventories.
 .rovalra-badge-inventory-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
 }
 
+.rovalra-badge-inventory-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.rovalra-badge-inventory-search {
+    width: 200px;
+    height: 38px;
+}
+
 .rovalra-badge-inventory-sort {
     flex-shrink: 0;
-    width: 180px;
+    width: 170px;
+}
+
+.rovalra-badge-inventory-hidden {
+    display: none !important;
+}
+
+.rovalra-badge-inventory-status {
+    padding: 24px 0;
+    text-align: center;
+}
+
+.rovalra-badge-inventory-pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 12px 0;
 }

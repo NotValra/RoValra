@@ -1,25 +1,33 @@
+import { callRobloxApi } from '../../../core/api.js';
 import { getBadgeAwardedDates } from '../../../core/apis/badges.js';
-import {
-    getBadgeIdFromUrl,
-    getUserIdFromInventoryUrl,
-} from '../../../core/idExtractor.js';
+import { getUserIdFromInventoryUrl } from '../../../core/idExtractor.js';
 import { ts } from '../../../core/locale/i18n.js';
-import { observeChildren, observeElement } from '../../../core/observer.js';
+import { observeElement } from '../../../core/observer.js';
 import { settings } from '../../../core/settings/getSettings.js';
+import { fetchThumbnails } from '../../../core/thumbnail/thumbnails.js';
 import { createDropdown } from '../../../core/ui/dropdown.js';
 import { getAuthenticatedUserId } from '../../../core/user.js';
 
 const SORT_KEY = 'rovalra_badge_inventory_sort';
 const SORTS = ['default', 'newest', 'oldest', 'nameAsc', 'nameDesc'];
-const CONTROL_CLASS = 'rovalra-badge-inventory-sort';
-const CARD_SELECTOR = 'li.item-card';
+const PAGE_SIZE = 30;
+const SEARCH_DELAY_MS = 250;
+const CONTROLS_CLASS = 'rovalra-badge-inventory-controls';
+const HEADER_CLASS = 'rovalra-badge-inventory-header';
+const LIST_CLASS = 'rovalra-badge-inventory-list';
+const HIDDEN_CLASS = 'rovalra-badge-inventory-hidden';
 
-let sort = 'default';
-let defaultIndex = 0;
-let sortRun = 0;
-let observedList = null;
-let listObserver = null;
+const state = {
+    sort: 'default',
+    query: '',
+    page: 0,
+    renderId: 0,
+};
+
+// userId -> Promise of every badge the user has, loaded once per page visit.
+const allBadges = new Map();
 let initialized = false;
+let searchTimer = null;
 
 function isBadgesTab() {
     return (
@@ -28,144 +36,354 @@ function isBadgesTab() {
     );
 }
 
+function isCustomView() {
+    return state.sort !== 'default' || state.query !== '';
+}
+
 async function getInventoryUserId() {
     return getUserIdFromInventoryUrl() || (await getAuthenticatedUserId());
 }
 
-function getCardBadgeId(card) {
-    const link = card.querySelector('a[href*="/badges/"]');
-    return link ? getBadgeIdFromUrl(link.href) : null;
+// Badge ids can be larger than Number.MAX_SAFE_INTEGER, so ids are turned
+// into strings before JSON.parse to keep every digit.
+function parseBadgesPage(text) {
+    return JSON.parse(text.replace(/"id"\s*:\s*(\d+)/g, '"id":"$1"'));
 }
 
-function getCardName(card) {
-    const name = card.querySelector('.item-card-name');
-    return (name?.getAttribute('title') || name?.textContent || '').trim();
+async function fetchBadgesPage(userId, cursor) {
+    let endpoint = `/v1/users/${userId}/badges?limit=100&sortOrder=Desc`;
+    if (cursor) endpoint += `&cursor=${encodeURIComponent(cursor)}`;
+
+    for (let attempt = 0; attempt < 5; attempt++) {
+        const response = await callRobloxApi({
+            subdomain: 'badges',
+            endpoint,
+        });
+
+        if (response.status === 429) {
+            await new Promise((resolve) => setTimeout(resolve, 3000));
+            continue;
+        }
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return parseBadgesPage(await response.text());
+    }
+    throw new Error('Rate limited');
 }
 
-// Remembers the order Roblox showed each card in, so "Default" can restore it.
-function rememberDefaultOrder(cards) {
-    cards.forEach((card) => {
-        const badgeId = getCardBadgeId(card);
-        if (card.dataset.rovalraSortBadge === badgeId) return;
-        card.dataset.rovalraSortBadge = badgeId || '';
-        card.dataset.rovalraSortIndex = String(defaultIndex++);
-    });
+async function loadAllBadges(userId, onProgress) {
+    const badges = [];
+    const seenCursors = new Set();
+    let cursor = '';
+
+    do {
+        const page = await fetchBadgesPage(userId, cursor);
+        for (const badge of page?.data || []) {
+            if (!badge?.id) continue;
+            badges.push({
+                id: String(badge.id),
+                name: String(badge.name || ''),
+                index: badges.length,
+            });
+        }
+        onProgress(badges.length);
+
+        cursor = page?.nextPageCursor || '';
+        if (seenCursors.has(cursor)) break;
+        seenCursors.add(cursor);
+    } while (cursor);
+
+    return badges;
 }
 
-function getTime(dates, card) {
-    const awardedDate = dates.get(card.dataset.rovalraSortBadge)?.awardedDate;
-    const time = awardedDate ? Date.parse(awardedDate) : NaN;
-    return Number.isFinite(time) ? time : null;
+function getAllBadges(userId, onProgress) {
+    if (!allBadges.has(userId)) {
+        const promise = loadAllBadges(userId, onProgress).catch((error) => {
+            allBadges.delete(userId);
+            throw error;
+        });
+        allBadges.set(userId, promise);
+    }
+    return allBadges.get(userId);
 }
 
-function compareCards(a, b, dates) {
-    const byDefault =
-        Number(a.dataset.rovalraSortIndex) - Number(b.dataset.rovalraSortIndex);
+function matchesQuery(badge, query) {
+    if (!query) return true;
+    return badge.name.toLowerCase().includes(query) || badge.id.includes(query);
+}
 
-    if (sort === 'nameAsc' || sort === 'nameDesc') {
-        const byName = getCardName(a).localeCompare(getCardName(b), undefined, {
+function compareBadges(a, b, dates) {
+    const byDefault = a.index - b.index;
+
+    if (state.sort === 'nameAsc' || state.sort === 'nameDesc') {
+        const byName = a.name.localeCompare(b.name, undefined, {
             numeric: true,
             sensitivity: 'base',
         });
-        return (sort === 'nameAsc' ? byName : -byName) || byDefault;
+        return (state.sort === 'nameAsc' ? byName : -byName) || byDefault;
     }
 
-    if (sort === 'newest' || sort === 'oldest') {
-        const timeA = getTime(dates, a);
-        const timeB = getTime(dates, b);
+    if (state.sort === 'newest' || state.sort === 'oldest') {
+        const timeA = dates.get(a.id) ?? null;
+        const timeB = dates.get(b.id) ?? null;
         // Badges without a known date go last.
         if (timeA === null || timeB === null) {
             return (timeA === null) - (timeB === null) || byDefault;
         }
-        const byTime = sort === 'newest' ? timeB - timeA : timeA - timeB;
+        const byTime = state.sort === 'newest' ? timeB - timeA : timeA - timeB;
         return byTime || byDefault;
     }
 
     return byDefault;
 }
 
-async function sortList(list) {
-    const id = ++sortRun;
-    const cards = [...list.querySelectorAll(`:scope > ${CARD_SELECTOR}`)];
-    if (cards.length < 2) return;
-    rememberDefaultOrder(cards);
+async function getAwardedTimes(userId, badges) {
+    const results = await getBadgeAwardedDates(
+        userId,
+        badges.map((badge) => badge.id),
+    );
+    const times = new Map();
+    results.forEach((result, badgeId) => {
+        const time = Date.parse(result?.awardedDate);
+        if (Number.isFinite(time)) times.set(badgeId, time);
+    });
+    return times;
+}
 
-    let dates = new Map();
-    if (sort === 'newest' || sort === 'oldest') {
-        const userId = await getInventoryUserId();
-        if (!userId) return;
-        const badgeIds = cards
-            .map((card) => card.dataset.rovalraSortBadge)
-            .filter(Boolean);
-        dates = await getBadgeAwardedDates(userId, badgeIds);
-        if (id !== sortRun || !list.isConnected) return;
+function createStatus(text) {
+    const status = document.createElement('p');
+    status.className = 'text-secondary rovalra-badge-inventory-status';
+    status.textContent = text;
+    return status;
+}
+
+function createBadgeCard(badge, thumbnail) {
+    const item = document.createElement('li');
+    item.className = 'list-item item-card';
+
+    const container = document.createElement('div');
+    container.className = 'item-card-container';
+
+    const link = document.createElement('a');
+    link.className = 'item-card-link';
+    link.href = `https://www.roblox.com/badges/${badge.id}`;
+
+    const thumbContainer = document.createElement('div');
+    thumbContainer.className = 'item-card-thumb-container';
+    const thumb = document.createElement('span');
+    thumb.className = 'item-card-thumb';
+    const imageHolder = document.createElement('span');
+    imageHolder.className = 'thumbnail-2d-container';
+    const image = document.createElement('img');
+    image.alt = badge.name;
+    if (thumbnail?.imageUrl) image.src = thumbnail.imageUrl;
+    imageHolder.appendChild(image);
+    thumb.appendChild(imageHolder);
+    thumbContainer.appendChild(thumb);
+
+    const name = document.createElement('div');
+    name.className = 'item-card-name';
+    name.title = badge.name;
+    const nameText = document.createElement('span');
+    nameText.textContent = badge.name;
+    name.appendChild(nameText);
+
+    link.append(thumbContainer, name);
+    container.appendChild(link);
+    item.appendChild(container);
+    return item;
+}
+
+function createPager(totalPages) {
+    const pager = document.createElement('div');
+    pager.className = 'rovalra-badge-inventory-pager';
+
+    const button = (label, page) => {
+        const element = document.createElement('button');
+        element.type = 'button';
+        element.className = 'btn-control-sm';
+        element.textContent = label;
+        element.disabled = page < 0 || page >= totalPages;
+        element.addEventListener('click', () => {
+            state.page = page;
+            render();
+        });
+        return element;
+    };
+
+    const label = document.createElement('span');
+    label.textContent = ts('badgeInventorySort.page', {
+        page: state.page + 1,
+        total: totalPages,
+    });
+
+    pager.append(
+        button('‹', state.page - 1),
+        label,
+        button('›', state.page + 1),
+    );
+    return pager;
+}
+
+function getRobloxParts() {
+    const currentItems = document.querySelector('.current-items');
+    return {
+        currentItems,
+        robloxList: currentItems?.querySelector(
+            `ul.item-cards:not(.${LIST_CLASS})`,
+        ),
+        robloxPager: currentItems?.querySelector('.pager-holder'),
+    };
+}
+
+function getCustomContainer(currentItems) {
+    let container = currentItems.querySelector('.rovalra-badge-inventory');
+    if (!container) {
+        container = document.createElement('div');
+        container.className = 'rovalra-badge-inventory';
+        currentItems.appendChild(container);
+    }
+    return container;
+}
+
+function showRobloxList(show) {
+    const { currentItems, robloxList, robloxPager } = getRobloxParts();
+    robloxList?.classList.toggle(HIDDEN_CLASS, !show);
+    robloxPager?.classList.toggle(HIDDEN_CLASS, !show);
+    if (show) currentItems?.querySelector('.rovalra-badge-inventory')?.remove();
+}
+
+async function render() {
+    const id = ++state.renderId;
+    const { currentItems } = getRobloxParts();
+    if (!currentItems || !isBadgesTab() || !isCustomView()) {
+        showRobloxList(true);
+        return;
     }
 
-    const sorted = [...cards].sort((a, b) => compareCards(a, b, dates));
-    // Moving cards only when the order changed avoids sorting again in a loop.
-    if (sorted.every((card, index) => card === cards[index])) return;
-    list.append(...sorted);
+    showRobloxList(false);
+    const container = getCustomContainer(currentItems);
+    const setStatus = (text) => {
+        if (id === state.renderId)
+            container.replaceChildren(createStatus(text));
+    };
+
+    try {
+        const userId = await getInventoryUserId();
+        if (!userId) return;
+
+        setStatus(ts('badgeInventorySort.loading', { count: 0 }));
+        const badges = await getAllBadges(userId, (count) =>
+            setStatus(ts('badgeInventorySort.loading', { count })),
+        );
+        if (id !== state.renderId) return;
+
+        const filtered = badges.filter((badge) =>
+            matchesQuery(badge, state.query),
+        );
+        let dates = new Map();
+        if (state.sort === 'newest' || state.sort === 'oldest') {
+            setStatus(ts('badgeInventorySort.loadingDates'));
+            dates = await getAwardedTimes(userId, filtered);
+            if (id !== state.renderId) return;
+        }
+
+        const sorted = filtered.sort((a, b) => compareBadges(a, b, dates));
+        if (!sorted.length) {
+            setStatus(ts('badgeInventorySort.empty'));
+            return;
+        }
+
+        const totalPages = Math.ceil(sorted.length / PAGE_SIZE);
+        state.page = Math.min(state.page, totalPages - 1);
+        const pageBadges = sorted.slice(
+            state.page * PAGE_SIZE,
+            (state.page + 1) * PAGE_SIZE,
+        );
+        const thumbnails = await fetchThumbnails(
+            pageBadges.map((badge) => ({ id: badge.id })),
+            'BadgeIcon',
+            '150x150',
+        );
+        if (id !== state.renderId) return;
+
+        const list = document.createElement('ul');
+        list.className = `hlist item-cards item-cards-embed ${LIST_CLASS}`;
+        list.append(
+            ...pageBadges.map((badge) =>
+                createBadgeCard(badge, thumbnails.get(Number(badge.id))),
+            ),
+        );
+        container.replaceChildren(list, createPager(totalPages));
+    } catch (error) {
+        console.warn('RoValra: Failed to load inventory badges', error);
+        setStatus(ts('badgeInventorySort.loadFailed'));
+    }
 }
 
-function watchList(list) {
-    if (observedList === list) return;
-    listObserver?.disconnect();
-    observedList = list;
-    listObserver = observeChildren(list, () => {
-        if (isBadgesTab()) sortList(list);
+function createSearch() {
+    const input = document.createElement('input');
+    input.type = 'search';
+    input.className = 'form-control input-field rovalra-badge-inventory-search';
+    input.placeholder = ts('badgeInventorySort.search');
+    input.setAttribute('aria-label', ts('badgeInventorySort.search'));
+    input.value = state.query;
+    input.addEventListener('input', () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => {
+            state.query = input.value.trim().toLowerCase();
+            state.page = 0;
+            render();
+        }, SEARCH_DELAY_MS);
     });
+    return input;
 }
 
-function getCurrentList() {
-    return document.querySelector('.current-items ul.item-cards');
-}
-
-function refresh() {
-    const list = getCurrentList();
-    if (!list || !isBadgesTab()) return;
-    watchList(list);
-    sortList(list);
-}
-
-function createControl() {
+function createSortDropdown() {
     const dropdown = createDropdown({
         items: SORTS.map((value) => ({
             value,
             label: ts(`badgeInventorySort.${value}`),
         })),
-        initialValue: sort,
+        initialValue: state.sort,
         onValueChange: (value) => {
-            sort = SORTS.includes(value) ? value : 'default';
-            chrome.storage.local.set({ [SORT_KEY]: sort });
-            refresh();
+            state.sort = SORTS.includes(value) ? value : 'default';
+            state.page = 0;
+            chrome.storage.local.set({ [SORT_KEY]: state.sort });
+            render();
         },
     });
-    dropdown.element.classList.add(CONTROL_CLASS);
+    dropdown.element.classList.add('rovalra-badge-inventory-sort');
     dropdown.trigger.setAttribute('aria-label', ts('badgeInventorySort.label'));
     return dropdown.element;
 }
 
-// The header is shared by every inventory category, so the control is only
+// The header is shared by every inventory category, so the controls are only
 // shown while the Badges tab is open.
-function updateControl(header) {
-    let control = header.querySelector(`.${CONTROL_CLASS}`);
+function updateHeader(header) {
+    let controls = header.querySelector(`.${CONTROLS_CLASS}`);
     if (!isBadgesTab()) {
-        control?.remove();
-        header.classList.remove('rovalra-badge-inventory-header');
+        controls?.remove();
+        header.classList.remove(HEADER_CLASS);
         return;
     }
-    if (!control) {
-        control = createControl();
-        header.classList.add('rovalra-badge-inventory-header');
-        header.appendChild(control);
+    if (!controls) {
+        controls = document.createElement('div');
+        controls.className = CONTROLS_CLASS;
+        controls.append(createSearch(), createSortDropdown());
+        header.classList.add(HEADER_CLASS);
+        header.appendChild(controls);
     }
-    refresh();
 }
 
-function updateAll() {
+function update() {
     document
         .querySelectorAll('.current-items .container-header')
-        .forEach(updateControl);
+        .forEach(updateHeader);
+    if (!isBadgesTab()) {
+        state.query = '';
+        state.page = 0;
+    }
+    render();
 }
 
 export async function init() {
@@ -175,15 +393,18 @@ export async function init() {
     initialized = true;
 
     const stored = await chrome.storage.local.get(SORT_KEY);
-    if (SORTS.includes(stored[SORT_KEY])) sort = stored[SORT_KEY];
+    if (SORTS.includes(stored[SORT_KEY])) state.sort = stored[SORT_KEY];
 
-    observeElement('.current-items .container-header', updateControl, {
+    observeElement('.current-items .container-header', update, {
         multiple: true,
     });
-    observeElement('.current-items ul.item-cards', refresh, {
-        multiple: true,
-    });
-    window.addEventListener('hashchange', updateAll);
+    // Roblox redraws its list when the page or category changes.
+    observeElement(
+        `.current-items ul.item-cards:not(.${LIST_CLASS})`,
+        () => render(),
+        { multiple: true },
+    );
+    window.addEventListener('hashchange', update);
 }
 
 export default init;

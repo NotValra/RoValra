@@ -707,7 +707,7 @@ export const SETTINGS_CONFIG = {
                 label: 'Badge Awarded Dates on Profiles',
                 description: [
                     'Shows when a user earned each badge on their profile when hovering the badge, and on every badge in their inventory.',
-                    'Also adds a menu to the Badges tab of inventories to sort badges by date or name.',
+                    'Also lets you search and sort every badge in the Badges tab of inventories, by award date or name.',
                     'This feature was inspired by a RoSeal feature.',
                 ],
                 type: 'checkbox',
