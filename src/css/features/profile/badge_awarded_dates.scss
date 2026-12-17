@@ -24,3 +24,16 @@
 .rovalra-badge-awarded-date-hover:hover .rovalra-badge-awarded-date {
     opacity: 1;
 }
+
+// Sort menu next to the "Badges" title of inventories.
+.rovalra-badge-inventory-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.rovalra-badge-inventory-sort {
+    flex-shrink: 0;
+    width: 180px;
+}

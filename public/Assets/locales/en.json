@@ -958,6 +958,14 @@
     "badgeAwardedDates": {
         "awarded": "Awarded {{date}}"
     },
+    "badgeInventorySort": {
+        "label": "Sort badges",
+        "default": "Default order",
+        "newest": "Newest first",
+        "oldest": "Oldest first",
+        "nameAsc": "Name A-Z",
+        "nameDesc": "Name Z-A"
+    },
     "lastEquipped": {
         "label": "Last Equipped"
     },
