@@ -192,7 +192,7 @@ function createBadgeCard(badge, thumbnail) {
     return item;
 }
 
-function createPager(totalPages) {
+function createPager(totalPages, badgeCount) {
     const pager = document.createElement('div');
     pager.className = 'rovalra-badge-inventory-pager';
 
@@ -215,10 +215,19 @@ function createPager(totalPages) {
         total: totalPages,
     });
 
+    // With a search this is the number of matching badges.
+    const count = document.createElement('span');
+    count.className = 'text-secondary';
+    count.textContent = ts('badgeInventorySort.count', {
+        count: badgeCount,
+        formatted: badgeCount.toLocaleString(),
+    });
+
     pager.append(
         button('‹', state.page - 1),
         label,
         button('›', state.page + 1),
+        count,
     );
     return pager;
 }
@@ -312,7 +321,7 @@ async function render() {
                 createBadgeCard(badge, thumbnails.get(Number(badge.id))),
             ),
         );
-        container.replaceChildren(list, createPager(totalPages));
+        container.replaceChildren(list, createPager(totalPages, sorted.length));
     } catch (error) {
         console.warn('RoValra: Failed to load inventory badges', error);
         setStatus(ts('badgeInventorySort.loadFailed'));
