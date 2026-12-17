@@ -36,8 +36,9 @@
     margin: 8px 0 16px;
 }
 
-.rovalra-badge-inventory-search {
-    width: 200px;
+.rovalra-badge-inventory-controls .rovalra-badge-inventory-search {
+    flex: 0 1 240px;
+    width: 240px;
     height: 38px;
 }
 
@@ -55,7 +56,14 @@
     text-align: center;
 }
 
+.rovalra-badge-inventory {
+    clear: both;
+    display: flow-root;
+}
+
 .rovalra-badge-inventory-pager {
+    clear: both;
+    width: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -63,9 +71,18 @@
     padding: 12px 0;
 }
 
+// Roblox floats its cards, so a card with a two line name made the next ones
+// snag under it. A wrapping row keeps every row lined up.
+.rovalra-badge-inventory-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+
 // Roblox gives its cards a fixed height for a creator line these cards don't
 // have, which left big gaps between rows.
 .rovalra-badge-inventory-list > .item-card {
+    float: none !important;
     height: auto !important;
     min-height: 0 !important;
     margin-bottom: 16px;
