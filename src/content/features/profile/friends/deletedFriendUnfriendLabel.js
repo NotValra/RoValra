@@ -13,7 +13,6 @@ let initialized = false;
 
 export async function init() {
     if (initialized) return;
-    if (!/\/users\/\d+\/friends/i.test(window.location.pathname)) return;
     initialized = true;
 
     const label = await t('unfriend.unfriend');
