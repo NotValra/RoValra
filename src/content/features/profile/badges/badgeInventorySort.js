@@ -4,6 +4,10 @@ import { getUserIdFromInventoryUrl } from '../../../core/idExtractor.js';
 import { ts } from '../../../core/locale/i18n.js';
 import { observeElement } from '../../../core/observer.js';
 import { settings } from '../../../core/settings/getSettings.js';
+import {
+    loadForUser,
+    saveForUser,
+} from '../../../core/storage/recentUserStore.js';
 import { fetchThumbnails } from '../../../core/thumbnail/thumbnails.js';
 import { createDropdown } from '../../../core/ui/dropdown.js';
 import { getAuthenticatedUserId } from '../../../core/user.js';
@@ -12,6 +16,12 @@ const SORT_KEY = 'rovalra_badge_inventory_sort';
 const SORTS = ['default', 'newest', 'oldest', 'nameAsc', 'nameDesc'];
 const PAGE_SIZE = 30;
 const SEARCH_DELAY_MS = 250;
+// Saved badge lists: used as they are for an hour, then only the first page is
+// checked for new badges, and after a day the whole list is loaded again.
+const LISTS_STORE = 'badgeInventoryLists';
+const MAX_SAVED_LISTS = 10;
+const LIST_FRESH_MS = 60 * 60 * 1000;
+const LIST_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const CONTROLS_CLASS = 'rovalra-badge-inventory-controls';
 const LIST_CLASS = 'rovalra-badge-inventory-list';
 const HIDDEN_CLASS = 'rovalra-badge-inventory-hidden';
@@ -73,21 +83,23 @@ async function fetchBadgesPage(userId, cursor) {
     throw new Error('Rate limited');
 }
 
-async function loadAllBadges(userId, onProgress) {
+function toBadges(page) {
+    return (page?.data || [])
+        .filter((badge) => badge?.id)
+        .map((badge) => ({
+            id: String(badge.id),
+            name: String(badge.name || ''),
+        }));
+}
+
+async function fetchAllBadges(userId, onProgress) {
     const badges = [];
     const seenCursors = new Set();
     let cursor = '';
 
     do {
         const page = await fetchBadgesPage(userId, cursor);
-        for (const badge of page?.data || []) {
-            if (!badge?.id) continue;
-            badges.push({
-                id: String(badge.id),
-                name: String(badge.name || ''),
-                index: badges.length,
-            });
-        }
+        badges.push(...toBadges(page));
         onProgress(badges.length);
 
         cursor = page?.nextPageCursor || '';
@@ -96,6 +108,45 @@ async function loadAllBadges(userId, onProgress) {
     } while (cursor);
 
     return badges;
+}
+
+// Roblox lists badges newest first, so new badges are the ones before the
+// newest saved badge on the first page. Returns null when that badge isn't on
+// the first page, so the whole list is loaded again.
+async function addNewBadges(userId, savedBadges) {
+    const latest = toBadges(await fetchBadgesPage(userId, ''));
+    const savedIndex = latest.findIndex(
+        (badge) => badge.id === savedBadges[0].id,
+    );
+    if (savedIndex < 0) return null;
+    return [...latest.slice(0, savedIndex), ...savedBadges];
+}
+
+async function loadAllBadges(userId, onProgress) {
+    const saved = await loadForUser(LISTS_STORE, userId);
+    const savedBadges = Array.isArray(saved?.badges) ? saved.badges : [];
+    const age = savedBadges.length ? Date.now() - saved.savedAt : Infinity;
+
+    let badges = null;
+    if (age < LIST_FRESH_MS) {
+        badges = savedBadges;
+    } else {
+        if (age < LIST_MAX_AGE_MS) {
+            // If Roblox can't be reached, the saved list is still shown.
+            badges = await addNewBadges(userId, savedBadges).catch(
+                () => savedBadges,
+            );
+        }
+        badges ||= await fetchAllBadges(userId, onProgress);
+        saveForUser(
+            LISTS_STORE,
+            userId,
+            { savedAt: Date.now(), badges },
+            MAX_SAVED_LISTS,
+        );
+    }
+
+    return badges.map((badge, index) => ({ ...badge, index }));
 }
 
 function getAllBadges(userId, onProgress) {

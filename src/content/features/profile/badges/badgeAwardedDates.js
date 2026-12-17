@@ -96,6 +96,25 @@ function addOverlay(card, awardedDate) {
     thumbnail.appendChild(overlay);
 }
 
+// Roblox shows a user's newest badges on their profile but in a random order,
+// so they are shown newest first. The cards keep their place in the page and
+// only their visual order changes, which Roblox's row supports as a flex box.
+function orderNewestFirst(row) {
+    if (!row || !/flex|grid/.test(getComputedStyle(row).display)) return;
+    const cards = [...row.children];
+    const dated = cards
+        .filter((card) => card.dataset.rovalraAwardedTime)
+        .sort(
+            (a, b) =>
+                Number(b.dataset.rovalraAwardedTime) -
+                Number(a.dataset.rovalraAwardedTime),
+        );
+    cards.forEach((card, index) => {
+        const rank = dated.indexOf(card);
+        card.style.order = String(rank >= 0 ? rank : dated.length + index);
+    });
+}
+
 async function flush() {
     flushTimer = null;
     const batch = new Map(pending);
@@ -106,14 +125,19 @@ async function flush() {
     if (!userId) return;
 
     const results = await getBadgeAwardedDates(userId, [...batch.keys()]);
+    const rows = new Set();
     batch.forEach((cards, badgeId) => {
         const awardedDate = results.get(badgeId)?.awardedDate;
         if (!awardedDate) return;
         cards.forEach((card) => {
-            if (card.isConnected && card.getAttribute(CARD_MARKER) === badgeId)
-                addOverlay(card, awardedDate);
+            if (!card.isConnected || card.getAttribute(CARD_MARKER) !== badgeId)
+                return;
+            addOverlay(card, awardedDate);
+            card.dataset.rovalraAwardedTime = String(Date.parse(awardedDate));
+            rows.add(card.parentElement);
         });
     });
+    if (!isInventoryPage()) rows.forEach(orderNewestFirst);
 }
 
 function handleBadgeLink(link) {

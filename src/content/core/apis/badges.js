@@ -1,10 +1,16 @@
 import { callRobloxApi } from '../api.js';
+import { loadForUser, saveForUser } from '../storage/recentUserStore.js';
 
 const MAX_CONCURRENT = 4;
 const MAX_RETRIES = 3;
 const DEFAULT_RATE_LIMIT_DELAY_MS = 3000;
 
 const awardedDateCache = new Map();
+// When a badge was awarded never changes, so known dates are kept between
+// visits and only badges without a saved date are asked for again.
+const DATES_STORE = 'badgeAwardedDates';
+const MAX_SAVED_USERS = 30;
+const savedDatesLoads = new Map();
 const pendingRequests = new Map();
 const queue = [];
 let activeRequests = 0;
@@ -199,9 +205,44 @@ async function loadBatch(userId, badgeIds, results, onBatch) {
  * Resolves to a Map of badgeId -> { owned, awardedDate }. onProgress is called
  * with how many of the badges are done.
  */
+function loadSavedDates(userId) {
+    if (!savedDatesLoads.has(userId)) {
+        savedDatesLoads.set(
+            userId,
+            loadForUser(DATES_STORE, userId).then((saved) => {
+                Object.entries(saved || {}).forEach(
+                    ([badgeId, awardedDate]) => {
+                        if (isValidDate(awardedDate)) {
+                            awardedDateCache.set(`${userId}:${badgeId}`, {
+                                owned: true,
+                                awardedDate,
+                            });
+                        }
+                    },
+                );
+            }),
+        );
+    }
+    return savedDatesLoads.get(userId);
+}
+
+// Only owned badges are saved: a badge the user doesn't have yet can still be
+// awarded later.
+function saveDatesForUser(userId) {
+    const prefix = `${userId}:`;
+    const saved = {};
+    awardedDateCache.forEach((result, key) => {
+        if (key.startsWith(prefix) && result?.owned) {
+            saved[key.slice(prefix.length)] = result.awardedDate;
+        }
+    });
+    return saveForUser(DATES_STORE, userId, saved, MAX_SAVED_USERS);
+}
+
 export async function getBadgeAwardedDates(userId, badgeIds, onProgress) {
     const results = new Map();
     const missing = [];
+    await loadSavedDates(String(userId));
 
     [...new Set(badgeIds.map(String))].forEach((badgeId) => {
         const cached = awardedDateCache.get(`${userId}:${badgeId}`);
@@ -223,6 +264,7 @@ export async function getBadgeAwardedDates(userId, badgeIds, onProgress) {
     await Promise.all(
         batches.map((batch) => loadBatch(userId, batch, results, onBatch)),
     );
+    if (missing.length) await saveDatesForUser(userId);
 
     return results;
 }
