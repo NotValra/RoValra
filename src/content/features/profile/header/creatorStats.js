@@ -8,12 +8,17 @@ import {
     observeElement,
 } from '../../../core/observer.js';
 import { settings } from '../../../core/settings/getSettings.js';
+import * as CacheHandler from '../../../core/storage/cacheHandler.js';
 import { createPill } from '../../../core/ui/general/pill.js';
 
 const GAME_PAGE_SIZE = 50;
 const API_BATCH_SIZE = 50;
 const OWNER_RANK = 255;
 const STAT_CLASS = 'rovalra-creator-stat';
+const CACHE_SECTION = 'creatorStats';
+// The list of experiences rarely changes, so it is reused for a while instead
+// of asking every owned community for its games on each profile visit.
+const UNIVERSE_IDS_CACHE_MS = 60 * 60 * 1000;
 
 let headerObserver = null;
 let headerChildrenObserver = null;
@@ -174,7 +179,20 @@ async function getCreatedUniverseIds(
     userId,
     ownedGroupIds,
 ) {
+    const cacheKey = `universeIds_${userId}`;
+    const cached = await CacheHandler.get(
+        CACHE_SECTION,
+        cacheKey,
+        'session',
+        UNIVERSE_IDS_CACHE_MS,
+    );
+
+    if (Array.isArray(cached)) {
+        return cached;
+    }
+
     const universeIds = new Set();
+    let complete = true;
 
     await addUniverseIds(
         universeIds,
@@ -188,6 +206,7 @@ async function getCreatedUniverseIds(
                 `/v2/groups/${groupId}/gamesV2`,
             );
         } catch (error) {
+            complete = false;
             console.warn(
                 `RoValra: Failed to load experiences for community ${groupId}`,
                 error,
@@ -195,7 +214,14 @@ async function getCreatedUniverseIds(
         }
     }
 
-    return Array.from(universeIds);
+    const result = Array.from(universeIds);
+
+    // Only reuse a complete list, so a failed request is retried next time.
+    if (complete) {
+        CacheHandler.set(CACHE_SECTION, cacheKey, result, 'session');
+    }
+
+    return result;
 }
 
 async function getCombinedGameStats(
