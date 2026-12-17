@@ -1,8 +1,5 @@
 import { callRobloxApi } from '../../../core/api.js';
-import {
-    BADGE_STORE,
-    getBadgeAwardedDates,
-} from '../../../core/apis/badges.js';
+import { BADGE_STORE } from '../../../core/apis/badges.js';
 import { getUserIdFromInventoryUrl } from '../../../core/idExtractor.js';
 import { ts } from '../../../core/locale/i18n.js';
 import { observeElement } from '../../../core/observer.js';
@@ -37,10 +34,6 @@ const state = {
 
 // userId -> Promise of every badge the user has, loaded once per page visit.
 const allBadges = new Map();
-// userId -> { promise, ready } with the award time of every badge, so
-// switching between date sorts reuses one load instead of starting another.
-const allTimes = new Map();
-let showDatesProgress = null;
 let initialized = false;
 let searchTimer = null;
 
@@ -168,63 +161,21 @@ function matchesQuery(badge, query) {
     return badge.name.toLowerCase().includes(query) || badge.id.includes(query);
 }
 
-function compareBadges(a, b, dates) {
-    const byDefault = a.index - b.index;
+// Roblox lists a user's badges newest first, so the list order is the award
+// order and sorting by date needs no award dates. Asking Roblox for the date of
+// every badge was slow, and dates that failed to load put badges out of order.
+function compareBadges(a, b) {
+    const newestFirst = a.index - b.index;
 
     if (state.sort === 'nameAsc' || state.sort === 'nameDesc') {
         const byName = a.name.localeCompare(b.name, undefined, {
             numeric: true,
             sensitivity: 'base',
         });
-        return (state.sort === 'nameAsc' ? byName : -byName) || byDefault;
+        return (state.sort === 'nameAsc' ? byName : -byName) || newestFirst;
     }
 
-    if (state.sort === 'newest' || state.sort === 'oldest') {
-        const timeA = dates.get(a.id) ?? null;
-        const timeB = dates.get(b.id) ?? null;
-        // Badges without a known date go last.
-        if (timeA === null || timeB === null) {
-            return (timeA === null) - (timeB === null) || byDefault;
-        }
-        const byTime = state.sort === 'newest' ? timeB - timeA : timeA - timeB;
-        return byTime || byDefault;
-    }
-
-    return byDefault;
-}
-
-function getAllAwardedTimes(userId, badges) {
-    if (!allTimes.has(userId)) {
-        const entry = { ready: false };
-        entry.promise = getAwardedTimes(userId, badges, (done, total) =>
-            showDatesProgress?.(done, total),
-        ).then(
-            (times) => {
-                entry.ready = true;
-                return times;
-            },
-            (error) => {
-                allTimes.delete(userId);
-                throw error;
-            },
-        );
-        allTimes.set(userId, entry);
-    }
-    return allTimes.get(userId);
-}
-
-async function getAwardedTimes(userId, badges, onProgress) {
-    const results = await getBadgeAwardedDates(
-        userId,
-        badges.map((badge) => badge.id),
-        onProgress,
-    );
-    const times = new Map();
-    results.forEach((result, badgeId) => {
-        const time = Date.parse(result?.awardedDate);
-        if (Number.isFinite(time)) times.set(badgeId, time);
-    });
-    return times;
+    return state.sort === 'oldest' ? -newestFirst : newestFirst;
 }
 
 function createStatus(text) {
@@ -367,25 +318,7 @@ async function render() {
         const filtered = badges.filter((badge) =>
             matchesQuery(badge, state.query),
         );
-        let dates = new Map();
-        if (state.sort === 'newest' || state.sort === 'oldest') {
-            // Dates are loaded for every badge once, whatever the search.
-            const times = getAllAwardedTimes(userId, badges);
-            if (!times.ready) {
-                showDatesProgress = (done, total) =>
-                    setStatus(
-                        ts('badgeInventorySort.loadingDates', {
-                            done,
-                            total,
-                        }),
-                    );
-                setStatus(ts('badgeInventorySort.loadingDatesStart'));
-            }
-            dates = await times.promise;
-            if (id !== state.renderId) return;
-        }
-
-        const sorted = filtered.sort((a, b) => compareBadges(a, b, dates));
+        const sorted = filtered.sort(compareBadges);
         if (!sorted.length) {
             setStatus(ts('badgeInventorySort.empty'));
             return;

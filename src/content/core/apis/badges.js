@@ -173,12 +173,11 @@ function saveDates(userId, badgeIds, dates, results) {
     });
 }
 
-async function loadBatch(userId, badgeIds, results, onBatch) {
+async function loadBatch(userId, badgeIds, results) {
     const dates = await runQueued(() => requestAwardedDates(userId, badgeIds));
 
     if (dates instanceof Map) {
         saveDates(userId, badgeIds, dates, results);
-        onBatch(badgeIds.length);
         return;
     }
 
@@ -186,8 +185,8 @@ async function loadBatch(userId, badgeIds, results, onBatch) {
         const half = Math.ceil(badgeIds.length / 2);
         bulkLimit = Math.min(bulkLimit, half);
         await Promise.all([
-            loadBatch(userId, badgeIds.slice(0, half), results, onBatch),
-            loadBatch(userId, badgeIds.slice(half), results, onBatch),
+            loadBatch(userId, badgeIds.slice(0, half), results),
+            loadBatch(userId, badgeIds.slice(half), results),
         ]);
         return;
     }
@@ -197,14 +196,8 @@ async function loadBatch(userId, badgeIds, results, onBatch) {
         if (single) results.set(badgeIds[0], single);
     }
     // Badges whose date couldn't be loaded are left out of the results.
-    onBatch(badgeIds.length);
 }
 
-/**
- * Gets the awarded dates of many badges for one user, many per request.
- * Resolves to a Map of badgeId -> { owned, awardedDate }. onProgress is called
- * with how many of the badges are done.
- */
 function loadSavedDates(userId) {
     if (!savedDatesLoads.has(userId)) {
         savedDatesLoads.set(
@@ -239,7 +232,11 @@ function saveDatesForUser(userId) {
     return saveForUser(BADGE_STORE, 'dates', userId, saved, MAX_SAVED_USERS);
 }
 
-export async function getBadgeAwardedDates(userId, badgeIds, onProgress) {
+/**
+ * Gets the awarded dates of many badges for one user, many per request.
+ * Resolves to a Map of badgeId -> { owned, awardedDate }.
+ */
+export async function getBadgeAwardedDates(userId, badgeIds) {
     const results = new Map();
     const missing = [];
     await loadSavedDates(String(userId));
@@ -250,19 +247,12 @@ export async function getBadgeAwardedDates(userId, badgeIds, onProgress) {
         else missing.push(badgeId);
     });
 
-    let done = results.size;
-    const total = done + missing.length;
-    const onBatch = (count) => {
-        done += count;
-        onProgress?.(done, total);
-    };
-
     const batches = [];
     for (let i = 0; i < missing.length; i += bulkLimit) {
         batches.push(missing.slice(i, i + bulkLimit));
     }
     await Promise.all(
-        batches.map((batch) => loadBatch(userId, batch, results, onBatch)),
+        batches.map((batch) => loadBatch(userId, batch, results)),
     );
     if (missing.length) await saveDatesForUser(userId);
 
