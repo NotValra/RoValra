@@ -23,9 +23,10 @@ Then, to fork your repo, run `git clone <url>`
 To make a new branch, you can do `git checkout -b branch-name`.
 
 Make your changes, and run:
-* `git add .`
-* `git commit -m "Commit Message"`; make sure to include a short commit message that best describes your change
-* `git push -u origin branch-name`
+
+- `git add .`
+- `git commit -m "Commit Message"`; make sure to include a short commit message that best describes your change
+- `git push -u origin branch-name`
 
 Then, make the PR on GitHub.
 
@@ -73,6 +74,24 @@ While using AI to assist in the development of PRs, there are a few guidelines f
 - You must build and test the PR yourself
 - You must respond to questions, inquiries, or concerns about your PR yourself, except for questions regarding the implementation of the feature. This includes answering personally if prompted about having tested or reviewed the feature, or certain CONTRIBUTING.md compliance concerns
 - Regardless of what AI service you used, you need to make sure you have the proper copyright or authorisation to legally submit the code as a PR under the GPL-3 license. We accept no liability if you submit code you are not legally allowed to submit under the license
+
+### Contributing Badge Criteria
+
+Since RoValra is a widely used, open-source extension with people wanting every badge they can get, there is a criteria to get the "Contributing" Badge.
+
+To get the badge you must have a PR that is merged and fits the following requirements:
+
+- You may get the badge for
+    - Improving an already existing feature, fixes a once broken feature, or creating an entirely new feature.
+    - Improving the codebase or functionality of the extension itself.
+    - Adding an meaningful amount of documentation for users or other contributors of RoValra.
+    - Adding or improving support for another browser in a meaningful way, bug fixes will not be accepted.
+- You will not get the badge for
+    - Being a translator (there is a separate badge for this).
+    - Creating a PR that is later merged that fixes styling of a single element or adds a missing import.
+    - Suggesting an feature or improvement that is later added into the extension.
+
+Valra and other project maintainers have final saying of what qualifies for the badge and can give people badges if they made honorable contributions to RoValra outside of the codebase.
 
 ## Making UI with TSX
 
