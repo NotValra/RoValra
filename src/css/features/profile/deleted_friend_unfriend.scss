@@ -1,0 +1,5 @@
+// Fills the empty unfriend option Roblox shows for deleted users on your own
+// friends list. Only applies while Roblox leaves the link without text.
+a.friend-unfriend[data-rovalra-label]:empty::after {
+    content: attr(data-rovalra-label);
+}
