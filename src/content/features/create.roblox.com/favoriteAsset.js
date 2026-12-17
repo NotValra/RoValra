@@ -1,5 +1,4 @@
-import { callRobloxApi } from '../../core/api.js';
-import { getAuthenticatedUserId } from '../../core/user.js';
+import { callRobloxApi, callRobloxApiJson } from '../../core/api.js';
 import { observeElement } from '../../core/observer.js';
 import { Icon } from '../../core/ui/buildericon.js';
 import { ts } from '../../core/locale/i18n.js';
@@ -15,6 +14,21 @@ const CHIP_CLASSES =
 function getAssetId() {
     const match = window.location.pathname.match(/\/store\/asset\/(\d+)/);
     return match ? match[1] : null;
+}
+
+// create.roblox.com has no user-data meta tag
+// ask roblox who signed in
+async function getSignedInUserId() {
+    try {
+        const data = await callRobloxApiJson({
+            subdomain: 'users',
+            endpoint: '/v1/users/authenticated',
+            noCache: true,
+        });
+        return data?.id ? Number(data.id) : null;
+    } catch {
+        return null;
+    }
 }
 
 function favoriteEndpoint(userId, assetId) {
@@ -51,6 +65,8 @@ async function setFavorited(userId, assetId, favorite) {
         endpoint: favoriteEndpoint(userId, assetId),
         method: favorite ? 'POST' : 'DELETE',
         noCache: true,
+        // catalog doesnt expose x-csrf-token to create.roblox.com
+        useBackground: true,
     });
     if (!response.ok) {
         throw new Error(`favorite request failed: ${response.status}`);
@@ -134,17 +150,20 @@ function createFavoriteButton(assetId, asChip) {
 }
 
 async function loadFavoriteState(button, assetId) {
-    const userId = await getAuthenticatedUserId();
-    if (!userId || !button.isConnected) return;
-
-    const [favorited, count] = await Promise.all([
-        isFavorited(userId, assetId),
+    const [userId, count] = await Promise.all([
+        getSignedInUserId(),
         getFavoriteCount(assetId),
     ]);
+    const favorited = userId ? await isFavorited(userId, assetId) : false;
     if (!button.isConnected) return;
 
-    button.dataset.userId = String(userId);
     button.render(favorited, count);
+    if (!userId) {
+        button.title = ts('createRoblox.signInRequired');
+        return;
+    }
+
+    button.dataset.userId = String(userId);
     button.disabled = false;
 }
 
