@@ -13,6 +13,10 @@ import { API, fileMeshToTHREEGeometry } from 'roavatar-renderer';
 import * as THREE from 'three';
 import { OBJExporter } from 'three/examples/jsm/exporters/OBJExporter.js';
 
+const HEADER_BUTTONS = '[data-testid="asset-details-header-buttons"]';
+const HEADER_PRIMARY_ACTION =
+    '[data-testid="asset-details-header-primary-action"]';
+
 function saveAsFile(data, fileName, mimeType) {
     const blob = new Blob([data], { type: mimeType });
     const url = URL.createObjectURL(blob);
@@ -167,36 +171,54 @@ async function downloadAsset(assetId, format, deliveryInfo = null) {
     );
 }
 
+function getStoreAssetId() {
+    return (
+        getAssetIdFromUrl() ||
+        window.location.pathname.match(/\/store\/asset\/(\d+)/)?.[1] ||
+        null
+    );
+}
+
 async function addButton(buttonContainer) {
-    let assetId = getAssetIdFromUrl();
-    if (!assetId) {
-        const match = window.location.pathname.match(/\/store\/asset\/(\d+)/);
-        if (match) assetId = match[1];
-    }
+    const assetId = getStoreAssetId();
 
     if (
         !assetId ||
-        document.getElementById('rovalra-download-asset-btn') ||
-        buttonContainer.dataset.rovalraDownloadButtonPending === 'true'
+        document.getElementById('rovalra-download-asset-btn')?.dataset
+            .assetId === assetId ||
+        buttonContainer.dataset.rovalraDownloadButtonPending === assetId
     ) {
         return;
     }
 
-    buttonContainer.dataset.rovalraDownloadButtonPending = 'true';
+    buttonContainer.dataset.rovalraDownloadButtonPending = assetId;
 
-    const targetContainer =
-        buttonContainer.firstElementChild || buttonContainer;
     const assets = getAssets();
     const deliveryInfo = await getAssetDeliveryInfo(assetId);
-    if (document.getElementById('rovalra-download-asset-btn')) {
-        delete buttonContainer.dataset.rovalraDownloadButtonPending;
+    delete buttonContainer.dataset.rovalraDownloadButtonPending;
+
+    // the header row stays mounted when moving between assets
+    // drop old asset's button
+    const existingButton = document.getElementById(
+        'rovalra-download-asset-btn',
+    );
+    if (
+        getStoreAssetId() !== assetId ||
+        existingButton?.dataset.assetId === assetId
+    ) {
         return;
     }
+    existingButton?.remove();
+
+    // animated images get their own download menu from animatedImageDownload.js
+    if (deliveryInfo?.assetTypeId === 95) return;
+
     const isMesh =
         deliveryInfo?.assetTypeId === 4 || deliveryInfo?.assetTypeId === 40;
 
     const downloadButton = document.createElement('button');
     downloadButton.id = 'rovalra-download-asset-btn';
+    downloadButton.dataset.assetId = assetId;
     Object.assign(downloadButton.style, {
         display: 'flex',
         alignItems: 'center',
@@ -273,8 +295,17 @@ async function addButton(buttonContainer) {
         };
     }
 
-    targetContainer.prepend(downloadButton);
-    delete buttonContainer.dataset.rovalraDownloadButtonPending;
+    if (buttonContainer.matches(HEADER_BUTTONS)) {
+        buttonContainer.insertBefore(
+            downloadButton,
+            buttonContainer.querySelector(HEADER_PRIMARY_ACTION) ||
+                buttonContainer.firstChild,
+        );
+    } else {
+        (buttonContainer.firstElementChild || buttonContainer).prepend(
+            downloadButton,
+        );
+    }
 }
 
 export function init() {
@@ -297,6 +328,10 @@ export function init() {
                     addButton(buttonContainer);
                 },
             );
+
+            observeElement(HEADER_BUTTONS, (buttonContainer) => {
+                addButton(buttonContainer);
+            });
         }
     });
 }
