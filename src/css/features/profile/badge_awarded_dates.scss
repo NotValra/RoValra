@@ -25,19 +25,15 @@
     opacity: 1;
 }
 
-// Search and sort controls next to the "Badges" title of inventories.
-.rovalra-badge-inventory-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
-
+// Search and sort controls under the "Badges" title of inventories.
 .rovalra-badge-inventory-controls {
     display: flex;
+    clear: both;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: flex-end;
     gap: 8px;
+    margin: 8px 0 16px;
 }
 
 .rovalra-badge-inventory-search {
@@ -65,4 +61,12 @@
     justify-content: center;
     gap: 12px;
     padding: 12px 0;
+}
+
+// Roblox gives its cards a fixed height for a creator line these cards don't
+// have, which left big gaps between rows.
+.rovalra-badge-inventory-list > .item-card {
+    height: auto !important;
+    min-height: 0 !important;
+    margin-bottom: 16px;
 }

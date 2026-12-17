@@ -13,7 +13,6 @@ const SORTS = ['default', 'newest', 'oldest', 'nameAsc', 'nameDesc'];
 const PAGE_SIZE = 30;
 const SEARCH_DELAY_MS = 250;
 const CONTROLS_CLASS = 'rovalra-badge-inventory-controls';
-const HEADER_CLASS = 'rovalra-badge-inventory-header';
 const LIST_CLASS = 'rovalra-badge-inventory-list';
 const HIDDEN_CLASS = 'rovalra-badge-inventory-hidden';
 
@@ -358,21 +357,21 @@ function createSortDropdown() {
 }
 
 // The header is shared by every inventory category, so the controls are only
-// shown while the Badges tab is open.
+// shown while the Badges tab is open. They get their own row under Roblox's
+// header, so its layout is left untouched.
 function updateHeader(header) {
-    let controls = header.querySelector(`.${CONTROLS_CLASS}`);
+    const currentItems = header.closest('.current-items');
+    let controls = currentItems?.querySelector(`.${CONTROLS_CLASS}`);
     if (!isBadgesTab()) {
         controls?.remove();
-        header.classList.remove(HEADER_CLASS);
         return;
     }
     if (!controls) {
         controls = document.createElement('div');
         controls.className = CONTROLS_CLASS;
         controls.append(createSearch(), createSortDropdown());
-        header.classList.add(HEADER_CLASS);
-        header.appendChild(controls);
     }
+    if (header.nextElementSibling !== controls) header.after(controls);
 }
 
 function update() {
