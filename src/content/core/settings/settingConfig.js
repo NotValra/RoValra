@@ -712,6 +712,8 @@ export const SETTINGS_CONFIG = {
                 ],
                 type: 'checkbox',
                 default: true,
+                storageKey: ['rovalra_badge_inventory_sort'],
+                indexedDbStore: 'badgeAwardedDates',
             },
             freeBadgeQuotaEnabled: {
                 label: 'Free Badge Quota',

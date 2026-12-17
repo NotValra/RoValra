@@ -1,5 +1,8 @@
 import { callRobloxApi } from '../../../core/api.js';
-import { getBadgeAwardedDates } from '../../../core/apis/badges.js';
+import {
+    BADGE_STORE,
+    getBadgeAwardedDates,
+} from '../../../core/apis/badges.js';
 import { getUserIdFromInventoryUrl } from '../../../core/idExtractor.js';
 import { ts } from '../../../core/locale/i18n.js';
 import { observeElement } from '../../../core/observer.js';
@@ -18,7 +21,6 @@ const PAGE_SIZE = 30;
 const SEARCH_DELAY_MS = 250;
 // Saved badge lists: used as they are for an hour, then only the first page is
 // checked for new badges, and after a day the whole list is loaded again.
-const LISTS_STORE = 'badgeInventoryLists';
 const MAX_SAVED_LISTS = 10;
 const LIST_FRESH_MS = 60 * 60 * 1000;
 const LIST_MAX_AGE_MS = 24 * 60 * 60 * 1000;
@@ -123,7 +125,7 @@ async function addNewBadges(userId, savedBadges) {
 }
 
 async function loadAllBadges(userId, onProgress) {
-    const saved = await loadForUser(LISTS_STORE, userId);
+    const saved = await loadForUser(BADGE_STORE, 'list', userId);
     const savedBadges = Array.isArray(saved?.badges) ? saved.badges : [];
     const age = savedBadges.length ? Date.now() - saved.savedAt : Infinity;
 
@@ -139,7 +141,8 @@ async function loadAllBadges(userId, onProgress) {
         }
         badges ||= await fetchAllBadges(userId, onProgress);
         saveForUser(
-            LISTS_STORE,
+            BADGE_STORE,
+            'list',
             userId,
             { savedAt: Date.now(), badges },
             MAX_SAVED_LISTS,

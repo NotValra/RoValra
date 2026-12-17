@@ -8,7 +8,7 @@ const DEFAULT_RATE_LIMIT_DELAY_MS = 3000;
 const awardedDateCache = new Map();
 // When a badge was awarded never changes, so known dates are kept between
 // visits and only badges without a saved date are asked for again.
-const DATES_STORE = 'badgeAwardedDates';
+export const BADGE_STORE = 'badgeAwardedDates';
 const MAX_SAVED_USERS = 30;
 const savedDatesLoads = new Map();
 const pendingRequests = new Map();
@@ -209,7 +209,7 @@ function loadSavedDates(userId) {
     if (!savedDatesLoads.has(userId)) {
         savedDatesLoads.set(
             userId,
-            loadForUser(DATES_STORE, userId).then((saved) => {
+            loadForUser(BADGE_STORE, 'dates', userId).then((saved) => {
                 Object.entries(saved || {}).forEach(
                     ([badgeId, awardedDate]) => {
                         if (isValidDate(awardedDate)) {
@@ -236,7 +236,7 @@ function saveDatesForUser(userId) {
             saved[key.slice(prefix.length)] = result.awardedDate;
         }
     });
-    return saveForUser(DATES_STORE, userId, saved, MAX_SAVED_USERS);
+    return saveForUser(BADGE_STORE, 'dates', userId, saved, MAX_SAVED_USERS);
 }
 
 export async function getBadgeAwardedDates(userId, badgeIds, onProgress) {
