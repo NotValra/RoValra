@@ -418,12 +418,12 @@ async function getEstimate({ universeId, query, values }, page) {
             ? getEligibleRobux(universeId, query, periodStart)
             : {},
         page.splitEligible
-            ? getRewardsRobux(universeId, query, periodStart).catch(() => 0)
+            ? getRewardsRobux(universeId, query, periodStart)
             : page.isAds
               ? 0
               : pageRobux,
         page.splitEligible
-            ? getAdsRobux(universeId, query, periodStart).catch(() => 0)
+            ? getAdsRobux(universeId, query, periodStart)
             : page.isAds
               ? pageRobux
               : 0,
