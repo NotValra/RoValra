@@ -5,6 +5,12 @@ import { Icon } from '../../core/ui/buildericon.js';
 import { ts } from '../../core/locale/i18n.js';
 
 const BUTTON_ID = 'rovalra-favorite-asset-btn';
+const THUMBNAIL_COLUMN = '[data-testid="PLAYWRIGHT_thumbnailColumn"]';
+const HEADER_CHIPS = '[data-testid="asset-details-header-chips"]';
+const SAVE_CHIP = '[data-testid="asset-details-save-chip"]';
+
+const CHIP_CLASSES =
+    'bg-shift-300 content-action-utility relative clip focus-visible:outline-focus disabled:outline-none cursor-pointer flex justify-center items-center gap-xsmall radius-circle stroke-none padding-left-medium padding-right-medium height-800 text-label-medium';
 
 function getAssetId() {
     const match = window.location.pathname.match(/\/store\/asset\/(\d+)/);
@@ -51,39 +57,51 @@ async function setFavorited(userId, assetId, favorite) {
     }
 }
 
-function createFavoriteButton(assetId) {
+function createFavoriteButton(assetId, asChip) {
     const button = document.createElement('button');
     button.id = BUTTON_ID;
     button.type = 'button';
     button.disabled = true;
-    Object.assign(button.style, {
-        marginTop: '8px',
-        marginBottom: '8px',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '4px',
-        background: 'transparent',
-        border: 'none',
-        cursor: 'pointer',
-        padding: '0',
-        marginRight: '10px',
-        color: 'inherit',
-        fontWeight: 'bold',
-        fontSize: '14px',
-        fontFamily: 'inherit',
-    });
+    button.dataset.assetId = assetId;
 
-    const icon = Icon({ icon: 'star', filled: false, size: '24px' });
+    const icon = Icon({
+        icon: 'star',
+        filled: false,
+        size: asChip ? '16px' : '24px',
+    });
     const countText = document.createElement('span');
     countText.textContent = '0';
-    button.append(icon, countText);
 
-    button.addEventListener('mouseenter', () => {
-        countText.style.textDecoration = 'underline';
-    });
-    button.addEventListener('mouseleave', () => {
-        countText.style.textDecoration = 'none';
-    });
+    if (asChip) {
+        button.className = CHIP_CLASSES;
+        countText.className = 'padding-y-xsmall text-no-wrap';
+        button.append(icon, countText);
+    } else {
+        Object.assign(button.style, {
+            marginTop: '8px',
+            marginBottom: '8px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '4px',
+            background: 'transparent',
+            border: 'none',
+            cursor: 'pointer',
+            padding: '0',
+            marginRight: '10px',
+            color: 'inherit',
+            fontWeight: 'bold',
+            fontSize: '14px',
+            fontFamily: 'inherit',
+        });
+        button.append(icon, countText);
+
+        button.addEventListener('mouseenter', () => {
+            countText.style.textDecoration = 'underline';
+        });
+        button.addEventListener('mouseleave', () => {
+            countText.style.textDecoration = 'none';
+        });
+    }
 
     const render = (isFavorited, total) => {
         const label = ts(
@@ -130,12 +148,22 @@ async function loadFavoriteState(button, assetId) {
     button.disabled = false;
 }
 
-function addButton(thumbnailColumn) {
+function addButton(container) {
     const assetId = getAssetId();
-    if (!assetId || document.getElementById(BUTTON_ID)) return;
+    const existingButton = document.getElementById(BUTTON_ID);
+    if (!assetId || existingButton?.dataset.assetId === assetId) return;
 
-    const button = createFavoriteButton(assetId);
-    thumbnailColumn.insertAdjacentElement('afterend', button);
+    existingButton?.remove();
+
+    const asChip = container.matches(HEADER_CHIPS);
+    const button = createFavoriteButton(assetId, asChip);
+    if (asChip) {
+        const saveChip = container.querySelector(SAVE_CHIP);
+        if (saveChip) saveChip.after(button);
+        else container.append(button);
+    } else {
+        container.insertAdjacentElement('afterend', button);
+    }
     loadFavoriteState(button, assetId).catch((err) =>
         console.error('RoValra: Favorite button failed', err),
     );
@@ -147,6 +175,9 @@ export function init() {
     chrome.storage.local.get({ FavoriteAssetEnabled: true }, (result) => {
         if (!result.FavoriteAssetEnabled) return;
 
-        observeElement('[data-testid="PLAYWRIGHT_thumbnailColumn"]', (thumbnailColumn) => addButton(thumbnailColumn));
+        observeElement(THUMBNAIL_COLUMN, (thumbnailColumn) =>
+            addButton(thumbnailColumn),
+        );
+        observeElement(HEADER_CHIPS, (chips) => addButton(chips));
     });
 }
