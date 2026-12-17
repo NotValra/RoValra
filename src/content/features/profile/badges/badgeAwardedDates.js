@@ -14,10 +14,12 @@ const HOVER_CLASS = 'rovalra-badge-awarded-date-hover';
 const CARD_MARKER = 'data-rovalra-badge-awarded-card';
 const MAX_CARD_DEPTH = 6;
 const FLUSH_DELAY_MS = 150;
+const RESCAN_MS = 1000;
 
 // badgeId -> cards waiting for their date, flushed in one bulk request.
 const pending = new Map();
 let flushTimer = null;
+let rescanTimer = null;
 
 function isInventoryPage() {
     return /\/users\/(?:\d+\/)?inventory\/?$/i.test(location.pathname);
@@ -129,11 +131,21 @@ function handleBadgeLink(link) {
     flushTimer = setTimeout(flush, FLUSH_DELAY_MS);
 }
 
+function scanBadgeLinks() {
+    if (!/\/users\//i.test(location.pathname)) return;
+    document.querySelectorAll('a[href*="/badges/"]').forEach(handleBadgeLink);
+}
+
 export async function init() {
     if ((await settings.badgeAwardedDatesEnabled) === false) return;
     observeElement('a[href*="/badges/"]', handleBadgeLink, {
         multiple: true,
     });
+
+    // Roblox can reuse badge tiles and only change their link, which the
+    // observer above doesn't report, so the links are checked again now and
+    // then. Cards that already have their date are skipped.
+    if (!rescanTimer) rescanTimer = setInterval(scanBadgeLinks, RESCAN_MS);
 }
 
 export default init;
