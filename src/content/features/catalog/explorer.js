@@ -11,6 +11,11 @@ import { createOverlay } from '../../core/ui/overlay.js';
 import { getAssets } from '../../core/assets.js';
 import { callRobloxApi, callRobloxApiJson } from '../../core/api.js';
 import { addTooltip } from '../../core/ui/tooltip.js';
+import {
+    getAssetAccessBlock,
+    getAssetAccessBlockText,
+    getAssetDeliveryInfo,
+} from '../../core/utils/assetDelivery.js';
 import { createStyledInput } from '../../core/ui/catalog/input.js';
 import { createButton } from '../../core/ui/buttons.js';
 import { createDropdown } from '../../core/ui/dropdown.js';
@@ -5090,6 +5095,7 @@ function addCreateStoreButton(buttonContainer) {
 
     button.addEventListener('click', (e) => {
         e.preventDefault();
+        if (button.getAttribute('aria-disabled') === 'true') return;
         const name = (
             document.querySelector(
                 '[data-testid="assetHeadingDetailsTestId"] h1',
@@ -5111,6 +5117,13 @@ function addCreateStoreButton(buttonContainer) {
     } else {
         (buttonContainer.firstElementChild || buttonContainer).prepend(button);
     }
+
+    getAssetDeliveryInfo(assetId).then((info) => {
+        const block = getAssetAccessBlock(info);
+        if (!block || !button.isConnected) return;
+        button.setAttribute('aria-disabled', 'true');
+        addTooltip(button, getAssetAccessBlockText(block));
+    });
 }
 
 const CREATE_STORE_HEADER_BUTTONS =

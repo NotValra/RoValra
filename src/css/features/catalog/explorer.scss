@@ -594,6 +594,15 @@
     &:hover span:last-child {
         text-decoration: underline;
     }
+
+    &[aria-disabled='true'] {
+        opacity: 0.5;
+        cursor: not-allowed;
+
+        &:hover span:last-child {
+            text-decoration: none;
+        }
+    }
 }
 
 .rovalra-explorer-create-icon {
