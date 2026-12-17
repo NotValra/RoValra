@@ -703,6 +703,15 @@ export const SETTINGS_CONFIG = {
                 default: true,
                 contributors: [476449201],
             },
+            badgeAwardedDatesEnabled: {
+                label: 'Badge Awarded Dates on Profiles',
+                description: [
+                    'Shows when a user earned each badge on their profile when hovering the badge, and on every badge in their inventory.',
+                    'This feature was inspired by a RoSeal feature.',
+                ],
+                type: 'checkbox',
+                default: true,
+            },
             freeBadgeQuotaEnabled: {
                 label: 'Free Badge Quota',
                 description: [

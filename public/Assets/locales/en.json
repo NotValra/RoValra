@@ -955,6 +955,9 @@
     "badgeEarnedDate": {
         "unlocked": "Unlocked"
     },
+    "badgeAwardedDates": {
+        "awarded": "Awarded {{date}}"
+    },
     "lastEquipped": {
         "label": "Last Equipped"
     },
