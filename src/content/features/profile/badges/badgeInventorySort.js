@@ -25,6 +25,10 @@ const state = {
 
 // userId -> Promise of every badge the user has, loaded once per page visit.
 const allBadges = new Map();
+// userId -> { promise, ready } with the award time of every badge, so
+// switching between date sorts reuses one load instead of starting another.
+const allTimes = new Map();
+let showDatesProgress = null;
 let initialized = false;
 let searchTimer = null;
 
@@ -133,6 +137,26 @@ function compareBadges(a, b, dates) {
     }
 
     return byDefault;
+}
+
+function getAllAwardedTimes(userId, badges) {
+    if (!allTimes.has(userId)) {
+        const entry = { ready: false };
+        entry.promise = getAwardedTimes(userId, badges, (done, total) =>
+            showDatesProgress?.(done, total),
+        ).then(
+            (times) => {
+                entry.ready = true;
+                return times;
+            },
+            (error) => {
+                allTimes.delete(userId);
+                throw error;
+            },
+        );
+        allTimes.set(userId, entry);
+    }
+    return allTimes.get(userId);
 }
 
 async function getAwardedTimes(userId, badges, onProgress) {
@@ -291,17 +315,19 @@ async function render() {
         );
         let dates = new Map();
         if (state.sort === 'newest' || state.sort === 'oldest') {
-            setStatus(
-                ts('badgeInventorySort.loadingDates', {
-                    done: 0,
-                    total: filtered.length,
-                }),
-            );
-            dates = await getAwardedTimes(userId, filtered, (done, total) =>
-                setStatus(
-                    ts('badgeInventorySort.loadingDates', { done, total }),
-                ),
-            );
+            // Dates are loaded for every badge once, whatever the search.
+            const times = getAllAwardedTimes(userId, badges);
+            if (!times.ready) {
+                showDatesProgress = (done, total) =>
+                    setStatus(
+                        ts('badgeInventorySort.loadingDates', {
+                            done,
+                            total,
+                        }),
+                    );
+                setStatus(ts('badgeInventorySort.loadingDatesStart'));
+            }
+            dates = await times.promise;
             if (id !== state.renderId) return;
         }
 
