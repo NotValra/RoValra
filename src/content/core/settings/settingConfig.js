@@ -721,6 +721,15 @@ export const SETTINGS_CONFIG = {
                 type: 'checkbox',
                 default: true,
             },
+            supportedDevicesEnabled: {
+                label: 'Supported Devices',
+                description: [
+                    'Shows which devices an experience can be played on in its stats.',
+                ],
+                type: 'checkbox',
+                default: true,
+                contributors: ['9738215476'],
+            },
             updateHistoryEnabled: {
                 usesRovalraApi: true,
                 label: 'Update History',
