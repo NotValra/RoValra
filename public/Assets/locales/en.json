@@ -1928,6 +1928,9 @@
             "all": "No events found."
         }
     },
+    "badgesTab": {
+        "title": "Badges"
+    },
     "badgeSort": {
         "label": "Sort badges",
         "seeMore": "See More",

@@ -121,6 +121,7 @@ import { init as initBadgeLayoutToggle } from './features/games/badgeLayoutToggl
 import { init as initBadgeOwnership } from './features/games/badgeOwnership.js';
 import { init as initBadgeEarnedDate } from './features/games/badgeEarnedDate.js';
 import { init as initBadgeSort } from './features/games/badgeSort.js';
+import { init as initBadgesTab } from './features/games/badgesTab.js';
 import { init as initGameStatTimestamps } from './features/games/gameStatTimestamps.js';
 import { init as initFreeBadgeQuota } from './features/games/freeBadgeQuota.js';
 import { init as initServerList } from './features/games/serverlist/serverlist.js';
@@ -495,6 +496,7 @@ const featureRoutes = [
             initEvents,
             initHiddenBadges,
             initBadgeLayoutToggle,
+            initBadgesTab,
             initBadgeOwnership,
             initBadgeEarnedDate,
             initBadgeSort,

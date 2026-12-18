@@ -685,6 +685,15 @@ export const SETTINGS_CONFIG = {
                 default: true,
                 contributors: ['3050364170'],
             },
+            badgesTabEnabled: {
+                label: 'Separate Badges Tab',
+                description: [
+                    'Moves experience badges from About to their own tab.',
+                ],
+                type: 'checkbox',
+                default: false,
+                contributors: ['9738215476'],
+            },
             badgeOwnershipEnabled: {
                 label: 'Dim Unowned Badges',
                 description: [
