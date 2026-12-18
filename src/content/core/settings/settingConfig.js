@@ -1823,6 +1823,15 @@ export const SETTINGS_CONFIG = {
                 default: false,
                 contributors: ['760897332', '3598865306'],
             },
+            deletedUserNamesEnabled: {
+                label: "Show Deleted Users' Names",
+                description: [
+                    'Roblox shows deleted accounts as "Account Deleted". This fixes and shows their real display name and username instead',
+                ],
+                type: 'checkbox',
+                default: true,
+                contributors: ['1688886479'],
+            },
             robloxAdminBadgesEnabled: {
                 label: 'Roblox Admin Badges',
                 description: [
