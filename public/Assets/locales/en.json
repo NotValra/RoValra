@@ -955,6 +955,24 @@
     "badgeEarnedDate": {
         "unlocked": "Unlocked"
     },
+    "badgeAwardedDates": {
+        "awarded": "Awarded {{date}}"
+    },
+    "badgeInventorySort": {
+        "label": "Sort badges",
+        "default": "Default order",
+        "newest": "Newest first",
+        "oldest": "Oldest first",
+        "nameAsc": "Name A-Z",
+        "nameDesc": "Name Z-A",
+        "search": "Search by name or ID",
+        "loading": "Loading badges... {{count}}",
+        "empty": "No badges found.",
+        "loadFailed": "Couldn't load the badges.",
+        "page": "Page {{page}} of {{total}}",
+        "count_one": "{{formatted}} badge",
+        "count_other": "{{formatted}} badges"
+    },
     "lastEquipped": {
         "label": "Last Equipped"
     },
