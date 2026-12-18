@@ -94,7 +94,7 @@ async function makeHtml() {
                     icon-regular-robux
                     size-[var(--icon-size-medium)]">
             </span>
-            <span>${String(plusBenefits.robuxSavedWithPlus)}</span>
+            <span class="rovalra-streamer-robux-value">${String(plusBenefits.robuxSavedWithPlus)}</span>
             <span>${robuxSavedTranslationParts[1]}</span>
         </div>
         <div class="gap-y-small flex flex-col">
