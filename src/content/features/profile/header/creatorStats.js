@@ -8,12 +8,17 @@ import {
     observeElement,
 } from '../../../core/observer.js';
 import { settings } from '../../../core/settings/getSettings.js';
+import * as CacheHandler from '../../../core/storage/cacheHandler.js';
 import { createPill } from '../../../core/ui/general/pill.js';
 
 const GAME_PAGE_SIZE = 50;
 const API_BATCH_SIZE = 50;
 const OWNER_RANK = 255;
 const STAT_CLASS = 'rovalra-creator-stat';
+const CACHE_SECTION = 'creatorStats';
+// The list of experiences rarely changes, so it is reused for a while instead
+// of asking every owned community for its games on each profile visit.
+const UNIVERSE_IDS_CACHE_MS = 60 * 60 * 1000;
 
 let headerObserver = null;
 let headerChildrenObserver = null;
@@ -110,8 +115,11 @@ function findSocialStatsContainer(header, userId) {
     return null;
 }
 
-async function getCreatedUniverseIds(userId) {
-    const universeIds = new Set();
+// Collects public universe ids from a paged games endpoint.
+async function addUniverseIds(
+    universeIds,
+    endpointBase,
+) {
     const seenCursors = new Set();
 
     let cursor = '';
@@ -130,7 +138,7 @@ async function getCreatedUniverseIds(userId) {
         const data = await callRobloxApiJson({
             subdomain: 'games',
             endpoint:
-                `/v2/users/${userId}/games?${params.toString()}`,
+                `${endpointBase}?${params.toString()}`,
             method: 'GET',
         });
 
@@ -164,13 +172,67 @@ async function getCreatedUniverseIds(userId) {
         seenCursors.add(nextCursor);
         cursor = nextCursor;
     }
-
-    return Array.from(universeIds);
 }
 
-async function getCombinedGameStats(userId) {
+// Public experiences made by the user and by the communities they own.
+async function getCreatedUniverseIds(
+    userId,
+    ownedGroupIds,
+) {
+    const cacheKey = `universeIds_${userId}`;
+    const cached = await CacheHandler.get(
+        CACHE_SECTION,
+        cacheKey,
+        'session',
+        UNIVERSE_IDS_CACHE_MS,
+    );
+
+    if (Array.isArray(cached)) {
+        return cached;
+    }
+
+    const universeIds = new Set();
+    let complete = true;
+
+    await addUniverseIds(
+        universeIds,
+        `/v2/users/${userId}/games`,
+    );
+
+    for (const groupId of ownedGroupIds) {
+        try {
+            await addUniverseIds(
+                universeIds,
+                `/v2/groups/${groupId}/gamesV2`,
+            );
+        } catch (error) {
+            complete = false;
+            console.warn(
+                `RoValra: Failed to load experiences for community ${groupId}`,
+                error,
+            );
+        }
+    }
+
+    const result = Array.from(universeIds);
+
+    // Only reuse a complete list, so a failed request is retried next time.
+    if (complete) {
+        CacheHandler.set(CACHE_SECTION, cacheKey, result, 'session');
+    }
+
+    return result;
+}
+
+async function getCombinedGameStats(
+    userId,
+    ownedGroupIds,
+) {
     const universeIds =
-        await getCreatedUniverseIds(userId);
+        await getCreatedUniverseIds(
+            userId,
+            ownedGroupIds,
+        );
 
     if (!universeIds.length) {
         return {
@@ -282,20 +344,9 @@ async function getCommunityMemberCount(membership) {
     }
 }
 
-async function getOwnedCommunityStats(userId) {
-    const memberships =
-        await getUserCommunityMemberships(
-            userId,
-        );
-
-    const ownedMemberships = memberships.filter(
-        (membership) =>
-            isOwnedMembership(
-                membership,
-                userId,
-            ),
-    );
-
+async function getOwnedCommunityStats(
+    ownedMemberships,
+) {
     if (!ownedMemberships.length) {
         return {
             hasOwnedCommunities: false,
@@ -331,11 +382,54 @@ async function getOwnedCommunityStats(userId) {
     };
 }
 
+function getGroupId(membership) {
+    const groupId = Number(
+        membership?.group?.id,
+    );
+
+    return Number.isSafeInteger(groupId) &&
+        groupId > 0
+        ? groupId
+        : null;
+}
+
 async function loadCreatorStats(userId) {
+    const membershipResult =
+        await getUserCommunityMemberships(
+            userId,
+        ).then(
+            (memberships) => ({
+                memberships,
+            }),
+            (error) => ({ error }),
+        );
+
+    const ownedMemberships = (
+        membershipResult.memberships || []
+    ).filter((membership) =>
+        isOwnedMembership(
+            membership,
+            userId,
+        ),
+    );
+
+    const ownedGroupIds = ownedMemberships
+        .map(getGroupId)
+        .filter(Boolean);
+
     const [gameResult, communityResult] =
         await Promise.allSettled([
-            getCombinedGameStats(userId),
-            getOwnedCommunityStats(userId),
+            getCombinedGameStats(
+                userId,
+                ownedGroupIds,
+            ),
+            membershipResult.error
+                ? Promise.reject(
+                      membershipResult.error,
+                  )
+                : getOwnedCommunityStats(
+                      ownedMemberships,
+                  ),
         ]);
 
     if (gameResult.status === 'rejected') {
@@ -443,6 +537,7 @@ function renderStats(
             existingStats.has(stat),
         )
     ) {
+        fitRowToFreeSpace(container);
         return true;
     }
 
@@ -493,8 +588,55 @@ function renderStats(
     }
 
     container.append(...pills);
+    fitRowToFreeSpace(container);
 
     return true;
+}
+
+// The profile's action column (Join, Add Friend, ...) is drawn over the right
+// side of the header, so the stats row is limited to the space left of it and
+// allowed to wrap.
+function fitRowToFreeSpace(container) {
+    const overlay =
+        container.closest('.profile-header-overlay') ||
+        container.closest('.user-profile-header')?.parentElement;
+    if (!overlay) return;
+
+    container.style.flexWrap = 'wrap';
+    container.style.maxWidth = '';
+
+    const row = container.getBoundingClientRect();
+    let freeRight = Infinity;
+
+    overlay.querySelectorAll('button').forEach((button) => {
+        if (container.contains(button)) return;
+        const rect = button.getBoundingClientRect();
+        if (!rect.width || rect.left <= row.left + row.width * 0.4) return;
+        // Only buttons near the row, not the avatar buttons at the top.
+        if (rect.bottom < row.top - 150 || rect.top > row.bottom + 150) {
+            return;
+        }
+        freeRight = Math.min(freeRight, rect.left);
+    });
+
+    if (Number.isFinite(freeRight) && freeRight < row.right) {
+        container.style.maxWidth = `${Math.max(
+            0,
+            freeRight - row.left - 16,
+        )}px`;
+    }
+}
+
+let resizeListenerAdded = false;
+
+function fitAllRows() {
+    document
+        .querySelectorAll(`.${STAT_CLASS}`)
+        .forEach((pill) => {
+            if (pill.parentElement) {
+                fitRowToFreeSpace(pill.parentElement);
+            }
+        });
 }
 
 function scheduleRender(
@@ -545,6 +687,11 @@ async function attachHeader(
     }
 
     headerChildrenObserver?.disconnect();
+
+    if (!resizeListenerAdded) {
+        resizeListenerAdded = true;
+        window.addEventListener('resize', fitAllRows);
+    }
 
     headerChildrenObserver =
         observeChildren(header, () => {
