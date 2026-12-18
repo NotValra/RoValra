@@ -2133,6 +2133,15 @@ export const SETTINGS_CONFIG = {
                         options: TRANSACTION_FIAT_RATE_OPTIONS,
                         default: 'normal',
                     },
+                    robuxFiatInlineEstimatesEnabled: {
+                        labelKey:
+                            'robuxFiatEstimates.inlinePriceEstimates.label',
+                        descriptionKey:
+                            'robuxFiatEstimates.inlinePriceEstimates.description',
+                        type: 'checkbox',
+                        default: false,
+                        contributors: ['621023098'],
+                    },
                     robuxFiatEstimateGradient: {
                         label: 'Estimate Text Gradient',
                         description: [

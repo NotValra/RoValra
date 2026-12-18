@@ -286,6 +286,12 @@
             "exchangeSource": "Tipalti charges 1.9% to 3% to pay you in another currency"
         }
     },
+    "robuxFiatEstimates": {
+        "inlinePriceEstimates": {
+            "label": "Inline Price Estimates",
+            "description": "Show inline fiat estimates beside Robux prices across supported pages."
+        }
+    },
     "onboarding": {
         "title": "Welcome to RoValra!",
         "thankYou": "Thank you for installing <strong>RoValra</strong>!",

@@ -10,3 +10,31 @@
     -webkit-mask-mode: alpha;
     vertical-align: middle;
 }
+
+.rovalra-usd-estimate-inline-surface {
+    margin-inline-start: 0.25em;
+    vertical-align: baseline;
+}
+
+:is(#item-details, #item-details-section, .item-details-section) {
+    .text-robux-lg:has(+ .rovalra-usd-estimate-inline-surface) {
+        display: inline-block !important;
+        width: auto !important;
+        max-width: none !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+    }
+
+    .item-price-value:has(
+            > .text-robux-lg + .rovalra-usd-estimate-inline-surface
+        ),
+    .price-info-row-content:has(.rovalra-usd-estimate-inline-surface) {
+        max-width: 100%;
+        overflow: visible !important;
+        white-space: normal;
+    }
+
+    .rovalra-usd-estimate-inline-surface {
+        max-width: 100%;
+    }
+}

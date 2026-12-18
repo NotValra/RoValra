@@ -36,6 +36,10 @@ export const ROBUX_FIAT_ESTIMATE_DEFAULT_GRADIENT = {
 
 export const ROBUX_FIAT_SETTINGS_DEFAULTS = {
     robuxFiatEstimatesEnabled: false,
+    robuxFiatExperienceStoreEstimatesEnabled: false,
+    robuxFiatMarketplaceItemEstimatesEnabled: false,
+    robuxFiatRecommendationsEstimatesEnabled: false,
+    robuxFiatInventoryEstimatesEnabled: false,
     robuxFiatDisplayCurrency: 'USD',
     robuxFiatRateMode: ROBUX_FIAT_RATE_MODE_NORMAL,
     devexPayoutMethod: 'paypal',

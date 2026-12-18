@@ -1853,7 +1853,9 @@ function getContributions() {
                             )
                                 contributions[String(contributor)] = [];
                             contributions[String(contributor)].push({
-                                feature: subSettingData.label,
+                                feature: subSettingData.labelKey
+                                    ? ts(subSettingData.labelKey)
+                                    : subSettingData.label,
                                 key: subSettingName,
                                 isSetting: true,
                             });
@@ -5166,15 +5168,21 @@ export async function handleSearch(event) {
                 )) {
                     if (childDef.hidden) continue;
 
+                    const childLabelValue = childDef.labelKey
+                        ? ts(childDef.labelKey)
+                        : childDef.label;
+                    const childDescriptionValue = childDef.descriptionKey
+                        ? ts(childDef.descriptionKey)
+                        : childDef.description;
                     const childLabel = (
-                        Array.isArray(childDef.label)
-                            ? childDef.label.join(' ')
-                            : childDef.label || ''
+                        Array.isArray(childLabelValue)
+                            ? childLabelValue.join(' ')
+                            : childLabelValue || ''
                     ).toLowerCase();
                     const childDesc = (
-                        Array.isArray(childDef.description)
-                            ? childDef.description.join(' ')
-                            : childDef.description || ''
+                        Array.isArray(childDescriptionValue)
+                            ? childDescriptionValue.join(' ')
+                            : childDescriptionValue || ''
                     ).toLowerCase();
                     if (
                         `${childLabel} ${childDesc}`.includes(text) ||
