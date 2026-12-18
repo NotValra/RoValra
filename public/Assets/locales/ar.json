@@ -60,7 +60,9 @@
         "filterByRegion": "تصفية الخوادم حسب المنطقة",
         "filterByRegionItem": "تصفية حسب {{region}} ({{count}} خادم)",
         "filterByUptime": "تصفية الخوادم حسب مدة التشغيل (الأحدث/الأقدم)",
-        "filterByVersion": "تصفية الخوادم حسب إصدار اللعبة"
+        "filterByVersion": "تصفية الخوادم حسب إصدار اللعبة",
+        "searchingServers": "جارٍ البحث عن خوادم (تم العثور على {{count}})",
+        "filterDisabledByRoblox": "تم تعطيل هذه التصفية على هذه التجربة من قبل Roblox."
     },
     "guidelines": {
         "title": "إرشادات RoValra",
@@ -99,6 +101,8 @@
         "versionUnknown": "الإصدار غير معروف",
         "version": "الإصدار {{version}}",
         "versionLabel": "الإصدار",
+        "regionTooltip": "منطقة الخادم: {{region}}",
+        "performanceTooltip": "أداء الخادم",
         "latest": " (الأحدث)",
         "oldest": " (الأقدم)",
         "serverFull": "الخادم ممتلئ",
@@ -124,6 +128,7 @@
         "searchingInRegion": "جارٍ البحث في {{region}}...",
         "fallbackInactive": "أفضل الخوادم التالية عبر API غير نشطة. جارٍ الفحص محليًا عن {{region}}...",
         "noServersApi": "لم يتم العثور على خوادم في {{region}} عبر API. جارٍ الفحص محليًا...",
+        "apiTimedOut": "باحث المنطقة الخاص بRoValra استغرق كثير من الوقت للعثور على {{region}}, غالبًا بسبب تغييرات من Roblox. جارٍ اللجوء إلى العثور على {{region}} محليًّا.",
         "loadBalancing": "تُستخدم {{region}} لموازنة الأحمال وغالبًا لا تكون نشطة إلا تحت حمل كبير. جارٍ الفحص...",
         "foundJoining": "تم العثور على {{region}}! جارٍ الانضمام...",
         "foundContinuing": "تم العثور على: {{region}}. متابعة البحث عن {{targetRegion}}...",
@@ -181,6 +186,14 @@
         "effects": "التأثيرات",
         "limiteds": "العناصر المحدودة"
     },
+    "tradeCompletedDate": {
+        "completedOn": "تم",
+        "created": "تم إنشاؤه:",
+        "sent": "تم إرساله",
+        "received": "تم استلامه:",
+        "completed": "تم: ",
+        "notFound": "لم يتم العثور عليه"
+    },
     "trading": {
         "searchInventory": "بحث في المخزون",
         "continueSearch": "متابعة البحث",
@@ -207,6 +220,72 @@
         "youGive": "أنت تعطي",
         "youGet": "أنت تحصل على"
     },
+    "updateChangelog": {
+        "title": "تم تحديث RoValra",
+        "fromVersion": "من الإصدار {{version}}",
+        "description": "ألقِ نظرة على سجل التغييرات لرؤية ما تغير في هذا الإصدار.",
+        "viewChangelog": "اطلع على آخر المستجدات"
+    },
+    "devexEstimate": {
+        "title": "الأرباح التقديرية من DevEx",
+        "tooltip": "الأرباح التقديرية من DevEx للفترة المحددة بما في ذلك مكافآت المبدعين. التصاريح ومنتجات المطورين والاشتراكات التي يشتريها اللاعبون الأمريكيون التي تبلغ أعمارهم 18 عامًا فأكثر تحقق معدل أرباح أعلى.",
+        "rewardsTooltip": "الأرباح التقديرية من DevEx للفترة المحددة وفقًا للمعدل القياسي لDevEx.",
+        "loading": "جارٍ التحميل...",
+        "loadFailed": "تعذر تحميل الأرباح التقديرية من DevEx.",
+        "range_one": "آخر يوم",
+        "range_other": "آخر {{count}} أيام",
+        "rangeCustom_one": "يوم واحد",
+        "rangeCustom_other": "{{count}} أيام",
+        "rangeDates": "من {{start}} إلى {{end}}",
+        "earnings": "الأرباح التقديرية",
+        "payout": "ستحصل على",
+        "eligibleRobux": "الRobux لمن يبلغ 18 عامًا فأكثر للأمريكيون",
+        "standardRobux": "الRobux الأخرى",
+        "rewardsRobux": "مكافآت المبدعين",
+        "details": {
+            "show": "كيف يتم حسابها",
+            "hide": "إخفاء كيف يتم حسابها"
+        },
+        "breakdown": {
+            "show": "عرض التفاصيل",
+            "hide": "إخفاء التفاصيل",
+            "details": {
+                "eligible": "{{young}} Robux جاء من اللاعبين الأمريكيين التي تبلغ أعمارهم 18-20 عامًا و {{adult}} من اللاعبين التي تبلغ أعمارهم 21 عامًا فأكثر، وهو ما يمثل {{percent}} مما أنفقه اللاعبون. ولا تُحتسب عمولات عناصر الشخصية.",
+                "rewards": "يغطي سعر الصرف الخاص بفئة 18 عامًا فأكثر في الولايات المتحدة على Roblox مشتريات اللاعبين فقط، لذا تُحتسب مكافآت المبدعين بالسعر القياسي.",
+                "rates": "يدفع برنامج DevEx مبلغ {{premium}} لكل Robux مقابل مشتريات فئة 18 عامًا فأكثر في الولايات المتحدة، ومبلغ {{standard}} للبقية، وذلك وفقًا للمبلغ الذي تسحبه.",
+                "exchange": "سعر الصرف اليوم هو 1 دولار أمريكي = {{rate}} {{currency}}.",
+                "tax": "تحدد Roblox الاستقطاع الضريبي الأمريكي الخاص بك من خلال نموذجك الضريبي.",
+                "fees": "تحدد Tipalti رسوم الدفع. اختر طريقة الدفع الخاصة بك في إعدادات RoValra."
+            },
+            "links": {
+                "demographics": "البيانات الديموغرافية (السكانية)",
+                "creatorRewards": "مكافآت المبدعين",
+                "devex": "DevEx",
+                "taxes": "الضرائب",
+                "fees": "الرسوم",
+                "settings": "الإعدادات",
+                "announcement": "إعلان من Roblox",
+                "rates": "معدلات RoValra"
+            },
+            "columns": {
+                "item": "العنصر",
+                "robux": "Robux",
+                "rate": "المعدل",
+                "amount": "الكمية"
+            },
+            "robux": "مكافآت المبدعين",
+            "eligibleSource": "التصاريح والمنتجات والاشتراكات التي تم شراؤها من اللاعبين الأمريكيون التي تبلغ أعمارهم 18 عامًا فأكثر",
+            "otherSource": "كل ما أنفقه اللاعبون غير ذلك",
+            "rewardsSource": "دفعتها Roblox وفقًا للمعدل القياسي",
+            "tax": "اقتطاع الضريبة الأمريكية",
+            "taxSource": "من صفحة الرسوم الخاصة بك",
+            "fee": "رسوم {{method}}",
+            "feeSource": "تقوم Tipalti بفرض هذه الرسوم مرة واحدة عند كل عملية دفع",
+            "feeCap": "الرسوم {{fee}}، بأقصى حد {{cap}}",
+            "exchange": "تحويل العملات",
+            "exchangeSource": "تقوم Tipalti بفرض رسوم تتراوح بين 1.9% و3% لدفع مستحقاتك بعملة أخرى"
+        }
+    },
     "onboarding": {
         "title": "مرحبًا بك في RoValra!",
         "thankYou": "شكرًا لتثبيت <strong>RoValra</strong>!",
@@ -224,6 +303,20 @@
         "assetFallback": "الأصل {{id}}",
         "verifiedBadge": "شارة التحقق",
         "by": "بواسطة"
+    },
+    "betterGraphs": {
+        "summary": "متوسط السعر خلال الفترة المحددة",
+        "series": {
+            "price": "متوسط السعر مؤخرًا",
+            "volume": "الحجم"
+        },
+        "ranges": {
+            "30d": "30 يومًا ",
+            "90d": "90 يومًا",
+            "180d": "180 يوم",
+            "1y": "سنة واحدة",
+            "all": "كل الأوقات"
+        }
     },
     "catalogItemSales": {
         "sales": "المبيعات",
@@ -296,7 +389,15 @@
         "publishedGame": "لقد نشرت اللعبة",
         "saveSettingsUnavailable": "فشل حفظ الإعدادات. واجهة Storage API غير متاحة.",
         "groupsLoadFailed": "فشل تحميل المجموعات. يرجى التحديث والمحاولة مجددًا.",
-        "noGroupSelected": "لم يتم اختيار مجموعة. يرجى المحاولة مجددًا."
+        "noGroupSelected": "لم يتم اختيار مجموعة. يرجى المحاولة مجددًا.",
+        "indicatorSupported": "40%",
+        "indicatorUnsupported": "40% غير متاح",
+        "indicatorSupportedTooltip": "يمكن شراء هذا العنصر بطريقة 40%.",
+        "indicatorUnsupportedTooltip": "لا يمكن شراء هذا العنصر بطريقة 40% لأنها محدودة أو يقوم الصانع ببيعها فقط على السوق.",
+        "filterTitle": "طريقة 40%",
+        "filterAll": "الكل",
+        "filterAvailable": "40% متاح",
+        "filterApply": "تطبيق"
     },
     "risk": {
         "projected": "تم وضع علامة على العنصر بأنه مُسقَط.",
@@ -321,7 +422,8 @@
         "notFound": "غير موجود",
         "failedToLoad": "فشل التحميل",
         "onHold": "قيد الانتظار",
-        "faeItem": "عنصر FAE"
+        "faeItem": "عنصر FAE",
+        "licensed": "مرخص"
     },
     "inventory": {
         "openRolimons": "فتح في Rolimon's",
@@ -348,7 +450,8 @@
         "loading": "جارٍ تحميل اللعبة…",
         "all": "الكل",
         "topic": "الألعاب المحفوظة",
-        "empty": "لا توجد ألعاب محفوظة في هذه الفئة."
+        "empty": "لا توجد ألعاب محفوظة في هذه الفئة.",
+        "noneYet": "لا توجد ألعاب في قائمة المفضلة حتى الآن"
     },
     "homeLayout": {
         "untitled": "بدون عنوان",
@@ -378,7 +481,11 @@
         "myProfile": "ملفي الشخصي",
         "disabled": "معطّل",
         "show": "إظهار",
-        "hide": "إخفاء"
+        "hide": "إخفاء",
+        "add": "إضافة",
+        "addButton": "إضافة زر",
+        "buttonPlaceholder1": "الاسم",
+        "buttonPlaceholder2": "رابط الموقع"
     },
     "topbarLayout": {
         "empty": "تعذر على RoValra العثور على أي عناصر مدعومة في الشريط العلوي.",
@@ -404,6 +511,12 @@
             "settings": "الإعدادات"
         }
     },
+    "homeGreeting": {
+        "morning": "صباح الخير, {{name}}",
+        "afternoon": "نهارك سعيد, {{name}}",
+        "evening": "مساء الخير, {{name}}",
+        "night": "ليلة سعيدة, {{name}}"
+    },
     "friendsCarouselRedesign": {
         "prevFriends": "الأصدقاء السابقون",
         "nextFriends": "المزيد من الأصدقاء",
@@ -414,7 +527,9 @@
         "friendFallback": "صديق",
         "join": "انضمام",
         "chat": "دردشة",
-        "viewProfile": "عرض الملف الشخصي"
+        "viewProfile": "عرض الملف الشخصي",
+        "canJoin": "يمكنكما اللعب معًا",
+        "notJoinable": "لا يمكن الانضمام للعب مع المستخدم حاليًا."
     },
     "friendLabels": {
         "menuAction": "تعيين تسمية للصديق",
@@ -425,7 +540,13 @@
         "friendFallback": "صديق",
         "save": "حفظ",
         "remove": "إزالة",
-        "cancel": "إلغاء"
+        "cancel": "إلغاء",
+        "newLabel": "علامة جديدة",
+        "color": "اللون",
+        "icon": "الأيقونة",
+        "updatePreset": "تحديث العلامة",
+        "deletePreset": "حذف العلامة",
+        "confirmDeletePreset": "هل تريد حذف هذه العلامة لكل صديق يستخدمها؟"
     },
     "underratedGames": {
         "topic": "ألعاب غير مقدّرة بما يكفي",
@@ -443,7 +564,28 @@
         "thisYear": "هذا العام",
         "allTime": "كل الوقت",
         "hours": "{{value}} ساعة",
-        "minutes": "{{value}} دقيقة"
+        "minutes": "{{value}} دقيقة",
+        "totalLabel": "وقت اللعب الإجمالي:",
+        "mostPlayed": "الأكثر لعبًا",
+        "playedOn": "تم اللعب في تاريخ {{date}}",
+        "weekOf": "أسبوع {{date}}",
+        "noActivity": "لا يوجد وقت لاعب",
+        "moreGames": "+{{count}} أكثر",
+        "public": "إظهار وقت اللعب للجميع",
+        "publicTooltip": "تجعل أي شخص يستخدم RoValra يرى وقت اللعب الخاص بك.",
+        "publicLocked": "يُشترط أن تكون متبرعًا من المستوى الثالث لجعل وقت اللعب الخاص بك متاحًا للجميع.",
+        "publicFailed": "تعذر تحديث ظهور وقت اللعب الخاص بك. حاول مرة أخرى لاحقًا.",
+        "sampleGame": "التجربة {{number}}",
+        "previewOwnTitle": "لم يتم تتبع وقت لعب حتى الآن",
+        "previewOwnText": "العب التجارب مع تفعيل تتبع وقت اللعب في إعدادات RoValra وستظهر هنا."
+    },
+    "mutualFriends": {
+        "pill_one": "{{count}} صديق مشترك",
+        "pill_other": "{{count}} من الأصدقاء المشتركين",
+        "tooltip": "الأصدقاء المشتركون بينك وبين هذا المستخدم",
+        "tab": "المشتركون",
+        "title": "الأصدقاء المشتركون ({{count}})",
+        "empty": "ليس لديك أصدقاء مشتركون مع هذا المستخدم."
     },
     "trustedFriends": {
         "pendingConnection": "صديق موثوق قيد الانتظار",
@@ -488,6 +630,8 @@
         "overlayText": "التجارب المخفية",
         "noHiddenGames": "ليس لدى هذا المستخدم تجارب مخفية.",
         "buttonText": "التجارب المخفية",
+        "publicExperiences": "التجارب العامة",
+        "hiddenExperiences": "التجارب المخفية",
         "labels": {
             "sort": "ترتيب",
             "order": "الاتجاه",
@@ -593,6 +737,32 @@
         "send": "إرسال"
     },
     "privateServer": {
+        "moreOptions": "خيارات أكثر",
+        "filters": {
+            "button": "التصفيات",
+            "title": "تصفيات الخوادم الخاصة",
+            "sortTitle": "الترتيب حسب",
+            "sort": {
+                "default": "الافتراضي",
+                "players": "اللاعبون",
+                "name": "الاسم",
+                "owner": "المالك"
+            },
+            "descending": "من الأعلى إلى الأقل",
+            "ascending": "من الأقل إلى الأعلى",
+            "playersTitle": "اللاعبون",
+            "any": "البعض",
+            "hasPlayers": "يحتوي على لاعبين",
+            "empty": "فارغ",
+            "ownerTitle": "المالك",
+            "anyone": "أي أحد",
+            "mine": "خاص بي",
+            "others": "الآخرين",
+            "reset": "إعادة الضبط",
+            "apply": "تطبيق",
+            "includedWith": "مرفق مع",
+            "plus": "Plus"
+        },
         "processingTitle": "جارٍ معالجة الخوادم",
         "starting": "جارٍ البدء...",
         "cancel": "إلغاء",
@@ -618,7 +788,8 @@
         "setActive": "تعيين كنشط",
         "noServersFound": "لم يتم العثور على خوادم خاصة بالحالة {{status}}.",
         "byCreator": "بواسطة ",
-        "allowJoining": "السماح بالانضمام"
+        "allowJoining": "السماح بالانضمام",
+        "friendsAllowed": "الأصدقاء مسموح لهم"
     },
     "firstAccount": {
         "label": "الحساب الأول",
@@ -1185,18 +1356,6 @@
                 "name": "خصوصية المخزون"
             }
         }
-    },
-    "qolToggles": {
-        "onlineStatus": "حالة الاتصال",
-        "joinStatus": "حالة التجربة",
-        "privateServerPrivacy": "خصوصية الخادم الخاص",
-        "inventoryVisibility": "ظهور المخزون",
-        "everyone": "الجميع",
-        "friendsFollowingAndFollowers": "الأصدقاء والمتابعون والمتابَعون",
-        "friendsAndFollowing": "الأصدقاء والمتابَعون",
-        "friends": "الأصدقاء",
-        "trustedFriends": "الأصدقاء الموثوقون",
-        "noOne": "لا أحد"
     },
     "groupFunds": {
         "loading": "جارٍ التحميل...",
@@ -2151,5 +2310,17 @@
     "pinnedFriends": {
         "pin": "تثبيت في الأعلى",
         "unpin": "إلغاء التثبيت"
+    },
+    "qolToggles": {
+        "onlineStatus": "حالة الاتصال",
+        "joinStatus": "حالة التجربة",
+        "privateServerPrivacy": "خصوصية الخادم الخاص",
+        "inventoryVisibility": "ظهور المخزون",
+        "everyone": "الجميع",
+        "friendsFollowingAndFollowers": "الأصدقاء والمتابعون والمتابَعون",
+        "friendsAndFollowing": "الأصدقاء والمتابَعون",
+        "friends": "الأصدقاء",
+        "trustedFriends": "الأصدقاء الموثوقون",
+        "noOne": "لا أحد"
     }
 }
