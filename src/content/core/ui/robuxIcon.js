@@ -33,9 +33,46 @@ const VALUE_TEXT_SELECTOR =
     '.text-robux, .text-robux-tile, .text-robux-lg, .robux-line-value, #rovalra-stat-robux, #nav-robux-amount, .rovalra-stat-value';
 const USD_TARGET_ICON_SELECTOR =
     '.icon-robux-16x16, .icon-robux-28x28, .icon-robux-gray-16x16, .icon-robux-tile, .rovalra-robux-icon, .rovalra-robux-glyph';
-const USD_TARGET_VALUE_SELECTOR = `${VALUE_TEXT_SELECTOR}, .item-card-price, .store-card-price, .subscription-card-price, .icon-robux-container, .amount.icon-robux-container, .amount-cell, #navbar-robux .nav-robux-icon, #rbx-game-passes .store-card-price, #roseal-game-passes .store-card-price, .gear-passes-container .store-card-price, .game-dev-store .store-card-price`;
 const IGNORE_USD_SELECTOR =
     '.rovalra-usd-estimate, .tooltip, .rovalra-tooltip, .modal-dialog, [data-rovalra-skip-usd-estimate], #rovalra-stat-transactions, #rovalra-stat-money-spent, #rovalra-premium-breakdown-container, #rovalra-purchase-breakdown-container, .rovalra-trade-summary, .rovalra-total-value-line, .rovalra-total-demand-line, .rovalra-value-label';
+
+const MARKETPLACE_INLINE_FIAT_SURFACE = {
+    selector:
+        '#item-details .text-robux-lg, #item-details-section .text-robux-lg, .item-details-section .text-robux-lg',
+    surfaceId: 'marketplaceItemDetailPrice',
+};
+
+const INVENTORY_PROFILE_TRADE_FIAT_SURFACE = {
+    selector: [
+        '#assetsItems .item-card-price .text-robux-tile',
+        '.profile-content .item-card-container .item-card-price .text-robux-tile',
+        '.profile-tab-content .item-card-container .item-card-price .text-robux-tile',
+        '.trade-request-window-offers .trade-request-item .text-robux-lg.robux-line-value',
+        '.trade-list-detail-offers .trade-request-item .text-robux-lg.robux-line-value',
+        '.trade-request-window-offers .trade-request-item .item-card-price .text-robux-tile',
+        '.trade-list-detail-offers .trade-request-item .item-card-price .text-robux-tile',
+    ].join(', '),
+    surfaceId: 'inventoryProfileTrade',
+};
+
+const INLINE_FIAT_SURFACES = [
+    {
+        selector: '.store-card-price .text-robux',
+        surfaceId: 'experienceStoreCards',
+    },
+    MARKETPLACE_INLINE_FIAT_SURFACE,
+    {
+        selector:
+            '#item-list-container-recommendations .text-robux-tile, .sponsored-item-card .text-robux-tile',
+        surfaceId: 'recommendationsSponsoredCarousels',
+    },
+    INVENTORY_PROFILE_TRADE_FIAT_SURFACE,
+];
+
+const INLINE_FIAT_TARGET_SELECTOR = INLINE_FIAT_SURFACES.map(
+    (surface) => surface.selector,
+).join(', ');
+const USD_TARGET_VALUE_SELECTOR = `${VALUE_TEXT_SELECTOR}, ${INLINE_FIAT_TARGET_SELECTOR}, .store-card-price, .subscription-card-price, .icon-robux-container, .amount.icon-robux-container, .amount-cell, #navbar-robux .nav-robux-icon, #rbx-game-passes .store-card-price, #roseal-game-passes .store-card-price, .gear-passes-container .store-card-price, .game-dev-store .store-card-price`;
 
 const STREAMER_ROBUX_HIDDEN_SELECTOR = '[data-rovalra-robux-hidden="true"]';
 const STREAMER_ROBUX_BALANCE_SELECTOR =
@@ -51,6 +88,8 @@ let robuxPricingPromise = null;
 let robuxIconInitialized = false;
 let streamerHideRobuxEnabled = false;
 let streamerRobuxRevealed = false;
+let robuxFiatInlineEstimatesPromise = null;
+const observedMarketplacePriceElements = new WeakSet();
 
 function scheduleUsdRefresh(delay = 0) {
     window.setTimeout(() => {
@@ -58,11 +97,18 @@ function scheduleUsdRefresh(delay = 0) {
     }, delay);
 }
 
-function removeAllEstimates() {
+function removeAllEstimates(preserveNavbar = false) {
     document
         .querySelectorAll('.rovalra-usd-estimate')
-        .forEach((el) => el.remove());
+        .forEach((el) => {
+            if (preserveNavbar && shouldUseTrackedNavbarCurrency(el)) return;
+            el.remove();
+        });
     document.querySelectorAll('[data-rovalra-usd-amount]').forEach((el) => {
+        if (preserveNavbar && shouldUseTrackedNavbarCurrency(el)) {
+            delete el.dataset.rovalraUsdAmount;
+            return;
+        }
         delete el.dataset.rovalraUsdAmount;
     });
 }
@@ -86,6 +132,72 @@ function clearEstimateState(element) {
 
     delete element.dataset.rovalraUsdAmount;
     delete element.dataset.rovalraTooltipText;
+}
+
+function getInlineFiatSurface(element) {
+    if (!(element instanceof HTMLElement)) return null;
+
+    return (
+        INLINE_FIAT_SURFACES.find(
+            (surface) => element.closest(surface.selector) !== null,
+        ) || null
+    );
+}
+
+async function areRobuxFiatEstimatesEnabled() {
+    const fiatSettings = await getRobuxFiatSettings();
+    return fiatSettings.robuxFiatEstimatesEnabled === true;
+}
+
+function getRobuxFiatInlineEstimatesEnabled() {
+    if (!robuxFiatInlineEstimatesPromise) {
+        robuxFiatInlineEstimatesPromise = new Promise((resolve) => {
+            chrome.storage.local.get(
+                'robuxFiatInlineEstimatesEnabled',
+                (settings) => {
+                    resolve(
+                        settings.robuxFiatInlineEstimatesEnabled === true,
+                    );
+                },
+            );
+        });
+    }
+
+    return robuxFiatInlineEstimatesPromise;
+}
+
+function removeEstimateForElement(element) {
+    if (!(element instanceof HTMLElement)) return;
+
+    const anchor = getEstimateAnchor(element);
+    const targets = new Set([element, anchor].filter(Boolean));
+    targets.forEach((target) => {
+        if (!(target instanceof HTMLElement)) return;
+
+        target
+            .querySelectorAll('.rovalra-usd-estimate')
+            .forEach((estimate) => estimate.remove());
+        if (
+            target.nextElementSibling instanceof HTMLElement &&
+            target.nextElementSibling.classList.contains(
+                'rovalra-usd-estimate',
+            )
+        ) {
+            target.nextElementSibling.remove();
+        }
+        clearEstimateState(target);
+    });
+}
+
+function attachEstimateTooltip(element, text) {
+    element.dataset.rovalraTooltipText = text;
+    if (element.dataset.rovalraTooltipAttached) return;
+
+    addTooltip(element, (target) => target.dataset.rovalraTooltipText || '', {
+        position: 'top',
+        shouldShow: (target) => Boolean(target.dataset.rovalraTooltipText),
+    });
+    element.dataset.rovalraTooltipAttached = 'true';
 }
 
 function removeStreamerHiddenEstimates() {
@@ -289,7 +401,11 @@ function getEstimateFreeText(element) {
 }
 
 function getRobuxAmountFromElement(element) {
-    return cleanPrice(getEstimateFreeText(element));
+    const text = getEstimateFreeText(element).trim();
+    if (!/^\d+(?:[,. '\u00a0\u202f]\d{3})*$/.test(text)) return 0;
+
+    const amount = cleanPrice(text);
+    return Number.isSafeInteger(amount) && amount > 0 ? amount : 0;
 }
 
 function shouldUseTrackedNavbarCurrency(element) {
@@ -391,10 +507,52 @@ function isValidEstimateContainer(element) {
     if (!(element instanceof HTMLElement)) return false;
     if (element.closest(IGNORE_USD_SELECTOR)) return false;
     if (isStreamerHiddenRobuxElement(element)) return false;
+    if (
+        element.closest(
+            '.trade-request-window-offers, .trade-list-detail-offers',
+        ) &&
+        !element.closest('.trade-request-item')
+    ) {
+        return false;
+    }
 
     if (element.closest('#navbar-robux .nav-credit')) return false;
     if (element.matches('.rovalra-usd-estimate')) return false;
     return true;
+}
+
+function getExistingEstimate(anchor) {
+    const nestedEstimate = anchor.querySelector('.rovalra-usd-estimate');
+    if (nestedEstimate instanceof HTMLElement) return nestedEstimate;
+
+    const adjacentEstimate = anchor.nextElementSibling;
+    return adjacentEstimate instanceof HTMLElement &&
+        adjacentEstimate.classList.contains('rovalra-usd-estimate')
+        ? adjacentEstimate
+        : null;
+}
+
+function shouldSkipEstimateProcessing(element, anchor, amount, surface) {
+    if (
+        element.matches('.rovalra-usd-estimate') ||
+        element.closest('.rovalra-usd-estimate')
+    ) {
+        return true;
+    }
+
+    const existingEstimate = getExistingEstimate(anchor);
+    const estimateMatchesSurface =
+        existingEstimate &&
+        (!surface ||
+            existingEstimate.dataset.rovalraFiatSurface ===
+                surface.surfaceId);
+
+    if (!estimateMatchesSurface) return false;
+
+    const markedAmounts = [element, anchor]
+        .map((target) => Number(target.dataset.rovalraUsdAmount))
+        .filter(Number.isFinite);
+    return markedAmounts.length > 0 && markedAmounts.includes(amount);
 }
 
 function buildEstimateStyle(fiatSettings) {
@@ -548,17 +706,31 @@ function applyEstimateStyle(el, style) {
 }
 
 function upsertEstimate(anchorElement, estimate, options = {}) {
-    const anchor = getEstimateAnchor(anchorElement);
+    const surfaceId = options.surfaceId;
+    const inlineEnabled = options.inlineEnabled === true;
+    const marketplacePrice =
+        surfaceId === MARKETPLACE_INLINE_FIAT_SURFACE.surfaceId &&
+        anchorElement instanceof HTMLElement
+            ? anchorElement.closest(MARKETPLACE_INLINE_FIAT_SURFACE.selector)
+            : null;
+    const anchor = marketplacePrice || getEstimateAnchor(anchorElement);
     if (!(anchor instanceof HTMLElement)) return null;
     const compact = options.compact === true;
 
     const useInline =
+        inlineEnabled &&
         anchor.closest(TOOLTIP_FIAT_LOCATIONS) === null &&
         (anchor.closest(INLINE_FIAT_LOCATIONS) !== null ||
             isTransactionsPage() ||
-            isGroupRevenuePage());
+            isGroupRevenuePage() ||
+            Boolean(surfaceId) ||
+            options.forceInline === true);
 
-    const appendInside = options.appendInside ?? useInline;
+    const appendInside =
+        options.appendInside ??
+        (surfaceId
+            ? surfaceId !== MARKETPLACE_INLINE_FIAT_SURFACE.surfaceId
+            : useInline);
 
     const text = typeof estimate === 'string' ? estimate : estimate?.text;
     if (!text) return null;
@@ -567,20 +739,28 @@ function upsertEstimate(anchorElement, estimate, options = {}) {
     if (useInline) {
         let estimateEl = null;
 
+        const nestedEstimates = Array.from(anchor.children).filter(
+            (child) =>
+                child instanceof HTMLElement &&
+                child.classList.contains('rovalra-usd-estimate'),
+        );
+
         if (appendInside) {
-            estimateEl = Array.from(anchor.children).find(
-                (child) =>
-                    child instanceof HTMLElement &&
-                    child.classList.contains('rovalra-usd-estimate'),
-            );
+            const existingEstimates = nestedEstimates;
+            estimateEl = existingEstimates[0] || null;
+            existingEstimates.slice(1).forEach((duplicate) => duplicate.remove());
         } else {
-            estimateEl =
+            const siblingEstimate =
                 anchor.nextElementSibling instanceof HTMLElement &&
                 anchor.nextElementSibling.classList.contains(
                     'rovalra-usd-estimate',
                 )
                     ? anchor.nextElementSibling
                     : null;
+            estimateEl = siblingEstimate || nestedEstimates[0] || null;
+            nestedEstimates.forEach((nestedEstimate) => {
+                if (nestedEstimate !== estimateEl) nestedEstimate.remove();
+            });
         }
 
         if (!estimateEl) {
@@ -597,6 +777,14 @@ function upsertEstimate(anchorElement, estimate, options = {}) {
             } else {
                 anchor.insertAdjacentElement('afterend', estimateEl);
             }
+        } else if (!appendInside && estimateEl.parentElement === anchor) {
+            anchor.insertAdjacentElement('afterend', estimateEl);
+        }
+
+        if (surfaceId) {
+            estimateEl.classList.add('rovalra-usd-estimate-inline-surface');
+            estimateEl.dataset.rovalraFiatSurface = surfaceId;
+            attachEstimateTooltip(anchor, text);
         }
 
         applyEstimateStyle(estimateEl, style);
@@ -620,13 +808,7 @@ function upsertEstimate(anchorElement, estimate, options = {}) {
             existingEstimate.remove();
         }
 
-        anchor.dataset.rovalraTooltipText = text;
-        if (!anchor.dataset.rovalraTooltipAttached) {
-            addTooltip(anchor, (el) => el.dataset.rovalraTooltipText || text, {
-                position: 'top',
-            });
-            anchor.dataset.rovalraTooltipAttached = 'true';
-        }
+        attachEstimateTooltip(anchor, text);
 
         return null;
     }
@@ -697,10 +879,13 @@ async function attachTransactionsCellEstimate(labelCell) {
         );
         if (!formattedEstimate) return;
         if (getRobuxAmountFromElement(targetCell) !== amount) return;
+        if (!(await areRobuxFiatEstimatesEnabled())) return;
 
+        const inlineEnabled = await getRobuxFiatInlineEstimatesEnabled();
         upsertEstimate(targetCell, formattedEstimate, {
             compact: true,
             appendInside: true,
+            inlineEnabled,
         });
         labelCell.dataset.rovalraUsdAmount = String(resolvedAmount);
     } catch {
@@ -784,8 +969,13 @@ async function attachGroupRevenueEstimate(amountCell) {
             amountCell,
         );
         if (!formattedEstimate) return;
+        if (!(await areRobuxFiatEstimatesEnabled())) return;
 
-        upsertEstimate(amountCell, formattedEstimate, { compact: true });
+        const inlineEnabled = await getRobuxFiatInlineEstimatesEnabled();
+        upsertEstimate(amountCell, formattedEstimate, {
+            compact: true,
+            inlineEnabled,
+        });
         amountCell.dataset.rovalraUsdAmount = String(resolvedAmount);
     } catch {
         /* ignore */
@@ -853,6 +1043,20 @@ function findAmountElementForValueNode(element) {
     return { element: anchor, amount: value };
 }
 
+function observeMarketplacePriceHydration(element) {
+    if (
+        !element.matches(MARKETPLACE_INLINE_FIAT_SURFACE.selector) ||
+        observedMarketplacePriceElements.has(element)
+    ) {
+        return;
+    }
+
+    observedMarketplacePriceElements.add(element);
+    const refreshEstimate = () => attachUsdEstimateToValueElement(element);
+    observeChildren(element, refreshEstimate);
+    observeText(element, refreshEstimate);
+}
+
 async function attachUsdEstimate(icon) {
     if (!(icon instanceof HTMLElement)) return;
     if (icon.closest(IGNORE_USD_SELECTOR)) return;
@@ -865,9 +1069,18 @@ async function attachUsdEstimate(icon) {
     }
 
     const amountInfo = findAmountElementForIcon(icon);
-    if (!amountInfo) return;
+    if (!amountInfo) {
+        if (getInlineFiatSurface(icon)) removeEstimateForElement(icon);
+        return;
+    }
 
     const { element, amount } = amountInfo;
+    const surface = getInlineFiatSurface(element);
+    if (shouldSkipEstimateProcessing(icon, element, amount, surface)) return;
+    if (!(await areRobuxFiatEstimatesEnabled())) {
+        removeEstimateForElement(element);
+        return;
+    }
 
     try {
         const resolvedAmount = await resolveEstimateRobuxAmount(
@@ -881,8 +1094,18 @@ async function attachUsdEstimate(icon) {
             element,
         );
         if (!formattedEstimate) return;
+        if (getRobuxAmountFromElement(element) !== amount) return;
+        if (!(await areRobuxFiatEstimatesEnabled())) {
+            removeEstimateForElement(element);
+            return;
+        }
 
-        upsertEstimate(element, formattedEstimate);
+        const inlineEnabled = await getRobuxFiatInlineEstimatesEnabled();
+        upsertEstimate(element, formattedEstimate, {
+            surfaceId: surface?.surfaceId,
+            inlineEnabled,
+            forceInline: inlineEnabled,
+        });
         icon.dataset.rovalraUsdAmount = String(resolvedAmount);
     } catch {
         /* ignore */
@@ -900,9 +1123,27 @@ async function attachUsdEstimateToValueElement(element) {
     }
 
     const amountInfo = findAmountElementForValueNode(element);
-    if (!amountInfo) return;
+    if (!amountInfo) {
+        if (getInlineFiatSurface(element)) removeEstimateForElement(element);
+        return;
+    }
 
     const { element: amountElement, amount } = amountInfo;
+    const surface = getInlineFiatSurface(amountElement);
+    if (
+        shouldSkipEstimateProcessing(
+            element,
+            amountElement,
+            amount,
+            surface,
+        )
+    ) {
+        return;
+    }
+    if (!(await areRobuxFiatEstimatesEnabled())) {
+        removeEstimateForElement(amountElement);
+        return;
+    }
 
     try {
         const resolvedAmount = await resolveEstimateRobuxAmount(
@@ -916,8 +1157,18 @@ async function attachUsdEstimateToValueElement(element) {
             amountElement,
         );
         if (!formattedEstimate) return;
+        if (getRobuxAmountFromElement(amountElement) !== amount) return;
+        if (!(await areRobuxFiatEstimatesEnabled())) {
+            removeEstimateForElement(amountElement);
+            return;
+        }
 
-        upsertEstimate(amountElement, formattedEstimate);
+        const inlineEnabled = await getRobuxFiatInlineEstimatesEnabled();
+        upsertEstimate(amountElement, formattedEstimate, {
+            surfaceId: surface?.surfaceId,
+            inlineEnabled,
+            forceInline: inlineEnabled,
+        });
         amountElement.dataset.rovalraUsdAmount = String(resolvedAmount);
     } catch {
         /* ignore */
@@ -942,7 +1193,11 @@ function injectNavbarEstimateStyles() {
     (document.head || document.documentElement).appendChild(style);
 }
 
-function refreshVisibleUsdEstimates() {
+async function refreshVisibleUsdEstimates() {
+    if (!(await getRobuxFiatInlineEstimatesEnabled())) {
+        removeAllEstimates();
+    }
+
     removeStreamerHiddenEstimates();
 
     document
@@ -955,7 +1210,10 @@ function refreshVisibleUsdEstimates() {
 
     document
         .querySelectorAll(USD_TARGET_VALUE_SELECTOR)
-        .forEach((element) => attachUsdEstimateToValueElement(element));
+        .forEach((element) => {
+            observeMarketplacePriceHydration(element);
+            attachUsdEstimateToValueElement(element);
+        });
 
     document
         .querySelectorAll('#transactions-web-app .summary')
@@ -1068,6 +1326,14 @@ export function init() {
     chrome.storage.onChanged.addListener((changes, areaName) => {
         if (areaName !== 'local') return;
 
+        const inlineToggleChanged =
+            'robuxFiatInlineEstimatesEnabled' in changes;
+        if (inlineToggleChanged) {
+            robuxFiatInlineEstimatesPromise = Promise.resolve(
+                changes.robuxFiatInlineEstimatesEnabled.newValue === true,
+            );
+        }
+
         const styleKeys = [
             'robuxFiatEstimateGradient',
             'robuxFiatEstimateBold',
@@ -1075,6 +1341,7 @@ export function init() {
         ];
         const rerenderKeys = [
             'robuxFiatEstimatesEnabled',
+            'robuxFiatInlineEstimatesEnabled',
             'robuxFiatDisplayCurrency',
             'robuxFiatRateMode',
             'devexPayoutMethod',
@@ -1086,6 +1353,15 @@ export function init() {
 
         const hasStyleChange = styleKeys.some((key) => key in changes);
         const hasRerenderChange = rerenderKeys.some((key) => key in changes);
+
+        if (
+            inlineToggleChanged &&
+            changes.robuxFiatInlineEstimatesEnabled.newValue !== true
+        ) {
+            removeAllEstimates();
+            scheduleUsdRefresh(0);
+            return;
+        }
 
         if (hasStyleChange && !hasRerenderChange) {
             getRobuxFiatSettings().then((fiatSettings) => {
@@ -1154,6 +1430,7 @@ export function init() {
     observeElement(
         USD_TARGET_VALUE_SELECTOR,
         (element) => {
+            observeMarketplacePriceHydration(element);
             attachUsdEstimateToValueElement(element);
         },
         { multiple: true },

@@ -1348,7 +1348,9 @@ export function generateSingleSettingHTML(settingName, setting, REGIONS = {}) {
             childControls.className = 'setting-controls';
 
             const childLabel = document.createElement('label');
-            childLabel.textContent = childSetting.label;
+            childLabel.textContent = childSetting.labelKey
+                ? ts(childSetting.labelKey)
+                : childSetting.label;
             childControls.appendChild(childLabel);
 
             if (childSetting.experimental) {
@@ -1405,16 +1407,17 @@ export function generateSingleSettingHTML(settingName, setting, REGIONS = {}) {
                 );
             }
 
-            if (childSetting.description) {
+            if (childSetting.description || childSetting.descriptionKey) {
                 const childDivider = document.createElement('div');
                 childDivider.className = 'setting-label-divider';
                 childContainer.appendChild(childDivider);
 
-                const childDescriptions = Array.isArray(
-                    childSetting.description,
-                )
-                    ? childSetting.description
-                    : [String(childSetting.description)];
+                const description = childSetting.descriptionKey
+                    ? ts(childSetting.descriptionKey)
+                    : childSetting.description;
+                const childDescriptions = Array.isArray(description)
+                    ? description
+                    : [String(description)];
                 childDescriptions.forEach((desc) => {
                     const childDescElement = document.createElement('div');
                     childDescElement.className = 'setting-description';
