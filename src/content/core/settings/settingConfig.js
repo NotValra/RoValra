@@ -989,6 +989,17 @@ export const SETTINGS_CONFIG = {
                 default: true,
                 contributors: ['4866259395', '447170745'],
             },
+            videoHotkeysEnabled: {
+                label: 'Trailer Hotkeys',
+                description: [
+                    'Adds YouTube style hotkeys to experience trailers while you hover over or focus them.',
+                    '**Left** and **Right** arrow skip 5 seconds, **Space** plays or pauses, **M** mutes and **F** toggles full screen.',
+                    'Also adds a full screen button next to the volume button, and hotkey hints when hovering the controls.',
+                ],
+                type: 'checkbox',
+                default: false,
+                contributors: ['9738215476'],
+            },
         },
     },
     Profile: {
