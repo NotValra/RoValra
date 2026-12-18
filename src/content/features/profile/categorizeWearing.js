@@ -160,19 +160,10 @@ export function recalculateTotalPrice() {
         const link = card.querySelector('a.rovalra-item-card-link');
         if (!link) return;
 
-        const match = link.href.match(/\/(catalog|bundles)\/(\d+)\//);
-        if (!match) return;
-
-        const assetId = parseInt(match[2]);
-        const info = assetInfoCache.get(assetId);
-
-        if (!info || !info.assetType || !info.assetType.id) {
-            return;
-        }
-
-        if (getWearingCategory(info.assetType.id) === 'emotes') {
-            return;
-        }
+        // Every category counts: items, body parts, emotes and cosmetics.
+        // Cards are only checked for a catalog or bundle link, because the
+        // type of a body part can arrive as a name with no id.
+        if (!/\/(catalog|bundles)\/\d+\//.test(link.href)) return;
 
         const price = parseFloat(card.dataset.rovalraPrice);
         if (isNaN(price) || price === 0) {
