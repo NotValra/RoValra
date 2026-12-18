@@ -60,7 +60,10 @@ function renderFollowsYou(usernameElement) {
         targetContainer.appendChild(followsYouElement);
     }
 
-    followsYouElement.textContent = ts('followsYou.label');
+    const label = document.createElement('span');
+    label.className = 'rovalra-follows-you-label';
+    label.textContent = ts('followsYou.label');
+    followsYouElement.replaceChildren('• ', label);
 }
 
 function renderAll() {

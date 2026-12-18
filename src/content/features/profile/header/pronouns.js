@@ -53,7 +53,7 @@ function renderPronouns(usernameElement) {
         pronounsElement.dataset.rovalraPronounsTooltip = 'true';
     }
 
-    pronounsElement.textContent = activePronouns;
+    pronounsElement.textContent = `• ${activePronouns}`;
     pronounsElement.setAttribute(
         'aria-label',
         ts('profilePronouns.ariaLabel', { pronouns: activePronouns }),
