@@ -2047,6 +2047,8 @@
         "download": "Download",
         "addFavorite": "Add to Favorites",
         "removeFavorite": "Remove from Favorites",
+        "notOwned": "You need to buy this item first",
+        "signInRequired": "You need to sign in first",
         "downloadMesh": "Download .mesh",
         "downloadObj": "Download .obj",
         "downloadApng": "Download .apng",
