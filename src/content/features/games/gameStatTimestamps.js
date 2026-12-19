@@ -1,3 +1,4 @@
+import { callRobloxApiJson } from '../../core/api.js';
 import { getPlaceDetails, getUniversesDetails } from '../../core/apis/games.js';
 import { getPlaceIdFromUrl } from '../../core/idExtractor.js';
 import { observeElement } from '../../core/observer.js';
@@ -8,21 +9,45 @@ import { createInteractiveTimestamp } from '../../core/ui/time/time.js';
 const MARKER = 'data-rovalra-stat-timestamp';
 const universeDetailsCache = new Map();
 
-async function getCurrentUniverseId() {
-    const metaData = document.getElementById('game-detail-meta-data');
-    const metaDataUniverseId = Number(metaData?.dataset?.universeId);
-    if (Number.isSafeInteger(metaDataUniverseId) && metaDataUniverseId > 0) {
-        return metaDataUniverseId;
-    }
-
+async function getCurrentGameDetails() {
     const placeId = getPlaceIdFromUrl();
     if (!placeId) return null;
 
     const placeDetails = await getPlaceDetails(placeId);
-    const universeId = Number(placeDetails?.universeId);
-    return Number.isSafeInteger(universeId) && universeId > 0
-        ? universeId
-        : null;
+    if (!placeDetails) return null;
+
+    const metaData = document.getElementById('game-detail-meta-data');
+    const metaDataUniverseId = Number(metaData?.dataset?.universeId);
+    const placeUniverseId = Number(placeDetails?.universeId);
+    const universeId =
+        Number.isSafeInteger(metaDataUniverseId) && metaDataUniverseId > 0
+            ? metaDataUniverseId
+            : placeUniverseId;
+
+    let universeDetails = null;
+    let rootPlaceId = Number(placeDetails.universeRootPlaceId);
+    if (universeId > 0 && (!Number.isSafeInteger(rootPlaceId) || rootPlaceId <= 0)) {
+        universeDetails = await getUniverseDetails(universeId);
+        rootPlaceId = Number(universeDetails?.rootPlaceId);
+    }
+
+    if (rootPlaceId > 0 && Number(placeId) !== rootPlaceId) {
+        const assetDetails = await callRobloxApiJson({
+            subdomain: 'economy',
+            endpoint: `/v2/assets/${placeId}/details`,
+            method: 'GET',
+        });
+        return {
+            created: assetDetails?.Created,
+            updated: assetDetails?.Updated,
+        };
+    }
+
+    if (Number.isSafeInteger(universeId) && universeId > 0) {
+        return universeDetails || getUniverseDetails(universeId);
+    }
+
+    return placeDetails;
 }
 
 function getUniverseDetails(universeId) {
@@ -57,10 +82,7 @@ async function replaceStat(stat) {
     if (!valueEl || valueEl.querySelector('.rovalra-interactive-timestamp'))
         return;
 
-    const universeId = await getCurrentUniverseId();
-    if (!universeId) return;
-
-    const details = await getUniverseDetails(universeId);
+    const details = await getCurrentGameDetails();
     const dateString = details?.[key];
     if (!dateString || Number.isNaN(new Date(dateString).getTime())) return;
     if (valueEl.querySelector('.rovalra-interactive-timestamp')) return;
