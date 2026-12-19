@@ -3,6 +3,8 @@ import { ts } from '../../locale/i18n.js';
 import { followUser, openWebChat } from '../../utils/launcher.js';
 import { callRobloxApiJson } from '../../api.js';
 import { createShimmerBlock } from '../shimmer.js';
+import { applyJoinStatus } from '../joinStatusBadge.js';
+import { settings } from '../../settings/getSettings.js';
 
 const TOOLTIP_CLASS = 'rovalra-user-card-tooltip';
 const HIDE_DELAY_MS = 120;
@@ -249,6 +251,9 @@ function buildTooltip({ userId, displayName, presence }) {
             removeUserCardTooltip();
         });
         actions.appendChild(joinBtn);
+        settings.joinStatusEnabled.then((enabled) => {
+            if (enabled) applyJoinStatus(joinBtn, userId);
+        });
     }
 
     const chatBtn = makeFoundationButton(L('chat'), false);

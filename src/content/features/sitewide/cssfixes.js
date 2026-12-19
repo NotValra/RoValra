@@ -143,6 +143,47 @@ const applyCartRemoveButtonFix = () => {
     });
 };
 
+const STATS_ROW_CLASS = 'rovalra-profile-stats-row';
+
+const fitProfileStatsRow = (header) => {
+    const column = header.querySelector(
+        ':scope > .user-profile-header-info .buttons-show-on-desktop',
+    );
+    const row = header.querySelector(':scope > .flex-nowrap.gap-small.flex');
+    if (!row) return;
+    row.classList.add(STATS_ROW_CLASS);
+
+    let reserve = 0;
+    if (column) {
+        const columnRect = column.getBoundingClientRect();
+        const rowRect = row.getBoundingClientRect();
+        const overlaps =
+            columnRect.height > 0 &&
+            columnRect.top < rowRect.bottom &&
+            columnRect.bottom > rowRect.top;
+        if (overlaps) reserve = Math.max(0, rowRect.right - columnRect.left);
+    }
+    row.style.setProperty('--rovalra-stats-row-reserve', `${reserve}px`);
+};
+
+const applyProfileStatsRowFix = () => {
+    if (!window.location.pathname.includes('/users/')) return;
+
+    observeElement('.profile-header-overlay .user-profile-header', (header) => {
+        const refit = () => fitProfileStatsRow(header);
+        refit();
+        observeResize(header, refit);
+        observeElement(
+            '.user-profile-header-info .buttons-show-on-desktop',
+            (column) => {
+                refit();
+                observeResize(column, refit);
+            },
+            { multiple: true },
+        );
+    });
+};
+
 const applyProfileGameCardFix = () => {
     if (!window.location.href.includes('profile')) return;
 
@@ -419,6 +460,7 @@ export function init() {
                 applyGameTitleFix();
                 applyCartRemoveButtonFix();
                 applyProfileGameCardFix();
+                applyProfileStatsRowFix();
                 applyProfileCreationsGameCardFix();
                 applyFriendsCarouselPaddingFix();
                 applyNavbarSearchWidthFix();
