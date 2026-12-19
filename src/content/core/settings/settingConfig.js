@@ -627,6 +627,15 @@ export const SETTINGS_CONFIG = {
                 locked: 'Roblox patched this feature.',
                 isPermanent: true,
             },
+            chartsLuckyRollEnabled: {
+                label: 'Random Experience Roll',
+                description: [
+                    'Adds a dice button to the Charts page that rolls a random experience for you to try.',
+                ],
+                type: 'checkbox',
+                default: true,
+                contributors: ['4866259395', '447170745'],
+            },
             botdataEnabled: {
                 label: 'Bot Data',
                 description: [
