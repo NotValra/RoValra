@@ -1,0 +1,106 @@
+.rovalra-jobid-section {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.rovalra-jobid-modern {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 8px;
+}
+
+.rovalra-jobid-legacy {
+    margin-bottom: 16px;
+}
+
+.rovalra-jobid-header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.rovalra-jobid-card {
+    padding: 16px;
+    border-radius: 8px;
+    background-color: var(--rovalra-container-background-color);
+    border: 1px solid var(--rovalra-border-color);
+}
+
+.rovalra-jobid-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 4px;
+}
+
+.rovalra-jobid-input-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+}
+
+.rovalra-jobid-input-wrapper {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.rovalra-jobid-btn-wrapper {
+    flex: 0 0 auto;
+}
+
+.rovalra-jobid-join-btn {
+    min-height: 40px;
+    white-space: nowrap;
+}
+
+.rovalra-jobid-legacy .rovalra-jobid-join-btn {
+    flex: 0 0 auto;
+    min-width: 140px;
+    padding: 0 18px;
+}
+
+@media (max-width: 540px) {
+    .rovalra-jobid-input-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .rovalra-jobid-btn-wrapper {
+        width: 100%;
+    }
+}
+
+.rovalra-jobid-status {
+    font-size: 13px;
+    margin-top: 2px;
+    line-height: 1.4;
+
+    &[hidden] {
+        display: none;
+    }
+
+    &.rovalra-jobid-status-error {
+        color: var(--color-system-alert, #ef4444);
+    }
+
+    &.rovalra-jobid-status-success {
+        color: var(--color-system-success, #10b981);
+    }
+
+    &.rovalra-jobid-status-info {
+        color: var(--rovalra-secondary-text-color);
+    }
+}
+
+.rovalra-jobid-separator-line {
+    border-right-width: 0;
+    border-bottom-width: 0;
+    border-left-width: 0;
+    border-top-width: var(--stroke-standard, 1px);
+    border-style: solid;
+    box-sizing: border-box;
+    height: 0;
+    width: 100%;
+}
