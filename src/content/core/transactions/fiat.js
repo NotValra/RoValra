@@ -38,6 +38,10 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
 
     if (
         changes.robuxFiatEstimatesEnabled ||
+        changes.robuxFiatExperienceStoreEstimatesEnabled ||
+        changes.robuxFiatMarketplaceItemEstimatesEnabled ||
+        changes.robuxFiatRecommendationsEstimatesEnabled ||
+        changes.robuxFiatInventoryEstimatesEnabled ||
         changes.robuxFiatDisplayCurrency ||
         changes.robuxFiatRateMode ||
         changes.devexPayoutMethod ||
