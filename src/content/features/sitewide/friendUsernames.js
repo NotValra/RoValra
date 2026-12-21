@@ -19,6 +19,8 @@ const SERVER_FRIEND_AVATAR_SELECTOR =
     '.rbx-friends-game-server-item .player-thumbnails-container .avatar-card-link[href*="/users/"]';
 const SERVER_FRIEND_NAME_SELECTOR =
     '.rbx-friends-game-server-item a.text-name[href*="/users/"]';
+const FRIENDS_CAROUSEL_LABELS_SELECTOR =
+    '[data-testid="friends-carousel-tile-labels"]';
 
 let cardUnsubscribe = null;
 let serverAvatarObserverStarted = false;
@@ -59,6 +61,10 @@ function getNameRow(displayNameEl, context) {
         return displayNameEl;
     }
 
+    // The friends carousel labels link also holds the game name, which can
+    // render after the display name, so never treat it as the name row.
+    if (parent.matches(FRIENDS_CAROUSEL_LABELS_SELECTOR)) return displayNameEl;
+
     // Anything still holding the card link or the avatar is the card itself,
     // not a name row.
     if (context.link && parent.contains(context.link)) return displayNameEl;
@@ -70,6 +76,23 @@ function getNameRow(displayNameEl, context) {
     }
 
     return parent;
+}
+
+// Roblox's friends carousel has no dedicated display name class, so the card
+// context falls back to the whole labels link, which also holds the game the
+// friend is playing. Use its first row (display name + badges) instead, so the
+// username sits between the display name and the game name.
+function getDisplayNameElement(displayNameEl) {
+    if (!displayNameEl.matches(FRIENDS_CAROUSEL_LABELS_SELECTOR)) {
+        return displayNameEl;
+    }
+
+    // Once the username is added, the first row sits inside our wrapper.
+    let row = displayNameEl.firstElementChild;
+    if (row?.classList.contains(USERNAME_WRAPPER_CLASS)) {
+        row = row.firstElementChild;
+    }
+    return row || displayNameEl;
 }
 
 function ensureUsernameWrapper(nameRow) {
@@ -86,8 +109,9 @@ function ensureUsernameWrapper(nameRow) {
 }
 
 async function applyCardUsernameLabel(tile, context) {
-    const { userId, displayName } = context;
-    if (!userId || !displayName) return;
+    const { userId } = context;
+    if (!userId || !context.displayName) return;
+    const displayName = getDisplayNameElement(context.displayName);
 
     // The dedicated friends list already shows enough friend info on its own.
     if (isOnFriendsListPage()) return;
