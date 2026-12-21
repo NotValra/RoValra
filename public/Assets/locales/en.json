@@ -2767,6 +2767,17 @@
         "rotatePreview": "Rotate preview",
         "itemOnly": "Show item only"
     },
+    "supportedDevices": {
+        "label": "Devices",
+        "none": "None",
+        "devices": {
+            "desktop": "Computer",
+            "mobile": "Phone",
+            "tablet": "Tablet",
+            "console": "Console",
+            "vr": "VR"
+        }
+    },
     "freeBadgeQuota": {
         "label": "Free Badges",
         "value": "{{count}} left today",
