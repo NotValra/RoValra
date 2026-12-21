@@ -4,12 +4,14 @@ import {
 } from '../../core/apis/games.js';
 import { observeElement } from '../../core/observer.js';
 import { settings } from '../../core/settings/getSettings.js';
+import { createButton } from '../../core/ui/buttons.js';
 import { createDropdown } from '../../core/ui/dropdown.js';
 import {
     bookmarkLabel,
     getBookmarkState,
     subscribeBookmarks,
     init as initBookmarks,
+    openCollectionManager,
 } from '../games/gameBookmarks.js';
 import { DEFAULT_CATEGORY_ID } from '../../../shared/gameBookmarks.js';
 
@@ -27,13 +29,27 @@ const renderedContainers = new WeakSet();
 
 function publish() {
     const state = getBookmarkState();
-    const filtered = games.filter(
+    let filtered = games.filter(
         (game) =>
             selectedCategory === 'all' ||
             state.bookmarks[game.universeId]?.categoryIds.includes(
                 selectedCategory,
             ),
     );
+    // Collections carry their own order so the carousel mirrors the manager.
+    if (selectedCategory !== 'all') {
+        const category = state.categories.find(
+            (item) => item.id === selectedCategory,
+        );
+        const order = category?.gameOrder || [];
+        const position = (game) => {
+            const index = order.indexOf(game.universeId);
+            return index < 0 ? Number.MAX_SAFE_INTEGER : index;
+        };
+        filtered = [...filtered].sort(
+            (first, second) => position(first) - position(second),
+        );
+    }
     emptyFilter = filtered.length === 0 && games.length > 0;
     const displayed = emptyFilter ? games : filtered;
     document.dispatchEvent(
@@ -134,12 +150,14 @@ function enhanceHeaders() {
         }
         header.classList.add('rovalra-bookmarked-games-header');
         const signature = JSON.stringify(getBookmarkState().categories);
-        const existing = header.querySelector('.rovalra-bookmark-filter');
+        const existing = header.querySelector('.rovalra-bookmark-controls');
         if (existing?.dataset.categories === signature) {
             existing._rovalraSetValue?.(selectedCategory);
             continue;
         }
         existing?._rovalraDestroy?.();
+        const controls = document.createElement('div');
+        controls.className = 'rovalra-bookmark-controls';
         const dropdown = createDropdown({
             items: [
                 { value: 'all', label: bookmarkLabel('all') },
@@ -155,12 +173,21 @@ function enhanceHeaders() {
             },
         });
         const filter = dropdown.element;
-        filter.dataset.categories = signature;
         filter.classList.add('rovalra-bookmark-filter');
-        filter._rovalraSetValue = dropdown.setValue;
-        filter._rovalraDestroy = dropdown.destroy;
         dropdown.trigger.setAttribute('aria-label', bookmarkLabel('title'));
-        header.append(filter);
+        const manage = createButton(bookmarkLabel('manage'));
+        manage.type = 'button';
+        manage.classList.add('rovalra-bookmark-manage');
+        manage.setAttribute('aria-label', bookmarkLabel('manage'));
+        manage.addEventListener('click', openCollectionManager);
+        controls.append(filter, manage);
+        controls._rovalraSetValue = dropdown.setValue;
+        controls._rovalraDestroy = () => {
+            dropdown.destroy();
+            controls.remove();
+        };
+        controls.dataset.categories = signature;
+        header.append(controls);
     }
 }
 
@@ -171,7 +198,8 @@ function filterLabel(categoryId) {
     );
     if (category?.id === DEFAULT_CATEGORY_ID)
         return bookmarkLabel('uncategorized');
-    return category?.name || bookmarkLabel('all');
+    if (!category) return bookmarkLabel('all');
+    return `${category.emoji ? `${category.emoji} ` : ''}${category.name}`;
 }
 
 export async function init() {
