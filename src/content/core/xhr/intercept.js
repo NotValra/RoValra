@@ -288,6 +288,171 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
         }
     });
 
+    // deleted users keep their names
+    const PROFILES_API_URL =
+        'https://apis.roblox.com/user-profile-api/v1/user/profiles/get-profiles';
+    const USERS_API_URL = 'https://users.roblox.com/v1/users';
+    let deletedUserNamesEnabled = false;
+    let deletedUserNamesReady = false;
+    let deletedUserNamesReadyPromise = null;
+    let resolveDeletedUserNamesReady = null;
+    // id -> { name, displayName } OR null
+    const realUserNames = new Map();
+
+    document.addEventListener('rovalra-deleted-user-names', (e) => {
+        deletedUserNamesEnabled = Boolean(e.detail?.enabled);
+        deletedUserNamesReady = true;
+        if (resolveDeletedUserNamesReady) {
+            resolveDeletedUserNamesReady();
+            resolveDeletedUserNamesReady = null;
+        }
+    });
+
+    function waitForDeletedUserNamesState() {
+        if (deletedUserNamesReady) return Promise.resolve();
+
+        if (!deletedUserNamesReadyPromise) {
+            deletedUserNamesReadyPromise = new Promise((resolve) => {
+                const timeout = setTimeout(resolve, 700);
+                resolveDeletedUserNamesReady = () => {
+                    clearTimeout(timeout);
+                    resolve();
+                };
+            });
+        }
+
+        return deletedUserNamesReadyPromise;
+    }
+
+    function isProfilesRequest(url) {
+        try {
+            const parsed = new URL(url, window.location.origin);
+            return `${parsed.origin}${parsed.pathname}` === PROFILES_API_URL;
+        } catch {
+            return false;
+        }
+    }
+
+    // ask roblox for isDeleted
+    function addDeletedUserFields(body) {
+        if (typeof body !== 'string') return null;
+        try {
+            const data = JSON.parse(body);
+            if (!Array.isArray(data?.fields)) return null;
+            if (!data.fields.includes('isDeleted'))
+                data.fields.push('isDeleted');
+            if (
+                data.fields.some((field) =>
+                    String(field).startsWith('names.'),
+                ) &&
+                !data.fields.includes('names.displayName')
+            ) {
+                data.fields.push('names.displayName');
+            }
+            return {
+                body: JSON.stringify(data),
+                userIds: Array.isArray(data.userIds) ? data.userIds : [],
+            };
+        } catch {
+            return null;
+        }
+    }
+
+    async function lookupRealUserNames(userIds) {
+        const missing = [...new Set(userIds.map(Number))].filter(
+            (id) => id > 0 && !realUserNames.has(id),
+        );
+
+        for (let i = 0; i < missing.length; i += 100) {
+            const chunk = missing.slice(i, i + 100);
+            try {
+                const response = await originalFetch(USERS_API_URL, {
+                    method: 'POST',
+                    credentials: 'omit',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        userIds: chunk,
+                        excludeBannedUsers: false,
+                    }),
+                });
+                if (!response.ok) continue;
+                const data = await response.json();
+                for (const user of data?.data || []) {
+                    realUserNames.set(Number(user.id), {
+                        name: user.name,
+                        displayName: user.displayName,
+                    });
+                }
+                for (const id of chunk) {
+                    if (!realUserNames.has(id)) realUserNames.set(id, null);
+                }
+            } catch {}
+        }
+    }
+
+    function getDeletedProfileIds(data) {
+        return (data?.profileDetails || [])
+            .filter((item) => item?.isDeleted)
+            .map((item) => item.userId);
+    }
+
+    function applyDeletedUserNames(data) {
+        const revealed = [];
+
+        for (const item of data?.profileDetails || []) {
+            if (!item?.isDeleted || !item.names) continue;
+            const real = realUserNames.get(Number(item.userId));
+            if (!real?.name) continue;
+
+            const names = item.names;
+            const deletedLabel = names.displayName ?? names.username;
+            if (
+                names.combinedName !== undefined &&
+                (deletedLabel === undefined ||
+                    names.combinedName === deletedLabel)
+            ) {
+                names.combinedName = real.displayName;
+            }
+            if (names.displayName !== undefined) {
+                names.displayName = real.displayName;
+            }
+            if (names.username !== undefined) names.username = real.name;
+
+            revealed.push({
+                userId: Number(item.userId),
+                name: real.name,
+                displayName: real.displayName,
+            });
+        }
+
+        if (revealed.length) {
+            document.dispatchEvent(
+                new CustomEvent('rovalra-deleted-users-revealed', {
+                    detail: revealed,
+                }),
+            );
+        }
+        return revealed.length > 0;
+    }
+
+    async function rewriteProfilesFetchArgs(args) {
+        const [input, init] = args;
+        try {
+            if (input instanceof Request) {
+                const rewritten = addDeletedUserFields(
+                    await input.clone().text(),
+                );
+                if (!rewritten) return args;
+                return [new Request(input, { body: rewritten.body }), init];
+            }
+            const rewritten = addDeletedUserFields(init?.body);
+            if (!rewritten) return args;
+            return [input, { ...init, body: rewritten.body }];
+        } catch {
+            return args;
+        }
+    }
+
     function updateThumbnailBackgroundSetting(value) {
         disableThumbnailBackground = value === true;
     }
@@ -1832,7 +1997,28 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
         args = await rewriteRequestFetchArgs(args, originalRequestUrl);
         args = await rewriteThumbnailFetchArgs(args, requestUrl);
 
+        const isProfilesFetch = isProfilesRequest(requestUrl);
+        if (isProfilesFetch) {
+            await waitForDeletedUserNamesState();
+            if (deletedUserNamesEnabled) {
+                args = await rewriteProfilesFetchArgs(args);
+            }
+        }
+
         let response = await originalFetch(...args);
+
+        if (isProfilesFetch && deletedUserNamesEnabled && response.ok) {
+            try {
+                const data = await response.clone().json();
+                const deletedIds = getDeletedProfileIds(data);
+                if (deletedIds.length) {
+                    await lookupRealUserNames(deletedIds);
+                    if (applyDeletedUserNames(data)) {
+                        response = responseWithJson(response, data);
+                    }
+                }
+            } catch {}
+        }
 
         const toolboxAssetId = getToolboxAssetRequestId(requestUrl);
         if (toolboxAssetId && response.status === 404) {
@@ -2185,6 +2371,9 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
         if (typeof url === 'string' && url.includes(PROFILE_API_URL)) {
             this._rovalra_profile_api = true;
         }
+        if (typeof url === 'string' && isProfilesRequest(url)) {
+            this._rovalra_deleted_names = true;
+        }
         if (typeof url === 'string' && isAccountSettingsUiRequest(url)) {
             this._rovalra_account_settings_ui = true;
         }
@@ -2217,7 +2406,8 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
             xhr._rovalra_home_layout ||
             xhr._rovalra_profile_api ||
             xhr._rovalra_account_settings_ui ||
-            xhr._rovalra_marketplace_widgets
+            xhr._rovalra_marketplace_widgets ||
+            xhr._rovalra_deleted_names
         ) {
             Object.defineProperty(xhr, 'responseText', {
                 configurable: true,
@@ -2252,6 +2442,12 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
                         }
                         if (xhr._rovalra_marketplace_widgets) {
                             applyMarketplaceAds(data);
+                        }
+                        if (
+                            xhr._rovalra_deleted_names &&
+                            deletedUserNamesEnabled
+                        ) {
+                            applyDeletedUserNames(data);
                         }
                         if (xhr._rovalra_spoof_settings) {
                             data.UserEmail = 'RoValra Streamer Mode Enabled';
@@ -2483,6 +2679,21 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
             waitForMarketplaceAdsState().then(() => {
                 originalXhrSend.apply(xhr, args);
             });
+            return undefined;
+        }
+
+        if (xhr._rovalra_deleted_names) {
+            // xhr responses are rewritten synchronously
+            waitForDeletedUserNamesState()
+                .then(async () => {
+                    if (!deletedUserNamesEnabled) return;
+                    const rewritten = addDeletedUserFields(args[0]);
+                    if (!rewritten) return;
+                    args[0] = rewritten.body;
+                    await lookupRealUserNames(rewritten.userIds);
+                })
+                .catch(() => {})
+                .finally(() => originalXhrSend.apply(xhr, args));
             return undefined;
         }
 

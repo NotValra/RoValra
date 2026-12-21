@@ -3260,5 +3260,9 @@
         "catalog": "Catalog",
         "playing": "{{count}} Playing",
         "attending": "{{count}} Attending"
+    },
+    "deletedUserNames": {
+        "pill": "Deleted",
+        "tooltip": "This account was deleted."
     }
 }
