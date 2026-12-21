@@ -44,6 +44,41 @@ function setupTrailerVideo(targetItem, videoId, assetType, carouselContainer, sh
     videoElement.muted = true;
     videoElement.playsInline = true;
     videoElement.controls = true;
+    videoElement.tabIndex = 0;
+    videoElement.title =
+        'Space: play or pause · ←/→: skip 5 seconds · M: mute · F: full screen';
+
+    videoElement.addEventListener('keydown', (event) => {
+        const key = event.key.toLowerCase();
+
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+        if (key === 'arrowleft' || key === 'arrowright') {
+            event.preventDefault();
+            const direction = key === 'arrowright' ? 1 : -1;
+            const nextTime = videoElement.currentTime + direction * 5;
+            videoElement.currentTime = Number.isFinite(videoElement.duration)
+                ? Math.min(Math.max(nextTime, 0), videoElement.duration)
+                : Math.max(nextTime, 0);
+        } else if (key === 'm') {
+            event.preventDefault();
+            videoElement.muted = !videoElement.muted;
+        } else if (key === 'f') {
+            event.preventDefault();
+            if (document.fullscreenElement === videoElement) {
+                document.exitFullscreen().catch(() => {});
+            } else {
+                videoElement.requestFullscreen().catch(() => {});
+            }
+        } else if (key === ' ' || key === 'spacebar') {
+            event.preventDefault();
+            if (videoElement.paused) {
+                videoElement.play().catch(() => {});
+            } else {
+                videoElement.pause();
+            }
+        }
+    });
     
     videoElement.style.cssText = `
         width: 100%; height: 100%; border: 0; background: #000;
