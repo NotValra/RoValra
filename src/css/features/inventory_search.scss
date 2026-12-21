@@ -1,0 +1,230 @@
+// Inventory search and filters (roblox.com/users/inventory).
+#rovalra-inventory-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 4px 0 12px;
+}
+
+.rovalra-inventory-toolbar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.rovalra-inventory-search {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-weight: 400;
+    cursor: text;
+    transition: border-color 0.15s ease;
+
+    &:hover {
+        border-color: var(--color-content-muted, #8b8d94);
+    }
+
+    &:focus-within {
+        border-color: var(--color-content-emphasis, #fff);
+    }
+
+    > icon {
+        flex-shrink: 0;
+    }
+
+    input {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        box-shadow: none;
+
+        &::placeholder {
+            color: var(--color-content-muted, #8b8d94);
+            opacity: 1;
+        }
+
+        // The clear button below replaces the browser's own one.
+        &::-webkit-search-cancel-button {
+            appearance: none;
+        }
+    }
+}
+
+.rovalra-inventory-search-clear {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+
+    &:hover {
+        color: var(--color-content-emphasis, #fff);
+    }
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.rovalra-inventory-filters {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.rovalra-inventory-filters-count {
+    display: inline-block;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background-color: var(--color-system-emphasis, #335fff);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.rovalra-inventory-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 18px;
+}
+
+.rovalra-inventory-clear {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: inherit;
+    cursor: pointer;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.rovalra-inventory-filters-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 1010;
+    width: 680px;
+    max-width: calc(100vw - 32px);
+    text-align: left;
+    font-weight: 400;
+}
+
+.rovalra-inventory-filters-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 16px 0;
+
+    img {
+        flex-shrink: 0;
+        object-fit: contain;
+    }
+}
+
+.rovalra-inventory-filters-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+    padding: 16px 16px 4px;
+}
+
+.rovalra-inventory-filters-column,
+.rovalra-inventory-filters-section {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.rovalra-inventory-filters-column {
+    gap: 16px;
+}
+
+.rovalra-inventory-filters-section {
+    gap: 8px;
+}
+
+.rovalra-inventory-filters-inputs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+}
+
+.rovalra-inventory-filters-inputs input[type='number'] {
+    appearance: textfield;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+        margin: 0;
+        appearance: none;
+    }
+}
+
+// Two columns only fit on wide screens, narrow ones fall back to a scrolling list
+@media (max-width: 760px) {
+    .rovalra-inventory-filters-body {
+        grid-template-columns: minmax(0, 1fr);
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+}
+
+.rovalra-inventory-filters-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 16px 16px;
+
+    button:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+    }
+}
+
+.rovalra-inventory-filters-error {
+    margin-right: auto;
+    color: var(--color-system-alert, #f45b52);
+}
+
+// While searching or filtering, Roblox's own grid and pager are hidden and the
+// results are shown in their place.
+.current-items.rovalra-inventory-filtering {
+    > ul.item-cards,
+    > .pager-holder {
+        display: none !important;
+    }
+}
+
+.rovalra-inventory-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 48px 16px;
+    text-align: center;
+
+    > button {
+        margin-top: 8px;
+    }
+}
