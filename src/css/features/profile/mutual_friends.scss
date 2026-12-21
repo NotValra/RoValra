@@ -49,3 +49,31 @@
         display: block;
     }
 }
+
+// Verified and Roblox Plus badges beside names on Mutuals tab cards.
+.rovalra-mutuals-pane .avatar-name-container {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+
+    > .avatar-name {
+        min-width: 0;
+    }
+}
+
+.rovalra-mutuals-badge {
+    flex-shrink: 0;
+}
+
+.rovalra-mutuals-verified-badge {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.rovalra-mutuals-verified-check {
+    position: absolute;
+    color: #fff;
+}
