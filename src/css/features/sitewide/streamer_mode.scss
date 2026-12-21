@@ -1,0 +1,93 @@
+$streamer-fade-x: linear-gradient(
+    to right,
+    transparent,
+    #000 0.6em,
+    #000 calc(100% - 0.6em),
+    transparent
+);
+$streamer-fade-y: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+
+@mixin streamer-blur {
+    -webkit-text-fill-color: transparent !important;
+    background-image: none !important;
+    text-shadow: 0 0 0.55em currentColor !important;
+    -webkit-mask-image: $streamer-fade-x, $streamer-fade-y;
+    -webkit-mask-composite: source-in;
+    mask-image: $streamer-fade-x, $streamer-fade-y;
+    mask-composite: intersect;
+    user-select: none;
+}
+
+html.rovalra-streamer-hide-robux {
+    .user-transactions-container .amount-display,
+    .user-transactions-container .estimator-row,
+    .rovalra-spending-summary .text-robux,
+    .rovalra-spending-summary .rovalra-bar-chart,
+    .rovalra-estimator-row,
+    #rovalra-stat-robux,
+    #rovalra-stat-money-spent,
+    .rovalra-breakdown-price,
+    #rbx-unified-purchase-heading .text-robux,
+    [data-rovalra-streamer-robux],
+    configure-group-page .amount-display,
+    configure-group-page
+        .icon-robux-container
+        .text-robux:not([data-rovalra-robux-hidden]) {
+        @include streamer-blur;
+    }
+
+    &.rovalra-streamer-own-profile #rovalra-user-rap-display span {
+        @include streamer-blur;
+    }
+}
+
+html.rovalra-streamer-hide-my-name {
+    [data-rovalra-streamer-name='me'],
+    .age-bracket-label-username,
+    .transactions-title-with-input a,
+    .rovalra-home-greeting-text span,
+    .rovalra-home-greeting-username {
+        @include streamer-blur;
+    }
+
+    &.rovalra-streamer-own-profile {
+        #profile-header-title-container-name,
+        .stylistic-alts-username {
+            @include streamer-blur;
+        }
+    }
+}
+
+html.rovalra-streamer-hide-friend-names [data-rovalra-streamer-name='friend'] {
+    @include streamer-blur;
+}
+
+[data-rovalra-streamer-name-mixed] {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+
+    > * {
+        -webkit-text-fill-color: initial !important;
+        text-shadow: none !important;
+    }
+}
+
+html.rovalra-streamer-hide-request-names
+    .friends-content:has(.request-tab-header)
+    :is(.avatar-name, .avatar-name-container + .avatar-card-label) {
+    @include streamer-blur;
+}
+
+html.rovalra-streamer-hide-blocked [data-rovalra-streamer-name='blocked'] {
+    @include streamer-blur;
+}
+
+html.rovalra-streamer-blur-friend-avatars {
+    [data-rovalra-streamer-avatar],
+    :is(.avatar-card, .friends-carousel-tile):has(
+            [data-rovalra-streamer-name='friend']
+        )
+        img {
+        filter: blur(8px);
+    }
+}

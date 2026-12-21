@@ -130,7 +130,7 @@ function clearCache() {
     cacheTime = 0;
 }
 
-async function getBlockedUsers() {
+export async function getBlockedUsers() {
     const ids = await getBlockedIds(true);
 
     if (!ids.length) {
