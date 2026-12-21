@@ -712,6 +712,18 @@ export const SETTINGS_CONFIG = {
                 default: true,
                 contributors: [476449201],
             },
+            badgeAwardedDatesEnabled: {
+                label: 'Badge Awarded Dates on Profiles',
+                description: [
+                    'Shows when a user earned each badge on their profile when hovering the badge, and on every badge in their inventory.',
+                    'Also lets you search and sort every badge in the Badges tab of inventories, by award date or name.',
+                    'This feature was inspired by a RoSeal feature.',
+                ],
+                type: 'checkbox',
+                default: true,
+                storageKey: ['rovalra_badge_inventory_sort'],
+                indexedDbStore: 'badgeAwardedDates',
+            },
             freeBadgeQuotaEnabled: {
                 label: 'Free Badge Quota',
                 description: [
