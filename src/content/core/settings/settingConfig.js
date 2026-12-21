@@ -1165,6 +1165,17 @@ export const SETTINGS_CONFIG = {
                 },
             },
 
+            joinStatusEnabled: {
+                label: 'Join Queue & Status',
+                description: [
+                    "Shows how many people are waiting in a server's queue.",
+                    "Also tells you when you can't join them.",
+                ],
+                type: 'checkbox',
+                default: true,
+                contributors: ['1688886479'],
+            },
+
             profile3DRenderEnabled: {
                 label: 'Enable Custom 3D Profile Renderer',
                 description: [

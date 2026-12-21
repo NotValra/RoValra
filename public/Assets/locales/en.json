@@ -41,6 +41,7 @@
         "somethingWentWrong": "Something went wrong",
         "robloxPlusSubscriber": "Roblox Plus subscriber",
         "joinServerFull": "Join (Server Full)",
+        "joinServerQueue": "Join ({{count}} in queue)",
         "id": "ID: ",
         "profile": "Profile",
         "error": "Error",
@@ -3260,5 +3261,24 @@
         "catalog": "Catalog",
         "playing": "{{count}} Playing",
         "attending": "{{count}} Attending"
+    },
+    "joinStatus": {
+        "queueTooltip_one": "{{count}} person is waiting to join this server.",
+        "queueTooltip_other": "{{count}} people are waiting to join this server.",
+        "full": "Full",
+        "fullTooltip": "This server is full.",
+        "otherServerTooltip": "User is in a server you can't join directly. It will put you in a different server.",
+        "privateServer": "Private server",
+        "privateServerTooltip": "User is in a private server you don't have access to.",
+        "cantJoin": "Can't join",
+        "reasons": {
+            "noPermission": "You don't have permission to join their server.",
+            "privacy": "Users' privacy settings don't let you join them.",
+            "reserved": "User is in a reserved server you can't join.",
+            "internal": "They're in an internal Roblox server.",
+            "banned": "You're banned from this experience.",
+            "left": "They already left the experience.",
+            "experience": "This experience isn't available to you."
+        }
     }
 }
