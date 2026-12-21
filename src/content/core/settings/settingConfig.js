@@ -856,6 +856,15 @@ export const SETTINGS_CONFIG = {
                         default: false,
                         contributors: ['4632962611'],
                     },
+                    joinByJobIdEnabled: {
+                        label: 'Join by Job ID',
+                        description: [
+                            'Adds an input field to the Servers tab allowing you to join a specific server by its Job ID.',
+                        ],
+                        type: 'checkbox',
+                        default: false,
+                        contributors: ['156361356'],
+                    },
                     enableShareLink: {
                         label: 'Share link button',
                         description: [

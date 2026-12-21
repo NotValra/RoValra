@@ -1843,6 +1843,16 @@
         "daysAgo": "{{count}}d ago",
         "description": "Recent Servers you were just in."
     },
+    "joinByJobId": {
+        "title": "Join Server by Job ID",
+        "description": "Enter a server Job ID to join that server directly.",
+        "inputLabel": "Server Job ID",
+        "joinButton": "Join Server",
+        "emptyJobId": "Please enter a Server Job ID.",
+        "invalidJobId": "Please enter a valid Server Job ID (UUID format).",
+        "missingPlaceId": "Could not detect the Place ID for this experience.",
+        "launching": "Launching Roblox client into server ({{shortId}}...)..."
+    },
     "quickOutfits": {
         "errorFetching": "Error fetching outfits",
         "equipping": "Equipping...",
