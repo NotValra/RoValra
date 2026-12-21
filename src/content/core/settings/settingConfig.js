@@ -2914,6 +2914,15 @@ export const SETTINGS_CONFIG = {
     Miscellaneous: {
         title: 'Miscellaneous',
         settings: {
+            favoritedDateEnabled: {
+                label: 'Favorited Date',
+                description: [
+                    'Shows when you favorited an experience, item or bundle when you hover its favorite button.',
+                ],
+                type: 'checkbox',
+                default: true,
+                contributors: ['9738215476'],
+            },
             browserNotificationsEnabled: {
                 label: 'Browser Notifications',
                 description:
