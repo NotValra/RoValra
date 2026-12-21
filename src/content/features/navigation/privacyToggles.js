@@ -7,17 +7,27 @@ import {
 } from '../../core/ui/navbarButton';
 import { callRobloxApi } from '../../core/api';
 import { Icon } from '../../core/ui/buildericon.ts';
+import { showSystemAlert } from '../../core/ui/roblox/alert.js';
 
 // Privacy Toggles
 import onlineStatus from './privacyToggles/onlineStatus.js';
 import joinStatus from './privacyToggles/joinStatus.js';
 import privateServerPrivacy from './privacyToggles/privateServerPrivacy.js';
 import inventoryPrivacy from './privacyToggles/inventoryPrivacy.js';
+import friendsListPrivacy from './privacyToggles/friendsListPrivacy.js';
+import pastUsernamesPrivacy from './privacyToggles/pastUsernamesPrivacy.js';
+import bioPrivacy from './privacyToggles/bioPrivacy.js';
 
 const SETTING_NAME = 'privacyTogglesEnabled';
 const NAV_ID = 'rovalra-privacy-toggle-navbtn';
 
 const OLD_ICON_SETTING_NAME = 'privacyTogglesOldIconEnabled';
+
+const PROFILE_VISIBILITY_SETTING_KEYS = [
+    'whoCanSeeMyFriendsList',
+    'whoCanSeeMyPastUsernames',
+    'whoCanSeeMyAboutSection',
+];
 
 let abortController = new AbortController();
 let togglesEnabled = 0;
@@ -34,6 +44,9 @@ const DROPDOWNS = [
     joinStatus,
     privateServerPrivacy,
     inventoryPrivacy,
+    friendsListPrivacy,
+    pastUsernamesPrivacy,
+    bioPrivacy,
 ];
 
 function addNavBtn() {
@@ -132,7 +145,21 @@ async function addDropdown(navItem = currentNavItem) {
             },
         ],
         position: 'center',
+        maxHeight: 600,
     });
+    // Rows go into the scrollable list so the last toggle isn't clipped.
+    const menuList =
+        dropdownMenu.panel.querySelector('.flex-dropdown-menu') ||
+        dropdownMenu.panel;
+
+    // The menu changes width while it's open (rows loading, or picking a
+    // longer value like "Friends, Following, and Followers"), so keep it
+    // inside the viewport whenever its size changes.
+    if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => dropdownMenu.reposition?.()).observe(
+            dropdownMenu.panel,
+        );
+    }
 
     const accountSettingsRes = await callRobloxApi({
         subdomain: 'apis',
@@ -141,6 +168,28 @@ async function addDropdown(navItem = currentNavItem) {
     });
 
     const accountSettings = await accountSettingsRes.json();
+
+    // Profile visibility settings are only returned by the v3 endpoint, so
+    // fetch them separately and convert them to the v1 shape used above.
+    try {
+        const profileSettingsRes = await callRobloxApi({
+            subdomain: 'apis',
+            endpoint: `/user-settings-api/v3/user-settings/settings-and-options?${PROFILE_VISIBILITY_SETTING_KEYS.map((key) => `settingKeys=${key}`).join('&')}`,
+            noCache: true,
+        });
+        const profileSettings = await profileSettingsRes.json();
+
+        for (const setting of profileSettings?.settings || []) {
+            accountSettings[setting.settingKey] = {
+                currentValue: setting.value?.enumValue,
+                options: (setting.options || []).map((option) => ({
+                    option: { optionValue: option.choice?.enumValue },
+                })),
+            };
+        }
+    } catch (e) {
+        console.warn('RoValra: Failed to fetch profile visibility settings', e);
+    }
 
     const btn = dropdownMenu.panel.querySelector('.rovalra-dropdown-item');
 
@@ -152,12 +201,13 @@ async function addDropdown(navItem = currentNavItem) {
     noTogglesEl.textContent = await t('privacyToggles.noTogglesEnabled');
     noTogglesEl.style.textAlign = 'center';
     noTogglesEl.style.padding = '10px';
-    dropdownMenu.panel.appendChild(noTogglesEl);
+    menuList.appendChild(noTogglesEl);
 
     for (const dropdown of DROPDOWNS) {
         const clonedBtn = btn.cloneNode(true);
 
         let currentItems = await dropdown.getInitialItems(accountSettings);
+        if (!currentItems?.length) continue;
 
         const div = document.createElement('div');
         div.className = clonedBtn.className;
@@ -212,12 +262,26 @@ async function addDropdown(navItem = currentNavItem) {
         titleParent.innerHTML = '';
         titleParent.append(settingIcon, title);
 
+        let selectedValue = currentItems.filter((i) => i.default == true)[0]
+            .value;
         const dropdownEl = createDropdown({
             items: await dropdownItemsFormat(currentItems),
-            initialValue: currentItems.filter((i) => i.default == true)[0]
-                .value,
+            initialValue: selectedValue,
             onValueChange: async (newValue) => {
-                dropdown.valueChanged(newValue);
+                const previousValue = selectedValue;
+                selectedValue = newValue;
+                Promise.resolve(dropdown.valueChanged(newValue)).then(
+                    async (saved) => {
+                        if (saved !== false) return;
+                        // Roblox didn't save it, so put the old value back.
+                        selectedValue = previousValue;
+                        dropdownEl.setValue(previousValue);
+                        showSystemAlert(
+                            await t('privacyToggles.saveFailed'),
+                            'warning',
+                        );
+                    },
+                );
                 toggleChangeSettingFunctions
                     .filter((a) => a.name !== dropdown.name)
                     .forEach((a) => a.callback(dropdown.name, newValue));
@@ -271,7 +335,7 @@ async function addDropdown(navItem = currentNavItem) {
 
         changeToggleElements(dropdownEl, currentItems);
 
-        dropdownMenu.panel.append(div);
+        menuList.append(div);
     }
 
     btn.remove();
