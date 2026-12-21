@@ -1,0 +1,24 @@
+.rovalra-video-fullscreen-icon {
+    display: block;
+    // Same size as the icons in Roblox's small IconButtons.
+    width: 20px;
+    height: 20px;
+    background-color: currentColor;
+    -webkit-mask: var(--rovalra-video-fullscreen-icon) center / contain
+        no-repeat;
+    mask: var(--rovalra-video-fullscreen-icon) center / contain no-repeat;
+}
+
+[data-rovalra-video-hotkeys]:fullscreen {
+    background-color: #000;
+
+    div:has(video),
+    video {
+        width: 100%;
+        height: 100%;
+    }
+
+    video {
+        object-fit: contain;
+    }
+}

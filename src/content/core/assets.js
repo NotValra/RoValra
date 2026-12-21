@@ -93,6 +93,8 @@ const assetPaths = {
     roGoldWarningSaveRobux: 'https://www.rovalra.com/images/saveRobux.png',
     roGoldWarningQuickPlay: 'https://www.rovalra.com/images/QuickPlay.png',
     roGoldWarningHiddenGames: 'https://www.rovalra.com/images/hiddenGames.png',
+    videoFullscreenIcon: 'public/Assets/video-fullscreen.svg',
+    videoExitFullscreenIcon: 'public/Assets/video-exit-fullscreen.svg',
     verifiedBadgeMono:
         'data:image/svg+xml,' +
         encodeURIComponent(
