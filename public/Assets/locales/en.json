@@ -2790,8 +2790,8 @@
         "ccu": "CCU",
         "visits": "Visits",
         "members": "Members",
-        "ccuTooltip": "Current players across public experiences created by this user.",
-        "visitsTooltip": "Lifetime visits across public experiences created by this user.",
+        "ccuTooltip": "Current players across public experiences created by this user or by communities they own.",
+        "visitsTooltip": "Lifetime visits across public experiences created by this user or by communities they own.",
         "membersTooltip": "Members across communities owned by this user."
     },
     "plus": {
