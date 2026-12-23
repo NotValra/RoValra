@@ -6,10 +6,14 @@ import { t } from '../../core/locale/i18n.js';
 import { createRobuxIcon } from '../../core/ui/robuxIcon.js';
 import { fetchAllGamePasses } from './privateGames.js';
 
-const LIST_SELECTOR =
-    '#rbx-passes-container, #rovalra-passes-list, #roseal-game-passes .roseal-store-cards';
+const PASS_SELECTOR = [
+    '#game-store-v2-container .real-game-pass',
+    '#rbx-passes-container > li:not(.rovalra-offsale-pass)',
+    '#rovalra-passes-list > li',
+].join(', ');
 
 let initialized = false;
+let passesRequest = null;
 
 async function getUniverseId() {
     const universeId = Number(
@@ -60,7 +64,8 @@ async function addTotal(list) {
 
     let passes;
     try {
-        passes = await fetchAllGamePasses(universeId);
+        passesRequest ??= fetchAllGamePasses(universeId);
+        passes = await passesRequest;
     } catch (e) {
         console.warn('RoValra: Failed to load gamepass total', e);
         return;
@@ -100,5 +105,7 @@ export async function init() {
 
     if (!(await settings.gamePassTotalEnabled)) return;
 
-    observeElement(LIST_SELECTOR, addTotal, { multiple: true });
+    observeElement(PASS_SELECTOR, (pass) => addTotal(pass.parentElement), {
+        multiple: true,
+    });
 }
