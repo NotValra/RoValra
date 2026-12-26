@@ -306,19 +306,8 @@ async function openDonatorPerksDonationUrl() {
     btn.dataset.rovalraDonatorPerksDonationButtonLoading = true;
 
     async function openPopup(url) {
-        try {
-            const popup = window.open('about:blank', '_blank');
-            if (popup) popup.opener = null;
-
-            if (popup) {
-                popup.location.href = url;
-            } else {
-                window.location.href = url;
-            }
-        } catch (error) {
-            console.warn('RoValra: Failed to open donation URL', error);
-            window.location.href = url;
-        }
+        const popup = window.open(url, '_blank');
+        if (!popup) window.location.href = url;
     }
 
     async function overlayUnblockGame() {
@@ -1004,19 +993,8 @@ async function openAvatarBorderUrl(gamepassId) {
     let canPlayUniverseReason = 'Unknown';
 
     async function openPopup(url) {
-        try {
-            const popup = window.open('about:blank', '_blank');
-            if (popup) popup.opener = null;
-
-            if (popup) {
-                popup.location.href = url;
-            } else {
-                window.location.href = url;
-            }
-        } catch (error) {
-            console.warn('RoValra: Failed to open gamepass URL', error);
-            window.location.href = url;
-        }
+        const popup = window.open(url, '_blank');
+        if (!popup) window.location.href = url;
     }
 
     async function overlayUnblockGame() {
