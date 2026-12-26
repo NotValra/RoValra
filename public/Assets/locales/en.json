@@ -1783,6 +1783,7 @@
         "searchPlaceholder": "Search subplaces",
         "loadMore": "Load More",
         "rootPlace": "Root Place",
+        "hiddenSubplace": "Hidden Subplace",
         "noSubplaces": "No subplaces found.",
         "failedToLoad": "Failed to load subplaces.",
         "labels": {
