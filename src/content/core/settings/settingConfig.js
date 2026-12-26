@@ -654,6 +654,15 @@ export const SETTINGS_CONFIG = {
                 default: true,
                 contributors: ['447170745', '3050364170'],
                 childSettings: {
+                    hiddenSubplacesEnabled: {
+                        label: 'Hidden Subplaces',
+                        description: [
+                            'Shows hidden subplaces that are not normally displayed in the Subplaces tab.',
+                        ],
+                        type: 'checkbox',
+                        default: true,
+                        contributors: ['1509946623'], // haii :3
+                    },
                     subplacesSortEnabled: {
                         label: 'Sorting',
                         description: [
