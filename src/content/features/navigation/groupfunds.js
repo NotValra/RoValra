@@ -13,6 +13,7 @@ import { getUserName } from '../../core/apis/users.js';
 import { Icon } from '../../core/ui/buildericon.js';
 
 const CACHE_KEY = 'rovalra-group-funds-data';
+const CACHE_DURATION = 60 * 1000;
 const NAVBAR_SELECTORS = '#nav-robux-amount, #nav-robux-balance';
 const NAVBAR_BALANCE_UPDATED_EVENT = 'rovalra:navbar-balance-updated';
 const STREAMER_ROBUX_VISIBILITY_EVENT = 'rovalra-streamer-robux-visibility';
@@ -38,6 +39,7 @@ const state = {
 };
 
 const activeGroupRequests = new Map();
+let cacheWrite = Promise.resolve();
 let currentUserMenuDataPromise = null;
 let personalRowData = null;
 let personalRowDataPromise = null;
@@ -72,8 +74,16 @@ function getCache() {
     });
 }
 
-function setCache(cache) {
-    chrome.storage.local.set({ [CACHE_KEY]: cache });
+// One at a time, or communities that load together overwrite each other
+function cacheGroupData(groupId, entry) {
+    cacheWrite = cacheWrite
+        .catch(() => {})
+        .then(async () => {
+            const cache = await getCache();
+            cache[groupId] = entry;
+            await chrome.storage.local.set({ [CACHE_KEY]: cache });
+        });
+    return cacheWrite;
 }
 
 async function fetchAndCacheGroupData(groupId) {
@@ -86,6 +96,11 @@ async function fetchAndCacheGroupData(groupId) {
         const cachedData = cache[groupId] || null;
 
         try {
+            // Saving the cache renders the navbar total again, so without this it refetches forever
+            if (Date.now() - cachedData?.timestamp < CACHE_DURATION) {
+                return cachedData;
+            }
+
             const [iconData, fundsData, pendingData] = await Promise.all([
                 fetchThumbnails(
                     [{ id: groupId }],
@@ -115,9 +130,7 @@ async function fetchAndCacheGroupData(groupId) {
                 timestamp: Date.now(),
             };
 
-            const freshCache = await getCache();
-            freshCache[groupId] = newEntry;
-            setCache(freshCache);
+            await cacheGroupData(groupId, newEntry);
 
             return newEntry;
         } catch (error) {

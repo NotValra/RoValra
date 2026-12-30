@@ -9,7 +9,8 @@ const LEGACY_TRANSACTIONS_DATA_KEY = 'rovalra_transactions_v2';
 const LEGACY_TRANSACTION_SCAN_LOCKS_KEY = 'rovalra_transaction_scan_locks';
 const TRANSACTIONS_STORAGE_VERSION = 7;
 const TRANSACTION_REFRESH_DURATION = 5 * 60 * 1000;
-const TRANSACTION_REQUEST_DELAY = 5000;
+// Roblox allows 5 of these requests per minute, and its own pages need some of them
+const TRANSACTION_REQUEST_DELAY = 20 * 1000;
 const TRANSACTION_MAX_INTERNAL_ERRORS = 5;
 const TRANSACTION_MAX_INTERNAL_ERROR_DELAY = 60 * 1000;
 const TRANSACTION_MAX_INTERNAL_ERROR_RUNS = 3;
@@ -426,6 +427,12 @@ async function runTransactionScan(source) {
         }
 
         if (!userData.isFullyScanned) {
+            // Keep the delay between requests when the page is refreshed mid scan
+            await sleep(
+                (userData.lastFullScan || 0) +
+                    TRANSACTION_REQUEST_DELAY -
+                    Date.now(),
+            );
             await runTransactionLoop(source, userData, false);
             return;
         }
@@ -544,6 +551,9 @@ async function runTransactionLoop(source, existingData, isIncremental) {
                 await persistTransactionData(true);
                 break;
             }
+            await sleep(
+                Math.max(TRANSACTION_REQUEST_DELAY, page.rateLimitDelay),
+            );
             continue;
         }
         emptyPageCount = 0;
