@@ -1,0 +1,188 @@
+$tile-height: 256px;
+
+.rovalra-lucky-roll-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.rovalra-lucky-roll-pill {
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+.rovalra-lucky-roll-pill-content {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.rovalra-lucky-roll {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 8px 0 4px;
+}
+
+.rovalra-lucky-roll-window {
+    position: relative;
+    width: 182px;
+    height: $tile-height;
+    overflow: hidden;
+    border-radius: 12px;
+    background-color: var(--rovalra-container-background-color);
+    mask-image: linear-gradient(
+        to bottom,
+        transparent 0,
+        #000 14%,
+        #000 86%,
+        transparent 100%
+    );
+
+    &.rovalra-lucky-roll-message-shown {
+        mask-image: none;
+    }
+
+    &.rovalra-lucky-roll-landed {
+        mask-image: none;
+        animation: rovalra-lucky-roll-pop 0.45s ease-out;
+    }
+}
+
+.rovalra-lucky-roll-reel {
+    display: flex;
+    flex-direction: column;
+    will-change: transform;
+}
+
+.rovalra-lucky-roll-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    height: $tile-height;
+    padding: 8px 16px;
+
+    .rovalra-game-card {
+        width: 150px;
+    }
+}
+
+.rovalra-lucky-roll-filler {
+    align-items: stretch;
+    width: 182px;
+}
+
+.rovalra-lucky-roll-filler-thumb {
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 8px;
+    background-color: var(--rovalra-button-background-color);
+
+    img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.rovalra-lucky-roll-filler-name {
+    margin-top: 8px;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--rovalra-main-text-color);
+}
+
+.rovalra-lucky-roll-mystery {
+    align-items: stretch;
+    width: 182px;
+}
+
+.rovalra-lucky-roll-mystery-thumb {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    border-radius: 8px;
+    background-color: var(--rovalra-button-background-color);
+    color: var(--rovalra-secondary-text-color);
+}
+
+.rovalra-lucky-roll-mystery-line {
+    height: 14px;
+    margin-top: 10px;
+    border-radius: 4px;
+    background-color: var(--rovalra-button-background-color);
+
+    &.rovalra-lucky-roll-mystery-line-half {
+        width: 55%;
+        margin-top: 6px;
+    }
+}
+
+.rovalra-lucky-roll-message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    box-sizing: border-box;
+    height: $tile-height;
+    padding: 16px;
+    text-align: center;
+    color: var(--rovalra-secondary-text-color);
+
+    p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.4;
+    }
+}
+
+.rovalra-lucky-roll-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 24px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--rovalra-main-text-color);
+    text-align: center;
+
+    &[data-state='message'] {
+        display: none;
+    }
+}
+
+.rovalra-lucky-roll-status-dice {
+    display: inline-flex;
+}
+
+@keyframes rovalra-lucky-roll-pop {
+    0% {
+        transform: scale(1);
+    }
+    40% {
+        transform: scale(1.06);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rovalra-lucky-roll-window.rovalra-lucky-roll-landed {
+        animation: none;
+    }
+}

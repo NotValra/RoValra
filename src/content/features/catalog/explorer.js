@@ -11,6 +11,11 @@ import { createOverlay } from '../../core/ui/overlay.js';
 import { getAssets } from '../../core/assets.js';
 import { callRobloxApi, callRobloxApiJson } from '../../core/api.js';
 import { addTooltip } from '../../core/ui/tooltip.js';
+import {
+    getAssetAccessBlock,
+    getAssetAccessBlockText,
+    getAssetDeliveryInfo,
+} from '../../core/utils/assetDelivery.js';
 import { createStyledInput } from '../../core/ui/catalog/input.js';
 import { createButton } from '../../core/ui/buttons.js';
 import { createDropdown } from '../../core/ui/dropdown.js';
@@ -5090,16 +5095,39 @@ function addCreateStoreButton(buttonContainer) {
 
     button.addEventListener('click', (e) => {
         e.preventDefault();
-        const name = document
-            .querySelector('[data-testid="assetHeadingDetailsTestId"] h1')
-            ?.textContent?.trim();
+        if (button.getAttribute('aria-disabled') === 'true') return;
+        const name = (
+            document.querySelector(
+                '[data-testid="assetHeadingDetailsTestId"] h1',
+            ) ||
+            document.querySelector(
+                `[data-testid="asset-details-header-identity-row"] a[href*="/store/asset/${assetId}/"]`,
+            )
+        )?.textContent?.trim();
         openExplorer(assetId, name, true);
     });
 
-    const targetContainer =
-        buttonContainer.firstElementChild || buttonContainer;
-    targetContainer.prepend(button);
+    if (buttonContainer.matches(CREATE_STORE_HEADER_BUTTONS)) {
+        buttonContainer.insertBefore(
+            button,
+            buttonContainer.querySelector(
+                '[data-testid="asset-details-header-primary-action"]',
+            ) || buttonContainer.firstChild,
+        );
+    } else {
+        (buttonContainer.firstElementChild || buttonContainer).prepend(button);
+    }
+
+    getAssetDeliveryInfo(assetId).then((info) => {
+        const block = getAssetAccessBlock(info);
+        if (!block || !button.isConnected) return;
+        button.setAttribute('aria-disabled', 'true');
+        addTooltip(button, getAssetAccessBlockText(block));
+    });
 }
+
+const CREATE_STORE_HEADER_BUTTONS =
+    '[data-testid="asset-details-header-buttons"]';
 
 export async function init() {
     const path = window.location.pathname;
@@ -5129,6 +5157,9 @@ export async function init() {
             addCreateStoreButton(el),
         );
         observeElement('[data-testid="assetButtonsDeprecatedTestId"]', (el) =>
+            addCreateStoreButton(el),
+        );
+        observeElement(CREATE_STORE_HEADER_BUTTONS, (el) =>
             addCreateStoreButton(el),
         );
     }

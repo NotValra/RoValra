@@ -1,7 +1,12 @@
 import { getAssetIdFromUrl } from '../../core/idExtractor.js';
 import { checkAssetsInBatch } from '../../core/utils/assetStreamer.js';
 import { observeElement } from '../../core/observer.js';
-import { callRobloxApi } from '../../core/api.js';
+import {
+    getAssetAccessBlock,
+    getAssetAccessBlockText,
+    getAssetDeliveryInfo,
+} from '../../core/utils/assetDelivery.js';
+import { addTooltip } from '../../core/ui/tooltip.js';
 import { getAssets } from '../../core/assets.js';
 import {
     buildAnimatedImageGif,
@@ -12,6 +17,10 @@ import { createDropdownContent } from '../../core/ui/selects.js';
 import { API, fileMeshToTHREEGeometry } from 'roavatar-renderer';
 import * as THREE from 'three';
 import { OBJExporter } from 'three/examples/jsm/exporters/OBJExporter.js';
+
+const HEADER_BUTTONS = '[data-testid="asset-details-header-buttons"]';
+const HEADER_PRIMARY_ACTION =
+    '[data-testid="asset-details-header-primary-action"]';
 
 function saveAsFile(data, fileName, mimeType) {
     const blob = new Blob([data], { type: mimeType });
@@ -42,41 +51,6 @@ async function downloadObj(meshAssetId) {
     } finally {
         geometry.dispose();
     }
-}
-
-async function getAssetDeliveryInfo(assetId) {
-    try {
-        const response = await callRobloxApi({
-            subdomain: 'assetdelivery',
-            endpoint: '/v2/assets/batch',
-            method: 'POST',
-            body: [
-                {
-                    requestId: assetId.toString(),
-                    assetId: assetId,
-                },
-            ],
-            sanitize: false,
-        });
-
-        if (response.ok) {
-            const data = await response.json();
-            if (data && data.length > 0) {
-                const item = data[0];
-                if (item.locations && item.locations.length > 0) {
-                    return {
-                        location: item.locations[0].location,
-                        assetTypeId: item.assetTypeId,
-                    };
-                }
-                return { location: null, assetTypeId: item.assetTypeId };
-            }
-        }
-    } catch (e) {
-        console.error('[RoValra DL] Failed to fetch asset location:', e);
-    }
-
-    return null;
 }
 
 async function downloadAsset(assetId, format, deliveryInfo = null) {
@@ -167,36 +141,55 @@ async function downloadAsset(assetId, format, deliveryInfo = null) {
     );
 }
 
+function getStoreAssetId() {
+    return (
+        getAssetIdFromUrl() ||
+        window.location.pathname.match(/\/store\/asset\/(\d+)/)?.[1] ||
+        null
+    );
+}
+
 async function addButton(buttonContainer) {
-    let assetId = getAssetIdFromUrl();
-    if (!assetId) {
-        const match = window.location.pathname.match(/\/store\/asset\/(\d+)/);
-        if (match) assetId = match[1];
-    }
+    const assetId = getStoreAssetId();
 
     if (
         !assetId ||
-        document.getElementById('rovalra-download-asset-btn') ||
-        buttonContainer.dataset.rovalraDownloadButtonPending === 'true'
+        document.getElementById('rovalra-download-asset-btn')?.dataset
+            .assetId === assetId ||
+        buttonContainer.dataset.rovalraDownloadButtonPending === assetId
     ) {
         return;
     }
 
-    buttonContainer.dataset.rovalraDownloadButtonPending = 'true';
+    buttonContainer.dataset.rovalraDownloadButtonPending = assetId;
 
-    const targetContainer =
-        buttonContainer.firstElementChild || buttonContainer;
     const assets = getAssets();
     const deliveryInfo = await getAssetDeliveryInfo(assetId);
-    if (document.getElementById('rovalra-download-asset-btn')) {
-        delete buttonContainer.dataset.rovalraDownloadButtonPending;
+    delete buttonContainer.dataset.rovalraDownloadButtonPending;
+
+    // the header row stays mounted when moving between assets
+    // drop old asset's button
+    const existingButton = document.getElementById(
+        'rovalra-download-asset-btn',
+    );
+    if (
+        getStoreAssetId() !== assetId ||
+        existingButton?.dataset.assetId === assetId
+    ) {
         return;
     }
+    existingButton?.remove();
+
+    // animated images get their own download menu from animatedImageDownload.js
+    if (deliveryInfo?.assetTypeId === 95) return;
+
     const isMesh =
         deliveryInfo?.assetTypeId === 4 || deliveryInfo?.assetTypeId === 40;
+    const accessBlock = getAssetAccessBlock(deliveryInfo);
 
     const downloadButton = document.createElement('button');
     downloadButton.id = 'rovalra-download-asset-btn';
+    downloadButton.dataset.assetId = assetId;
     Object.assign(downloadButton.style, {
         display: 'flex',
         alignItems: 'center',
@@ -228,13 +221,21 @@ async function addButton(buttonContainer) {
     downloadButton.appendChild(text);
 
     downloadButton.addEventListener('mouseenter', () => {
-        text.style.textDecoration = 'underline';
+        if (!accessBlock) text.style.textDecoration = 'underline';
     });
     downloadButton.addEventListener('mouseleave', () => {
         text.style.textDecoration = 'none';
     });
 
-    if (isMesh) {
+    if (accessBlock) {
+        // assetdelivery wont hand over paid assets u dont own (or anything when signed out)
+        downloadButton.setAttribute('aria-disabled', 'true');
+        Object.assign(downloadButton.style, {
+            opacity: '0.5',
+            cursor: 'not-allowed',
+        });
+        addTooltip(downloadButton, getAssetAccessBlockText(accessBlock));
+    } else if (isMesh) {
         downloadButton.setAttribute('role', 'combobox');
         downloadButton.setAttribute('aria-haspopup', 'listbox');
         downloadButton.setAttribute('aria-expanded', 'false');
@@ -273,8 +274,17 @@ async function addButton(buttonContainer) {
         };
     }
 
-    targetContainer.prepend(downloadButton);
-    delete buttonContainer.dataset.rovalraDownloadButtonPending;
+    if (buttonContainer.matches(HEADER_BUTTONS)) {
+        buttonContainer.insertBefore(
+            downloadButton,
+            buttonContainer.querySelector(HEADER_PRIMARY_ACTION) ||
+                buttonContainer.firstChild,
+        );
+    } else {
+        (buttonContainer.firstElementChild || buttonContainer).prepend(
+            downloadButton,
+        );
+    }
 }
 
 export function init() {
@@ -297,6 +307,10 @@ export function init() {
                     addButton(buttonContainer);
                 },
             );
+
+            observeElement(HEADER_BUTTONS, (buttonContainer) => {
+                addButton(buttonContainer);
+            });
         }
     });
 }

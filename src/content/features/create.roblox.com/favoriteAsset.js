@@ -1,14 +1,34 @@
-import { callRobloxApi } from '../../core/api.js';
-import { getAuthenticatedUserId } from '../../core/user.js';
+import { callRobloxApi, callRobloxApiJson } from '../../core/api.js';
 import { observeElement } from '../../core/observer.js';
 import { Icon } from '../../core/ui/buildericon.js';
 import { ts } from '../../core/locale/i18n.js';
 
 const BUTTON_ID = 'rovalra-favorite-asset-btn';
+const THUMBNAIL_COLUMN = '[data-testid="PLAYWRIGHT_thumbnailColumn"]';
+const HEADER_CHIPS = '[data-testid="asset-details-header-chips"]';
+const SAVE_CHIP = '[data-testid="asset-details-save-chip"]';
+
+const CHIP_CLASSES =
+    'bg-shift-300 content-action-utility relative clip focus-visible:outline-focus disabled:outline-none cursor-pointer flex justify-center items-center gap-xsmall radius-circle stroke-none padding-left-medium padding-right-medium height-800 text-label-medium';
 
 function getAssetId() {
     const match = window.location.pathname.match(/\/store\/asset\/(\d+)/);
     return match ? match[1] : null;
+}
+
+// create.roblox.com has no user-data meta tag
+// ask roblox who signed in
+async function getSignedInUserId() {
+    try {
+        const data = await callRobloxApiJson({
+            subdomain: 'users',
+            endpoint: '/v1/users/authenticated',
+            noCache: true,
+        });
+        return data?.id ? Number(data.id) : null;
+    } catch {
+        return null;
+    }
 }
 
 function favoriteEndpoint(userId, assetId) {
@@ -45,45 +65,59 @@ async function setFavorited(userId, assetId, favorite) {
         endpoint: favoriteEndpoint(userId, assetId),
         method: favorite ? 'POST' : 'DELETE',
         noCache: true,
+        // catalog doesnt expose x-csrf-token to create.roblox.com
+        useBackground: true,
     });
     if (!response.ok) {
         throw new Error(`favorite request failed: ${response.status}`);
     }
 }
 
-function createFavoriteButton(assetId) {
+function createFavoriteButton(assetId, asChip) {
     const button = document.createElement('button');
     button.id = BUTTON_ID;
     button.type = 'button';
     button.disabled = true;
-    Object.assign(button.style, {
-        marginTop: '8px',
-        marginBottom: '8px',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '4px',
-        background: 'transparent',
-        border: 'none',
-        cursor: 'pointer',
-        padding: '0',
-        marginRight: '10px',
-        color: 'inherit',
-        fontWeight: 'bold',
-        fontSize: '14px',
-        fontFamily: 'inherit',
-    });
+    button.dataset.assetId = assetId;
 
-    const icon = Icon({ icon: 'star', filled: false, size: '24px' });
+    const icon = Icon({
+        icon: 'star',
+        filled: false,
+        size: asChip ? '16px' : '24px',
+    });
     const countText = document.createElement('span');
     countText.textContent = '0';
-    button.append(icon, countText);
 
-    button.addEventListener('mouseenter', () => {
-        countText.style.textDecoration = 'underline';
-    });
-    button.addEventListener('mouseleave', () => {
-        countText.style.textDecoration = 'none';
-    });
+    if (asChip) {
+        button.className = CHIP_CLASSES;
+        countText.className = 'padding-y-xsmall text-no-wrap';
+        button.append(icon, countText);
+    } else {
+        Object.assign(button.style, {
+            marginTop: '8px',
+            marginBottom: '8px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '4px',
+            background: 'transparent',
+            border: 'none',
+            cursor: 'pointer',
+            padding: '0',
+            marginRight: '10px',
+            color: 'inherit',
+            fontWeight: 'bold',
+            fontSize: '14px',
+            fontFamily: 'inherit',
+        });
+        button.append(icon, countText);
+
+        button.addEventListener('mouseenter', () => {
+            countText.style.textDecoration = 'underline';
+        });
+        button.addEventListener('mouseleave', () => {
+            countText.style.textDecoration = 'none';
+        });
+    }
 
     const render = (isFavorited, total) => {
         const label = ts(
@@ -116,26 +150,39 @@ function createFavoriteButton(assetId) {
 }
 
 async function loadFavoriteState(button, assetId) {
-    const userId = await getAuthenticatedUserId();
-    if (!userId || !button.isConnected) return;
-
-    const [favorited, count] = await Promise.all([
-        isFavorited(userId, assetId),
+    const [userId, count] = await Promise.all([
+        getSignedInUserId(),
         getFavoriteCount(assetId),
     ]);
+    const favorited = userId ? await isFavorited(userId, assetId) : false;
     if (!button.isConnected) return;
 
-    button.dataset.userId = String(userId);
     button.render(favorited, count);
+    if (!userId) {
+        button.title = ts('createRoblox.signInRequired');
+        return;
+    }
+
+    button.dataset.userId = String(userId);
     button.disabled = false;
 }
 
-function addButton(thumbnailColumn) {
+function addButton(container) {
     const assetId = getAssetId();
-    if (!assetId || document.getElementById(BUTTON_ID)) return;
+    const existingButton = document.getElementById(BUTTON_ID);
+    if (!assetId || existingButton?.dataset.assetId === assetId) return;
 
-    const button = createFavoriteButton(assetId);
-    thumbnailColumn.insertAdjacentElement('afterend', button);
+    existingButton?.remove();
+
+    const asChip = container.matches(HEADER_CHIPS);
+    const button = createFavoriteButton(assetId, asChip);
+    if (asChip) {
+        const saveChip = container.querySelector(SAVE_CHIP);
+        if (saveChip) saveChip.after(button);
+        else container.append(button);
+    } else {
+        container.insertAdjacentElement('afterend', button);
+    }
     loadFavoriteState(button, assetId).catch((err) =>
         console.error('RoValra: Favorite button failed', err),
     );
@@ -147,6 +194,9 @@ export function init() {
     chrome.storage.local.get({ FavoriteAssetEnabled: true }, (result) => {
         if (!result.FavoriteAssetEnabled) return;
 
-        observeElement('[data-testid="PLAYWRIGHT_thumbnailColumn"]', (thumbnailColumn) => addButton(thumbnailColumn));
+        observeElement(THUMBNAIL_COLUMN, (thumbnailColumn) =>
+            addButton(thumbnailColumn),
+        );
+        observeElement(HEADER_CHIPS, (chips) => addButton(chips));
     });
 }

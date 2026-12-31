@@ -2,7 +2,6 @@ import { getAssets } from '../../assets.js';
 import { settings } from '../getSettings.js';
 import { ts } from '../../locale/i18n.js';
 
-let rovalraButtonAdded = false;
 const NAVBAR_DROPDOWN_SETTING_NAME = 'hideRoValraSettingsNavbarDropdown';
 const POPOVER_SETTINGS_LINK_SELECTOR = 'a[href*="?rovalra=info"]';
 const FOUNDATION_MENU_SELECTOR =
@@ -23,11 +22,13 @@ export function addCustomButton(debouncedAddPopoverButton) {
         return;
     }
 
+    if (menuList.querySelector('li[data-rovalra-settings-button]')) return;
+
     let divider = menuList.querySelector('li.rbx-divider.thick-height');
     if (!divider) {
-        const lastMenuItem = menuList.querySelector(
-            'li.menu-option[role="tab"]:last-of-type',
-        );
+        const lastMenuItem = [
+            ...menuList.querySelectorAll('li.menu-option[role="tab"]'),
+        ].pop();
         if (!lastMenuItem) {
             if (debouncedAddPopoverButton) debouncedAddPopoverButton();
             return;
@@ -42,20 +43,11 @@ export function addCustomButton(debouncedAddPopoverButton) {
         divider.style.width = '100%';
     }
 
-    if (rovalraButtonAdded) return;
-
-    const existingButton = menuList.querySelector(
-        `li.menu-option > a > span.font-caption-header[textContent="${ts('common.rovalraSettings')}"]`,
-    );
-    if (existingButton) {
-        rovalraButtonAdded = true;
-        return;
-    }
-
     const assets = getAssets();
     const newButtonListItem = document.createElement('li');
     newButtonListItem.classList.add('menu-option');
     newButtonListItem.setAttribute('role', 'tab');
+    newButtonListItem.dataset.rovalraSettingsButton = '';
 
     const newButtonLink = document.createElement('a');
     newButtonLink.href = 'https://www.roblox.com/my/account?rovalra=info';
@@ -90,7 +82,6 @@ export function addCustomButton(debouncedAddPopoverButton) {
     newButtonLink.append(logo, newButtonSpan);
     newButtonListItem.appendChild(newButtonLink);
     divider.insertAdjacentElement('afterend', newButtonListItem);
-    rovalraButtonAdded = true;
 }
 
 function findFoundationSettingsItem(menu) {

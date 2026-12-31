@@ -428,6 +428,17 @@
     "games": {
         "failedToLoad": "Failed to load game"
     },
+    "chartsLuckyRoll": {
+        "pill": "Roll a Game",
+        "tooltip": "Roll a random game",
+        "title": "Random game",
+        "rolling": "Rolling...",
+        "result": "Try this one it looks good!",
+        "rollAgain": "Roll Again",
+        "noResult": "Nothing came up. Try rolling again.",
+        "rateLimited": "You're rolling too fast. Wait a moment and try again.",
+        "failed": "You are a bit too addicted to gambling. You should take a break and come back later"
+    },
     "gameBookmarks": {
         "bookmark": "Bookmark",
         "saved": "Bookmarked",
@@ -1772,6 +1783,7 @@
         "searchPlaceholder": "Search subplaces",
         "loadMore": "Load More",
         "rootPlace": "Root Place",
+        "hiddenSubplace": "Hidden Subplace",
         "noSubplaces": "No subplaces found.",
         "failedToLoad": "Failed to load subplaces.",
         "labels": {
@@ -2051,6 +2063,8 @@
         "download": "Download",
         "addFavorite": "Add to Favorites",
         "removeFavorite": "Remove from Favorites",
+        "notOwned": "You need to buy this item first",
+        "signInRequired": "You need to sign in first",
         "downloadMesh": "Download .mesh",
         "downloadObj": "Download .obj",
         "downloadApng": "Download .apng",
