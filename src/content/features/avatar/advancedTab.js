@@ -95,7 +95,7 @@ const RESET_THUMBNAIL_CAMERA = {
 };
 const DEFAULT_ENABLED_THUMBNAIL_CAMERA = RESET_THUMBNAIL_CAMERA;
 
-const LEGACY_AVATAR_THUMBNAIL_CAMERA = {
+const LEGACY_THUMBNAIL_CAMERA = {
     distanceScale: -1,
     fieldOfViewDeg: 28.751935958862305,
     yRotDeg: 0,
@@ -1488,7 +1488,7 @@ async function openAdvancedTab() {
         });
         resetRow.append(resetButton);
 
-        if (type === 'Avatar') {
+        if (THUMBNAIL_VIEWS.includes(type)) {
             const legacyButton = createFoundationButton(
                 ts('avatar.advanced.thumbnails.resetLegacy'),
                 {
@@ -1500,7 +1500,7 @@ async function openAdvancedTab() {
                 saveThumbnailConfig(type, {
                     ...config,
                     emoteAssetId: 0,
-                    camera: { ...LEGACY_AVATAR_THUMBNAIL_CAMERA },
+                    camera: { ...LEGACY_THUMBNAIL_CAMERA },
                 });
             });
             resetRow.append(legacyButton);
