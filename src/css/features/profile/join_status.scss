@@ -1,0 +1,58 @@
+.rovalra-join-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.18);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 14px;
+    white-space: nowrap;
+
+    &--loading {
+        padding: 2px;
+        background-color: transparent;
+
+        icon {
+            animation: rovalra-join-status-spin 0.9s linear infinite;
+        }
+    }
+
+    &--warning {
+        padding: 2px 5px;
+
+        icon {
+            color: #ffd36a;
+        }
+    }
+}
+
+// cant join
+.rovalra-join-replaced {
+    > span > :not(.rovalra-join-status) {
+        display: none;
+    }
+
+    .rovalra-join-status {
+        gap: 4px;
+        padding: 0;
+        background-color: transparent;
+        font-size: inherit;
+        font-weight: inherit;
+        line-height: inherit;
+    }
+}
+
+.rovalra-join-blocked {
+    cursor: not-allowed !important;
+    filter: grayscale(1);
+    opacity: 0.55;
+}
+
+@keyframes rovalra-join-status-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

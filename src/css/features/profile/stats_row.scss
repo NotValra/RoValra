@@ -1,0 +1,6 @@
+.user-profile-header > .rovalra-profile-stats-row.flex-nowrap {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    box-sizing: border-box;
+    padding-right: var(--rovalra-stats-row-reserve, 0px);
+}

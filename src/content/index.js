@@ -187,6 +187,7 @@ import { init as initRobloxPlusReferral } from './features/plus/referral.js';
 import { init as initDonationLink } from './features/profile/header/donationlink.js';
 import { init as initRap } from './features/profile/header/rap.js';
 import { init as initInstantJoiner } from './features/profile/header/instantjoiner.js';
+import { init as initJoinStatus } from './features/profile/header/joinStatus.js';
 import { init as initOutfits } from './features/profile/outfits.js';
 import { init as initPrivateServers } from './features/profile/privateserver.js';
 import { init as initRovalraBadges } from './features/profile/header/RoValraBadges.js';
@@ -553,6 +554,7 @@ const featureRoutes = [
             initProfileFrame,
             initRap,
             initInstantJoiner,
+            initJoinStatus,
             initOutfits,
             initPrivateServers,
             initUserGames,
@@ -669,6 +671,7 @@ const featureRoutes = [
             initHideAddFriendsButton,
             initFriendLabels,
             initFriendsCarouselRedesign,
+            initJoinStatus,
             initPinnedFriends,
             initHomeGreeting,
         ],

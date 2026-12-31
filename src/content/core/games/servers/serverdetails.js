@@ -61,6 +61,8 @@ const ICONS = {
 };
 
 const serverNetworkInfo = new Map();
+// gamejoin answers full servers with status 22 + how many people are already queued
+const serverQueuePositions = new Map();
 
 let isShareLinkEnabled = true;
 let isServerUptimeEnabled = true;
@@ -218,7 +220,10 @@ function markJoinButtonFull(server) {
     if (joinBtn.dataset.rovalraOriginalLabel === undefined) {
         joinBtn.dataset.rovalraOriginalLabel = joinLabel.textContent;
     }
-    joinLabel.textContent = ts('common.joinServerFull');
+    const queuePosition = serverQueuePositions.get(getRowServerId(server));
+    joinLabel.textContent = queuePosition
+        ? ts('common.joinServerQueue', { count: queuePosition })
+        : ts('common.joinServerFull');
     joinBtn.classList.replace('btn-primary-md', 'btn-secondary-md');
 }
 
@@ -1057,6 +1062,7 @@ export async function fetchAndDisplayRegion(
         }
 
         if (status === 22) {
+            serverQueuePositions.set(String(serverId), info.queuePosition || 0);
             serverStatuses[serverId] = 'full';
             getServerRows(serverId).forEach((row) =>
                 displayServerStatus(row, 'full'),

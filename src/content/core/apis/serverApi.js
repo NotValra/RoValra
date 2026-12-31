@@ -211,6 +211,7 @@ export async function fetchServerRegion(placeId, serverId, options = {}) {
             status: info.status,
             message: info.message,
             joinScript: info.joinScript,
+            queuePosition: Number(info.queuePosition) || 0,
         };
 
         if (info.joinScript) {
