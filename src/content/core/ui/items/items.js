@@ -65,9 +65,7 @@ function getCollectibleLowestResalePrice(data) {
 function getItemRawPrice(...sources) {
     for (const source of sources) {
         const price =
-            source?.lowestPrice ??
-            source?.priceInRobux ??
-            source?.price;
+            source?.lowestPrice ?? source?.priceInRobux ?? source?.price;
 
         if (typeof price === 'number') return price;
     }
@@ -82,6 +80,10 @@ function slugifyItemName(name) {
         .replace(/[^a-zA-Z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '');
     return slug || 'unnamed';
+}
+
+function isBundleRequest(request) {
+    return request.config?.itemType === 'Bundle';
 }
 
 function isBundleAssetProxy(looksItemData, assetId) {
@@ -113,7 +115,9 @@ async function processBatch() {
     batchTimeout = null;
 
     try {
-        const ids = currentBatch.map((item) => item.id);
+        const looksAssetIds = currentBatch
+            .filter((request) => !isBundleRequest(request))
+            .map((request) => request.id);
         const prefetchedThumbMap = new Map();
         currentBatch.forEach((request) => {
             const thumbnailData = request.config?.thumbnailData;
@@ -151,12 +155,14 @@ async function processBatch() {
                     })),
                 },
             }),
-            callRobloxApi({
-                subdomain: 'apis',
-                endpoint: '/look-api/v1/looks/purchase-details',
-                method: 'POST',
-                body: { assets: ids.map((id) => ({ id })) },
-            }),
+            looksAssetIds.length > 0
+                ? callRobloxApi({
+                      subdomain: 'apis',
+                      endpoint: '/look-api/v1/looks/purchase-details',
+                      method: 'POST',
+                      body: { assets: looksAssetIds.map((id) => ({ id })) },
+                  })
+                : null,
             Promise.all(
                 Array.from(thumbnailGroups.entries()).map(
                     ([itemType, thumbnailIds]) =>
@@ -183,13 +189,13 @@ async function processBatch() {
             console.warn(
                 'RoValra: Catalog details request failed, using fallback item details.',
             );
-        if (!looksRes.ok)
+        if (looksRes && !looksRes.ok)
             console.warn(
                 'RoValra: Looks API request failed, prices may be incomplete.',
             );
 
         const detailsData = detailsRes.ok ? await detailsRes.json() : null;
-        const looksData = looksRes.ok ? await looksRes.json() : null;
+        const looksData = looksRes?.ok ? await looksRes.json() : null;
 
         if (detailsData?.data) {
             window.dispatchEvent(
@@ -212,8 +218,6 @@ async function processBatch() {
             });
         });
 
-        const isBundleRequest = (request) =>
-            request.config?.itemType === 'Bundle';
         const missingRequests = currentBatch.filter(
             (request) => !catalogDetailsMap.has(request.id),
         );
@@ -241,7 +245,9 @@ async function processBatch() {
         await Promise.all(
             currentBatch.map(async (request) => {
                 const catalogItemData = catalogDetailsMap.get(request.id);
-                const looksItemData = looksDetailsMap.get(request.id);
+                const looksItemData = isBundleRequest(request)
+                    ? null
+                    : looksDetailsMap.get(request.id);
                 const itemData = looksItemData || catalogItemData;
 
                 if (catalogItemData) {
