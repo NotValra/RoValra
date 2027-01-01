@@ -52,6 +52,8 @@ export const CONTRIBUTOR_USER_IDS = [
     '965576263', // razor7100 on discord
     '1688886479', // _de.bug | Discord
     '156361356', // attackinvxrtcl
+    '1376870834', // charlie_kendle | Discord
+    '1509946623', // trolovaganza | GitHub & Discord :3
 ];
 
 export const TESTER_USER_IDS = [

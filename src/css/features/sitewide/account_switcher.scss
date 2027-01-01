@@ -1,7 +1,7 @@
 .rovalra-account-switcher-panel {
-    width: 250px !important;
-    min-width: 250px !important;
-    max-width: 250px !important;
+    width: max-content !important;
+    min-width: min(250px, calc(100vw - 16px)) !important;
+    max-width: calc(100vw - 16px) !important;
     display: flex !important;
     flex-direction: column;
     overflow: hidden !important;
@@ -11,6 +11,14 @@
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
+    scrollbar-gutter: stable;
+}
+
+.rovalra-account-switcher-panel > :not(.rovalra-account-switcher-list),
+.rovalra-account-switcher-list > :not(.rovalra-dropdown-item) {
+    box-sizing: border-box;
+    width: 0;
+    min-width: 100%;
 }
 
 .rovalra-account-switcher-header,

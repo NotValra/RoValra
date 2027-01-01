@@ -122,59 +122,84 @@ export async function init() {
     };
 
     const fetchAllSubplaces = async (universeId) => {
-        let allSubplaces = [];
-        let nextCursor = '';
-        const maxRetries = 3;
+        const fetchPlaces = async (version, query) => {
+            let places = [];
+            let nextCursor = '';
+            const maxRetries = 3;
 
-        do {
-            let retryCount = 0;
-            let success = false;
+            do {
+                let retryCount = 0;
+                let success = false;
 
-            while (retryCount < maxRetries && !success) {
-                try {
-                    const endpoint = nextCursor
-                        ? `/v2/universes/${universeId}/places?limit=100&cursor=${nextCursor}`
-                        : `/v2/universes/${universeId}/places?limit=100`;
+                while (retryCount < maxRetries && !success) {
+                    try {
+                        const cursorParam = nextCursor
+                            ? `&cursor=${encodeURIComponent(nextCursor)}`
+                            : '';
 
-                    const response = await callRobloxApi({
-                        subdomain: 'develop',
-                        endpoint: endpoint,
-                        method: 'GET',
-                    });
+                        const response = await callRobloxApi({
+                            subdomain: 'develop',
+                            endpoint: `/v${version}/universes/${universeId}/places?${query}${cursorParam}`,
+                            method: 'GET',
+                        });
 
-                    if (!response.ok) {
-                        if (response.status === 429) {
-                            const delay = Math.pow(2, retryCount) * 1000;
-                            await new Promise((resolve) =>
-                                setTimeout(resolve, delay),
+                        if (!response.ok) {
+                            if (response.status === 429) {
+                                const delay = Math.pow(2, retryCount) * 1000;
+                                await new Promise((resolve) =>
+                                    setTimeout(resolve, delay),
+                                );
+                                retryCount++;
+                                continue;
+                            }
+                            throw new Error(
+                                `HTTP error! status: ${response.status}`,
                             );
-                            retryCount++;
-                            continue;
                         }
-                        throw new Error(
-                            `HTTP error! status: ${response.status}`,
+
+                        const data = await response.json();
+                        if (data?.data) {
+                            places.push(...data.data);
+                        }
+
+                        nextCursor = data?.nextPageCursor || '';
+                        success = true;
+                    } catch (error) {
+                        retryCount++;
+                        if (retryCount >= maxRetries) {
+                            return places;
+                        }
+                        await new Promise((resolve) =>
+                            setTimeout(resolve, 2000 * retryCount),
                         );
                     }
-
-                    const data = await response.json();
-                    if (data?.data) {
-                        allSubplaces.push(...data.data);
-                    }
-                    nextCursor = data?.nextPageCursor || '';
-                    success = true;
-                } catch (error) {
-                    retryCount++;
-                    if (retryCount >= maxRetries) {
-                        return allSubplaces;
-                    }
-                    await new Promise((resolve) =>
-                        setTimeout(resolve, 2000 * retryCount),
-                    );
                 }
-            }
-        } while (nextCursor);
+            } while (nextCursor);
 
-        return allSubplaces;
+            return places;
+        };
+
+        const regularSubplaces = await fetchPlaces(2, 'limit=100'); // fetch regular subplaces
+
+        if ((await settings.hiddenSubplacesEnabled) !== true) { // fetch hidden subplaces :o
+            return regularSubplaces;
+        }
+
+        const hiddenSubplaces = await fetchPlaces(
+            1,
+            'isUniverseCreation=true&limit=100',
+        );
+
+        return [
+            ...regularSubplaces.map((place) => ({
+                ...place,
+                isHiddenSubplace: false,
+            })),
+            ...hiddenSubplaces.map((place) => ({
+                ...place,
+                isHiddenSubplace: true,
+            })),
+        ];
     };
 
     const fetchThumbnails = async (gamesToDisplay) => {
@@ -224,7 +249,8 @@ export async function init() {
         }
     };
 
-    const fetchAccurateUpdatedTimes = async (placeIds) => {
+    const fetchAccurateTimes = async (placeIds) => {
+        const createdMap = new Map();
         const updatedMap = new Map();
 
         await Promise.all(
@@ -238,12 +264,16 @@ export async function init() {
                     if (!response.ok) return;
 
                     const data = await response.json();
+
+                    if (data?.Created) {
+                        createdMap.set(placeId, data.Created);
+                    }
                     if (data?.Updated) {
                         updatedMap.set(placeId, data.Updated);
                     }
                 } catch (e) {
                     console.warn(
-                        'RoValra: Failed to fetch accurate place update time',
+                        'RoValra: Failed to fetch accurate place times',
                         placeId,
                         e,
                     );
@@ -251,7 +281,7 @@ export async function init() {
             }),
         );
 
-        return updatedMap;
+        return { createdMap, updatedMap };
     };
 
     const updateSubplaceDescription = async (placeId) => {
@@ -333,11 +363,15 @@ export async function init() {
         }
     };
 
-    const sortSubplaces = (list, sort, order, accurateUpdatedMap) => {
+    const sortSubplaces = (list, sort, order, accurateTimes) => {
         const orderMultiplier = order === 'asc' ? 1 : -1;
         const sorted = [...list];
+
+        const getCreated = (place) =>
+            accurateTimes?.createdMap?.get(place.id) || place.created;
+
         const getUpdated = (place) =>
-            accurateUpdatedMap?.get(place.id) || place.updated;
+            accurateTimes?.updatedMap?.get(place.id) || place.updated;
 
         if (sort === 'updated') {
             sorted.sort(
@@ -349,8 +383,8 @@ export async function init() {
         } else if (sort === 'created') {
             sorted.sort(
                 (a, b) =>
-                    (new Date(a.created || 0).getTime() -
-                        new Date(b.created || 0).getTime()) *
+                    (new Date(getCreated(a) || 0).getTime() -
+                        new Date(getCreated(b) || 0).getTime()) *
                     orderMultiplier,
             );
         } else if (sort === 'name') {
@@ -514,7 +548,7 @@ export async function init() {
 
                 let displayedCount = 0;
                 let allDisplayed = false;
-                let accurateUpdatedMap = null;
+                let accurateTimes = null;
 
                 const displaySubplaces = async (gamesToDisplay) => {
                     const [thumbnails, placeVersions] = await Promise.all([
@@ -538,6 +572,9 @@ export async function init() {
                         }
                         if (subplace.isRootPlace) {
                             infoParts.push(await t('subplaces.rootPlace'));
+                        }
+                        if (subplace.isHiddenSubplace) {
+                            infoParts.push(await t('subplaces.hiddenSubplace'));
                         }
 
                         const customInfoText =
@@ -613,11 +650,14 @@ export async function init() {
                 };
 
                 handleSortChange = async () => {
-                    if (filters.sort === 'updated' && !accurateUpdatedMap) {
+                    if (
+                        (filters.sort === 'updated' || filters.sort === 'created') &&
+                        !accurateTimes
+                    ) {
                         subplacesContainer.innerHTML =
                             '<div class="spinner spinner-default"></div>';
                         loadMoreWrapper.style.display = 'none';
-                        accurateUpdatedMap = await fetchAccurateUpdatedTimes(
+                        accurateTimes = await fetchAccurateTimes(
                             rawSubplaces.map((s) => s.id),
                         );
                     }
@@ -626,7 +666,7 @@ export async function init() {
                         rawSubplaces,
                         filters.sort,
                         filters.order,
-                        accurateUpdatedMap,
+                        accurateTimes,
                     );
                     displayedCount = 0;
                     allDisplayed = false;

@@ -1783,6 +1783,7 @@
         "searchPlaceholder": "Search subplaces",
         "loadMore": "Load More",
         "rootPlace": "Root Place",
+        "hiddenSubplace": "Hidden Subplace",
         "noSubplaces": "No subplaces found.",
         "failedToLoad": "Failed to load subplaces.",
         "labels": {
@@ -1898,6 +1899,10 @@
         "title": "IMPORTANT: disable BTRoblox",
         "message": "<p style=\"margin: 0 0 10px; line-height: 1.5;\">BTRoblox was detected. It may interfere with Roblox’s purchase flow. If you have trouble purchasing, try disabling BTRoblox temporarily and reload the page.</p><p style=\"margin: 0; line-height: 1.5; font-weight: 700;\">Please disable BTRoblox, reload this page, and then try your purchase again.</p>",
         "continue": "Continue anyway"
+    },
+    "placeVersions": {
+        "latestSaved": "Latest Saved Version",
+        "latestPublished": "Latest Published Version"
     },
     "aiDisclosure": {
         "label": "Might contain AI generated content",

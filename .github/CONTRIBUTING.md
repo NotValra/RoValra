@@ -130,6 +130,10 @@ You can define HTML elements like this:
 
 ## Adding Translations
 
+**Translations are currently NOT being merged**
+
+Please do not make PRs for translations
+
 RoValra uses [i18next](https://www.i18next.com/) for translations. All translations are community made.
 
 **Files:**
@@ -396,7 +400,18 @@ If you want to see an example on how you use it look in [src/content/core/utils/
 - Make sure you never create a new observer and only use `observer.js`
 - Make sure you use `IdExtractor.js` for getting ids from url.
 - For new features create a new script in side a sub folder of features matching the feature your making and import it via `index.js` Never add you feature into an existing script unless it is a child setting of the main feature of the file.
-- For svgs always add them in `assets.js` with a proper name so it can be reused. RoValra mostly uses Material Icons since they look the most like Robloxs, but feel free to use others if you think they match Robloxs svgs more.
+- For svgs always use `BuilderIcons.js` and preferably use official Roblox svgs.
 - Please keep the PRs simple, single feature focused avoid big over hauls or giant features.
 - If there is a script for stuff e.g buttons.js for button creation using Roblox's classes make sure you use that instead of creating them yourself.
 - **DO NOT HAMMER ROBLOX APIS** RoValra is really big and we DO NOT wanna cause issues with Roblox. Please verify your PR does not send more requests than needed. TL;DR Dont hammer APIs as we dont wanna cause extra work for people at Roblox.
+- **NEVER** use ai art / assets, your PR will be closed if caught doing so.
+
+## Feature guidelines
+
+**Examples of features that won't be merged**
+
+- Don't make features that do Bulk actions that do unreversable things such as deleting things. If it breaks due to a Roblox update it can result in unwanted actions.
+- Don't make features that changes the styling of the entire site.
+- Don't make features that break Robloxs ToS.
+- Don't make features that violate other users privacy.
+- Don't make web client features that could give an unfair advantage.
