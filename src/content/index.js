@@ -222,6 +222,7 @@ import { init as initHideIgnoreAllRequests } from './features/profile/friends/hi
 import { init as initMutualFriends } from './features/profile/friends/mutualFriends.js';
 import { init as initUnfriend } from './features/profile/friends/unfriend.js';
 import { init as initUnfriendDetector } from './features/profile/friends/unfriendDetector.js';
+import { init as initDeletedFriendUnfriendLabel } from './features/profile/friends/deletedFriendUnfriendLabel.js';
 import { init as initBulkBadgeRemover } from './features/profile/badges/bulkRemover.js';
 import { init as initProfileBackground } from './features/profile/header/profileBackground.js';
 import { init as initAvatarDownload } from './features/profile/header/avatarDownload.js';
@@ -570,6 +571,7 @@ const featureRoutes = [
             initHideIgnoreAllRequests,
             initMutualFriends,
             initUnfriend,
+            initDeletedFriendUnfriendLabel,
             initBulkBadgeRemover,
             initLastPlayed,
             initProfilePronouns,
