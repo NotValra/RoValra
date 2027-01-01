@@ -40,7 +40,11 @@ const LayeredAssetTypes = [64, 65, 66, 67, 68, 69, 70, 71, 72, 41];
         'https://apis.roblox.com/marketplace-widgets/v1/widgets/web';
     const MARKETPLACE_RFY_WIDGET_TYPE = 'AvatarItemRfyWidget';
     const MARKETPLACE_AD_SLOT_COUNT = 14;
-    const REVENUE_METRICS = ['DailyRevenue', 'PayoutRobuxV2'];
+    const REVENUE_METRICS = [
+        'DailyRevenue',
+        'PayoutRobuxV2',
+        'AdsPublisherReportingTotalRevenueRobux',
+    ];
     const ANALYTICS_QUERY_API_URL =
         'https://apis.roblox.com/analytics-query-gateway/v1/metrics/resource/';
     const TOOLBOX_ASSET_API_HOST = 'apis.roblox.com';

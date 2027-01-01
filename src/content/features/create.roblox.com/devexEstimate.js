@@ -24,13 +24,29 @@ const PAGES = [
         path: /\/monetization\/creator-rewards\/?$/,
         metric: 'PayoutRobuxV2',
         splitEligible: false,
+        // Creator Rewards opens on the last 90 days instead of 28.
+        defaultRangeDays: 90,
         tooltip: 'devexEstimate.rewardsTooltip',
+    },
+    {
+        path: /\/monetization\/immersive-ads\/?$/,
+        metric: 'AdsPublisherReportingTotalRevenueRobux',
+        splitEligible: false,
+        isAds: true,
+        tooltip: 'devexEstimate.adsTooltip',
     },
 ];
 const CARD_CLASS = 'rovalra-devex-estimate';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const POLL_DELAY_MS = 1000;
 const MAX_POLLS = 20;
+const QUERY_FALLBACK_DELAY_MS = 2000;
+// Extra days asked for when building a query, since some metrics lag behind.
+const QUERY_LAG_BUFFER_DAYS = 7;
+const QUERY_STORAGE_PREFIX = 'rovalra-devex-query';
+const QUERY_MAX_AGE_MS = 6 * 60 * 60 * 1000;
+const RANGE_WATCH_MS = 400;
+const DEFAULT_RANGE_DAYS = 28;
 const ELIGIBLE_COUNTRY = 'US';
 const ELIGIBLE_AGE_GROUPS = ['Age18AndOverToUnder21', 'Age21OrOver'];
 const ELIGIBLE_SOURCES = ['GamePass', 'DevProduct', 'Subscription'];
@@ -42,6 +58,9 @@ let tooltipRequest = null;
 let tooltipRate = null;
 let hoveringRobuxChart = false;
 let pageQuery = null;
+// Last query for a preset range (not Custom), used to rebuild other presets.
+let presetQuery = null;
+let featureEnabled = false;
 let renderId = 0;
 
 function getPage() {
@@ -50,6 +69,190 @@ function getPage() {
 
 function getPageUniverseId() {
     return getPage() ? getCreatorHubUniverseIdFromUrl() : null;
+}
+
+function getQueryStorageKey(universeId, metric) {
+    return `${QUERY_STORAGE_PREFIX}:${universeId}:${metric}`;
+}
+
+// Creator Hub can reuse cached data on reload and skip the request we listen
+// for, so the last query seen for this page and range is saved and replayed.
+function saveQuery(detail) {
+    try {
+        localStorage.setItem(
+            getQueryStorageKey(detail.universeId, detail.query.metric),
+            JSON.stringify({
+                search: location.search,
+                query: detail.query,
+                savedAt: Date.now(),
+            }),
+        );
+    } catch {
+        // Storage can be unavailable; the live request still works.
+    }
+}
+
+function hasCurrentQuery(page, universeId) {
+    return (
+        pageQuery?.query?.metric === page.metric &&
+        String(pageQuery.universeId) === universeId &&
+        pageQuery.search === location.search
+    );
+}
+
+function getSavedQuery(universeId, metric) {
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem(getQueryStorageKey(universeId, metric)),
+        );
+        return saved?.query &&
+            saved.search === location.search &&
+            Date.now() - saved.savedAt < QUERY_MAX_AGE_MS
+            ? saved.query
+            : null;
+    } catch {
+        return null;
+    }
+}
+
+// Builds the query for the newly selected range from the last one the page
+// made, keeping its filters and end date.
+function getShiftedQuery(page, universeId) {
+    const custom = getCustomRange();
+    const base = [presetQuery, pageQuery].find(
+        (candidate) =>
+            candidate?.query?.metric === page.metric &&
+            String(candidate.universeId) === universeId,
+    );
+    if (custom && base) {
+        return {
+            ...base.query,
+            startTime: custom.start.toISOString(),
+            endTime: custom.end.toISOString(),
+        };
+    }
+
+    const rangeDays = getRangeDays();
+    if (
+        !rangeDays ||
+        presetQuery?.query?.metric !== page.metric ||
+        String(presetQuery.universeId) !== universeId
+    ) {
+        return null;
+    }
+    const end = new Date(presetQuery.query.endTime);
+    return {
+        ...presetQuery.query,
+        startTime: new Date(end - (rangeDays - 1) * DAY_MS).toISOString(),
+    };
+}
+
+// Builds a query from the URL alone, for when the page hasn't asked for the
+// data yet (charts lower on the page only load once scrolled into view).
+function buildQuery(page) {
+    const custom = getCustomRange();
+    if (custom) {
+        return {
+            metric: page.metric,
+            granularity: 'METRIC_GRANULARITY_ONE_DAY',
+            startTime: custom.start.toISOString(),
+            endTime: custom.end.toISOString(),
+        };
+    }
+    const rangeDays = getRangeDays();
+    if (!rangeDays) return null;
+    const today = new Date();
+    const end = Date.UTC(
+        today.getUTCFullYear(),
+        today.getUTCMonth(),
+        today.getUTCDate(),
+    );
+    return {
+        metric: page.metric,
+        granularity: 'METRIC_GRANULARITY_ONE_DAY',
+        startTime: new Date(
+            end - (rangeDays + QUERY_LAG_BUFFER_DAYS) * DAY_MS,
+        ).toISOString(),
+        endTime: new Date(end).toISOString(),
+        endsAtLatestData: true,
+    };
+}
+
+// The page ends its range on the latest day with data, so a built query is
+// moved to end there too.
+function withoutLatestFlag(query) {
+    const rest = { ...query };
+    delete rest.endsAtLatestData;
+    return rest;
+}
+
+function endAtLatestData(query, values) {
+    if (!query.endsAtLatestData) return query;
+    const rest = withoutLatestFlag(query);
+    const latest = Math.max(
+        ...values.flatMap((value) =>
+            value.dataPoints.map((point) => new Date(point.time).getTime()),
+        ),
+    );
+    return Number.isFinite(latest)
+        ? { ...rest, endTime: new Date(latest).toISOString() }
+        : rest;
+}
+
+// Creator Hub can reuse cached data and skip the request we listen for, so
+// when no fresh query arrives the estimate asks for the data itself.
+async function loadFallbackQuery(stats) {
+    const page = getPage();
+    const universeId = getPageUniverseId();
+    if (!page || !universeId || hasCurrentQuery(page, universeId)) return;
+
+    const search = location.search;
+    const query =
+        getSavedQuery(universeId, page.metric) ||
+        getShiftedQuery(page, universeId) ||
+        buildQuery(page);
+    if (!query) return;
+
+    const values = await queryRevenue(
+        universeId,
+        withoutLatestFlag(query),
+    ).catch(() => null);
+    if (!values || search !== location.search) return;
+    if (hasCurrentQuery(page, universeId)) return;
+    pageQuery = {
+        universeId,
+        query: endAtLatestData(query, values),
+        values,
+        search,
+        receivedAt: Date.now(),
+    };
+    if (isPresetRange()) presetQuery = pageQuery;
+    if (stats.isConnected) renderEstimate(stats);
+}
+
+function watchRange(stats) {
+    let lastSearch = location.search;
+    let fallbackTimer = null;
+    const timer = setInterval(() => {
+        if (!stats.isConnected) {
+            clearInterval(timer);
+            clearTimeout(fallbackTimer);
+            return;
+        }
+        if (location.search === lastSearch) return;
+        lastSearch = location.search;
+
+        // The page may have fetched the new range just before the URL changed.
+        if (pageQuery && Date.now() - pageQuery.receivedAt < 1000) {
+            pageQuery.search = location.search;
+        }
+        renderEstimate(stats);
+        clearTimeout(fallbackTimer);
+        fallbackTimer = setTimeout(
+            () => loadFallbackQuery(stats),
+            QUERY_FALLBACK_DELAY_MS,
+        );
+    }, RANGE_WATCH_MS);
 }
 
 async function queryRevenue(universeId, query) {
@@ -91,12 +294,48 @@ function sumRevenue(values, since = null) {
     );
 }
 
+// Days in the selected range, read from the URL. Pages don't always ask for
+// the previous period too, so the query length alone can't be trusted.
+function getRangeDays() {
+    const rangeType = new URLSearchParams(location.search).get('rangeType');
+    if (!rangeType) return getPage()?.defaultRangeDays || DEFAULT_RANGE_DAYS;
+    if (rangeType === 'Custom' || /month|year/i.test(rangeType)) return null;
+    const count = Number(rangeType.match(/\d+/)?.[0]);
+    if (!count) return null;
+    return /week/i.test(rangeType) ? count * 7 : count;
+}
+
+// A Custom range keeps its dates in the URL as minTime and maxTime (ms).
+function getCustomRange() {
+    const params = new URLSearchParams(location.search);
+    if (params.get('rangeType') !== 'Custom') return null;
+    const start = new Date(Number(params.get('minTime')));
+    const end = new Date(Number(params.get('maxTime')));
+    if (!params.get('minTime') || !params.get('maxTime')) return null;
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+        return null;
+    }
+    return start <= end ? { start, end } : null;
+}
+
+function isPresetRange() {
+    return new URLSearchParams(location.search).get('rangeType') !== 'Custom';
+}
+
 function getSelectedPeriodStart(query) {
     const rangeType = new URLSearchParams(location.search).get('rangeType');
-    if (rangeType === 'Custom') return new Date(query.startTime);
+    if (rangeType === 'Custom') {
+        return getCustomRange()?.start || new Date(query.startTime);
+    }
 
     const end = new Date(query.endTime);
-    const days = Math.round((end - new Date(query.startTime)) / DAY_MS) + 1;
+    const start = new Date(query.startTime);
+    const rangeDays = getRangeDays();
+    if (rangeDays) {
+        const periodStart = new Date(end - (rangeDays - 1) * DAY_MS);
+        return periodStart > start ? periodStart : start;
+    }
+    const days = Math.round((end - start) / DAY_MS) + 1;
     return new Date(end - (Math.floor(days / 2) - 1) * DAY_MS);
 }
 
@@ -156,20 +395,40 @@ async function getRewardsRobux(universeId, query, periodStart) {
     return sumRevenue(values);
 }
 
+// Robux earned from ads shown in the experience (Ads page of the Creator Hub).
+// They are not part of DailyRevenue, so they are added on top like rewards.
+async function getAdsRobux(universeId, query, periodStart) {
+    const values = await queryRevenue(universeId, {
+        metric: 'AdsPublisherReportingTotalRevenueRobux',
+        breakdown: [],
+        granularity: query.granularity,
+        startTime: periodStart.toISOString(),
+        endTime: query.endTime,
+    });
+    return sumRevenue(values);
+}
+
 async function getEstimate({ universeId, query, values }, page) {
     const periodStart = getSelectedPeriodStart(query);
     const pageRobux = sumRevenue(values, periodStart);
     const spentRobux = page.splitEligible ? pageRobux : 0;
 
-    const [eligibleByAge, rewardsRobux] = await Promise.all([
+    const [eligibleByAge, rewardsRobux, adsRobux] = await Promise.all([
         page.splitEligible
             ? getEligibleRobux(universeId, query, periodStart)
             : {},
         page.splitEligible
-            ? getRewardsRobux(universeId, query, periodStart).catch(() => 0)
-            : pageRobux,
+            ? getRewardsRobux(universeId, query, periodStart)
+            : page.isAds
+              ? 0
+              : pageRobux,
+        page.splitEligible
+            ? getAdsRobux(universeId, query, periodStart)
+            : page.isAds
+              ? pageRobux
+              : 0,
     ]);
-    const totalRobux = spentRobux + rewardsRobux;
+    const totalRobux = spentRobux + rewardsRobux + adsRobux;
     const { standardRate, premiumRate } = await getDevexRates();
 
     const eligibleRobux = Object.values(eligibleByAge).reduce(
@@ -182,9 +441,10 @@ async function getEstimate({ universeId, query, values }, page) {
 
     return {
         periodStart,
-        periodEnd: new Date(query.endTime),
+        periodEnd: getCustomRange()?.end || new Date(query.endTime),
         spentRobux,
         rewardsRobux,
+        adsRobux,
         totalRobux,
         eligibleByAge,
         premiumRobux,
@@ -192,7 +452,7 @@ async function getEstimate({ universeId, query, values }, page) {
         standardRate,
         premiumRate,
         chartRateUsd: spentRobux ? spentUsd / spentRobux : standardRate,
-        revenueUsd: spentUsd + rewardsRobux * standardRate,
+        revenueUsd: spentUsd + (rewardsRobux + adsRobux) * standardRate,
     };
 }
 
@@ -455,11 +715,7 @@ async function renderEstimate(stats) {
 
     const page = getPage();
     const universeId = getPageUniverseId();
-    if (
-        !page ||
-        pageQuery?.query?.metric !== page.metric ||
-        String(pageQuery.universeId) !== universeId
-    ) {
+    if (!page || !hasCurrentQuery(page, universeId)) {
         stats.replaceChildren(createStatusText(ts('devexEstimate.loading')));
         return;
     }
@@ -518,10 +774,16 @@ async function renderEstimate(stats) {
                         formatRobux(estimate.regularRobux),
                         true,
                     ),
-                page.splitEligible &&
+                !page.isAds &&
                     createStat(
                         ts('devexEstimate.rewardsRobux'),
                         formatRobux(estimate.rewardsRobux),
+                        true,
+                    ),
+                estimate.adsRobux > 0 &&
+                    createStat(
+                        ts('devexEstimate.adsRobux'),
+                        formatRobux(estimate.adsRobux),
                         true,
                     ),
             ].filter(Boolean),
@@ -564,16 +826,30 @@ async function renderEstimate(stats) {
                   },
               ]
             : [];
-        rows.push({
-            icon: 'trophy',
-            label: bd('robux'),
-            source: bd('rewardsSource'),
-            robux: formatRobux(estimate.rewardsRobux),
-            rate: formatRate(estimate.standardRate),
-            amount: format(
-                toCurrency(estimate.rewardsRobux * estimate.standardRate),
-            ),
-        });
+        if (!page.isAds) {
+            rows.push({
+                icon: 'trophy',
+                label: bd('robux'),
+                source: bd('rewardsSource'),
+                robux: formatRobux(estimate.rewardsRobux),
+                rate: formatRate(estimate.standardRate),
+                amount: format(
+                    toCurrency(estimate.rewardsRobux * estimate.standardRate),
+                ),
+            });
+        }
+        if (estimate.adsRobux > 0) {
+            rows.push({
+                icon: 'megaphone',
+                label: ts('devexEstimate.adsRobux'),
+                source: bd('adsSource'),
+                robux: formatRobux(estimate.adsRobux),
+                rate: formatRate(estimate.standardRate),
+                amount: format(
+                    toCurrency(estimate.adsRobux * estimate.standardRate),
+                ),
+            });
+        }
         rows.push({
             icon: 'robux',
             label: ts('devexEstimate.earnings'),
@@ -675,6 +951,17 @@ async function renderEstimate(stats) {
                     ],
                 },
             );
+            if (estimate.adsRobux > 0) {
+                details.push({
+                    icon: 'megaphone',
+                    text: bd('details.ads'),
+                });
+            }
+        } else if (page.isAds) {
+            details.push({
+                icon: 'megaphone',
+                text: bd('details.adsPage'),
+            });
         } else {
             details.push({
                 icon: 'trophy',
@@ -796,6 +1083,7 @@ function addInfoTooltip(trigger, text) {
 function createCard(page) {
     const card = document.createElement('div');
     card.className = `${CARD_CLASS} relative clip radius-[var(--size-300)] stroke-standard stroke-default`;
+    card.dataset.metric = page.metric;
 
     const header = document.createElement('div');
     header.className =
@@ -850,6 +1138,8 @@ function createCard(page) {
     body.append(stats);
     card.append(header, body);
     renderEstimate(stats);
+    setTimeout(() => loadFallbackQuery(stats), QUERY_FALLBACK_DELAY_MS);
+    watchRange(stats);
     return card;
 }
 
@@ -876,7 +1166,40 @@ function addTooltipEstimate(element) {
     element.after(estimate);
 }
 
+// Creator Hub switches sections without reloading, so the card is rebuilt
+// whenever the section changes and kept above the section's first chart.
+function placeCard() {
+    const page = getPage();
+    const existing = document.querySelector(`.${CARD_CLASS}`);
+    if (!featureEnabled || !page || !getPageUniverseId()) {
+        existing?.remove();
+        tooltipRate = null;
+        return;
+    }
+
+    const anchor = document
+        .querySelector('.highcharts-container')
+        ?.closest('.stroke-standard');
+    if (existing && existing.dataset.metric !== page.metric) {
+        existing.remove();
+        tooltipRate = null;
+    } else if (existing) {
+        if (anchor && existing.nextElementSibling !== anchor) {
+            anchor.before(existing);
+        }
+        return;
+    }
+    anchor?.before(createCard(page));
+}
+
 if (location.hostname === 'create.roblox.com') {
+    let lastPath = location.pathname;
+    setInterval(() => {
+        if (location.pathname === lastPath) return;
+        lastPath = location.pathname;
+        placeCard();
+    }, RANGE_WATCH_MS);
+
     document.addEventListener('pointerover', (event) => {
         const chart = event.target.closest?.('.highcharts-container');
         if (!chart) return;
@@ -893,7 +1216,13 @@ if (location.hostname === 'create.roblox.com') {
         ) {
             return;
         }
-        pageQuery = event.detail;
+        pageQuery = {
+            ...event.detail,
+            search: location.search,
+            receivedAt: Date.now(),
+        };
+        saveQuery(event.detail);
+        if (isPresetRange()) presetQuery = pageQuery;
 
         const stats = document.querySelector(`.${CARD_CLASS}-stats`);
         if (stats) renderEstimate(stats);
@@ -915,14 +1244,13 @@ export async function init() {
     tooltipRate = null;
 
     if (location.hostname !== 'create.roblox.com') return;
-    const page = getPage();
-    if (!page || !getPageUniverseId()) return;
-    if (!(await isEnabled())) return;
+    featureEnabled = await isEnabled();
+    if (!featureEnabled) return;
 
-    anchorRequest = observeElement('.highcharts-container', (chart) => {
-        if (document.querySelector(`.${CARD_CLASS}`)) return;
-        chart.closest('.stroke-standard')?.before(createCard(page));
+    anchorRequest = observeElement('.highcharts-container', placeCard, {
+        multiple: true,
     });
+    placeCard();
 
     tooltipRequest = observeElement(
         '.highcharts-tooltip-box span',
