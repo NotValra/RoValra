@@ -1262,15 +1262,44 @@ export const SETTINGS_CONFIG = {
                 default: true,
             },
             friendRequestFiltersEnabled: {
-                label: 'Friend Request Filters',
+                label: 'Friends Page Filter',
                 description: [
-                    'Adds a Filters button to your friend requests to filter them by Roblox Plus, verified and Roblox admin badges, mutual friends, friend, follower and following counts, and join date.',
-                    'Requests can also be sorted by date sent, mutual friends, friend, follower and following counts, or join date.',
-                    'Shows the real number of friend requests once the filters are opened.',
+                    'Adds a Filters button to your friends, followers, following and requests to filter them by Roblox Plus, Verified and Roblox admin badges, mutual friends, friends, followers and following count and join date.',
+                    'Users can also be sorted by friends since, mutual friends, friends, followers, following and join date (ascending or descending).',
                 ],
                 type: 'checkbox',
                 default: true,
-                contributors: ['2239549101'],
+                contributors: ['2239549101', '1718514709'],
+                childSettings: {
+                    friendRequestFiltersFriends: {
+                        label: 'Friends',
+                        description:
+                            'Adds the Filters button to your friends list.',
+                        type: 'checkbox',
+                        default: true,
+                    },
+                    friendRequestFiltersFollowers: {
+                        label: 'Followers',
+                        description:
+                            'Adds the Filters button to your followers.',
+                        type: 'checkbox',
+                        default: true,
+                    },
+                    friendRequestFiltersFollowing: {
+                        label: 'Following',
+                        description:
+                            'Adds the Filters button to the users you follow.',
+                        type: 'checkbox',
+                        default: true,
+                    },
+                    friendRequestFiltersRequests: {
+                        label: 'Requests',
+                        description:
+                            'Adds the Filters button to your friend requests.',
+                        type: 'checkbox',
+                        default: true,
+                    },
+                },
             },
             friendRequestCardsEnabled: {
                 label: 'Improved Friend Request Cards',

@@ -1,0 +1,21 @@
+.friends-subtitle > .rovalra-friend-list-filters {
+    float: right;
+    margin: 4px 8px 0;
+}
+
+.rovalra-unfollow-popover.popover {
+    display: block;
+    top: 100%;
+    left: 50%;
+    margin-top: 8px;
+    transform: translateX(-50%);
+
+    > .dropdown-menu {
+        position: static;
+        display: block;
+    }
+}
+
+.rovalra-friend-list-check-more {
+    margin-left: 8px;
+}
