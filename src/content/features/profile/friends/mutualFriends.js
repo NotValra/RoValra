@@ -5,7 +5,10 @@ import {
 import { getAuthenticatedUserId } from '../../../core/user.js';
 import { observeElement } from '../../../core/observer.js';
 import { settings } from '../../../core/settings/getSettings.js';
-import { getMutualFriends } from '../../../core/apis/users.js';
+import {
+    getMutualFriends,
+    getUserProfileData,
+} from '../../../core/apis/users.js';
 import { getBatchThumbnails } from '../../../core/thumbnail/thumbnails.js';
 import { createPill } from '../../../core/ui/general/pill.js';
 import { batchFetchPresence } from '../../../core/ui/profile/userCard.js';
@@ -19,6 +22,7 @@ const DEFAULT_TAB_HASH = '#!/friends';
 const TAB_ACTIVE_CLASS = 'rovalra-mutuals-tab-active';
 const HEADING_CLASS = 'rovalra-mutuals-heading';
 const PANE_CLASS = 'rovalra-mutuals-pane';
+const PROFILE_BATCH_SIZE = 100;
 
 // Read before the friends page router replaces an unknown hash with #!/friends.
 const initialHash = window.location.hash;
@@ -132,8 +136,69 @@ const PRESENCE_ICON_CLASSES = {
     3: 'studio icon-studio',
 };
 
+async function fetchBadges(ids) {
+    const badges = new Map();
+    const batches = [];
+    for (let i = 0; i < ids.length; i += PROFILE_BATCH_SIZE) {
+        batches.push(ids.slice(i, i + PROFILE_BATCH_SIZE));
+    }
+    const results = await Promise.all(
+        batches.map((batch) => getUserProfileData(batch)),
+    );
+    results.forEach((result) => {
+        (result?.profileDetails || []).forEach((profile) => {
+            badges.set(Number(profile.userId), {
+                verified: profile.isVerified === true,
+                plus: profile.hasRobloxSubscription === true,
+            });
+        });
+    });
+    return badges;
+}
+
+function createIcon(name, { filled = false, className = '' } = {}) {
+    const icon = document.createElement('icon');
+    if (filled) icon.setAttribute('filled', '');
+    icon.setAttribute('size', 'small');
+    icon.className = className;
+    icon.textContent = name;
+    return icon;
+}
+
+function createBadge(key) {
+    let badge;
+    if (key === 'verified') {
+        badge = document.createElement('span');
+        badge.className = 'rovalra-mutuals-verified-badge';
+        badge.append(
+            createIcon('verified-backplate', {
+                filled: true,
+                className: 'content-system-emphasis',
+            }),
+            createIcon('verified-check', {
+                filled: true,
+                className: 'rovalra-mutuals-verified-check',
+            }),
+        );
+    } else {
+        badge = createIcon('roblox-plus', {
+            className: 'content-system-contrast',
+        });
+    }
+    const label = ts(
+        key === 'verified'
+            ? 'quickSearch.verified'
+            : 'common.robloxPlusSubscriber',
+    );
+    badge.classList.add('rovalra-mutuals-badge');
+    badge.setAttribute('role', 'img');
+    badge.setAttribute('aria-label', label);
+    badge.title = label;
+    return badge;
+}
+
 // Mirrors the markup of the native friends page cards so Roblox styles apply.
-function createMutualCard(userId, names, thumb, presence) {
+function createMutualCard(userId, names, thumb, presence, badges) {
     const profileUrl = `/users/${userId}/profile`;
 
     const card = document.createElement('li');
@@ -181,6 +246,9 @@ function createMutualCard(userId, names, thumb, presence) {
     nameLink.href = profileUrl;
     nameLink.textContent = names.displayName || names.username || '';
     nameContainer.appendChild(nameLink);
+    ['verified', 'plus'].forEach((key) => {
+        if (badges?.[key]) nameContainer.appendChild(createBadge(key));
+    });
 
     const usernameLabel = document.createElement('div');
     usernameLabel.className = 'avatar-card-label';
@@ -223,9 +291,10 @@ async function renderMutualsPane(pane, mutuals, ids) {
         return;
     }
 
-    const [thumbnails, presenceMap] = await Promise.all([
+    const [thumbnails, presenceMap, badgeMap] = await Promise.all([
         getBatchThumbnails(ids, 'AvatarHeadshot', '150x150'),
         batchFetchPresence(ids),
+        fetchBadges(ids).catch(() => new Map()),
     ]);
     const thumbMap = new Map(
         thumbnails.map((thumb) => [thumb.targetId, thumb]),
@@ -240,6 +309,7 @@ async function renderMutualsPane(pane, mutuals, ids) {
                 mutuals[id] || {},
                 thumbMap.get(id),
                 presenceMap.get(id),
+                badgeMap.get(id),
             ),
         );
     });
