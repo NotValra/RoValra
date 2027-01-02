@@ -7,7 +7,10 @@ import { createStyledInput } from '../../../core/ui/catalog/input.js';
 import { createPillToggle } from '../../../core/ui/general/pillToggle.js';
 import { addTooltip } from '../../../core/ui/tooltip.js';
 import { showSystemAlert } from '../../../core/ui/roblox/alert.js';
-import { getBatchThumbnails } from '../../../core/thumbnail/thumbnails.js';
+import {
+    createThumbnailElement,
+    getBatchThumbnails,
+} from '../../../core/thumbnail/thumbnails.js';
 import { getAssets } from '../../../core/assets.js';
 import { createInteractiveTimestamp } from '../../../core/ui/time/time.js';
 import { INSIGHT_CASES, RANKING_STRATEGIES } from '../../../core/apis/users.js';
@@ -27,14 +30,14 @@ import {
 } from './friendRequestCards.js';
 
 const HEADER_SELECTOR = '.request-tab-header';
-const HEADER_BATCH_SIZE = 25;
-const INSIGHTS_BATCH_SIZE = 100;
+export const HEADER_BATCH_SIZE = 25;
+export const INSIGHTS_BATCH_SIZE = 100;
 const MAX_CONCURRENT_BATCHES = 2;
-const PAGE_SIZE = 36;
+export const PAGE_SIZE = 36;
 const COUNT_API_CAP = 500;
 
 const BADGE_FILTERS = ['plus', 'verified', 'admin'];
-const RANGE_FILTERS = ['mutuals', 'friends', 'followers', 'followings'];
+export const RANGE_FILTERS = ['mutuals', 'friends', 'followers', 'followings'];
 const SORT_KEYS = [
     'sent',
     'mutuals',
@@ -53,7 +56,7 @@ let applyToken = 0;
 let limitsPromise = null;
 let limitsReady = false;
 
-function createEmptyFilters() {
+export function createEmptyFilters() {
     return {
         badges: Object.fromEntries(BADGE_FILTERS.map((key) => [key, 'any'])),
         ranges: Object.fromEntries(
@@ -63,7 +66,7 @@ function createEmptyFilters() {
     };
 }
 
-function countActiveFilters(current) {
+export function countActiveFilters(current) {
     const badges = BADGE_FILTERS.filter(
         (key) => current.badges[key] !== 'any',
     ).length;
@@ -126,13 +129,21 @@ async function initRequestCount(header) {
     updateRequestCount();
 }
 
-function getCachedUser(userId) {
+export function getCachedUser(userId) {
     const key = String(userId);
     if (!userDataCache.has(key)) userDataCache.set(key, {});
     return userDataCache.get(key);
 }
 
-async function fetchHeaderBatch(userIds) {
+// Badges and counts stay cached, they take the most requests to load.
+export function clearCachedRelations() {
+    for (const user of userDataCache.values()) {
+        delete user.joined;
+        delete user.followsYou;
+    }
+}
+
+export async function fetchHeaderBatch(userIds) {
     const response = await fetchRateLimited({
         subdomain: 'apis',
         endpoint: '/profile-platform-api/v1/profiles/batch/get',
@@ -170,9 +181,28 @@ async function fetchHeaderBatch(userIds) {
                     : (header.counts?.followingsCount ?? null),
         });
     }
+    await fetchDeletedNames(userIds);
 }
 
-async function fetchJoinedBatch(userIds) {
+// The profile API replaces the names of deleted users with "Account Deleted".
+async function fetchDeletedNames(userIds) {
+    const deleted = userIds.filter(
+        (id) => getCachedUser(id).username === 'Account Deleted',
+    );
+    if (deleted.length === 0) return;
+
+    const response = await fetchRateLimited({
+        subdomain: 'users',
+        endpoint: '/v1/users',
+        method: 'POST',
+        body: { userIds: deleted.map(Number), excludeBannedUsers: false },
+    }).catch(() => null);
+    for (const { id, name, displayName } of response?.data || []) {
+        Object.assign(getCachedUser(id), { username: name, displayName });
+    }
+}
+
+export async function fetchInsightsBatch(userIds) {
     const response = await fetchRateLimited({
         subdomain: 'apis',
         endpoint: '/profile-insights-api/v1/multiProfileInsights',
@@ -184,17 +214,28 @@ async function fetchJoinedBatch(userIds) {
         },
     }).catch(() => null);
     for (const user of response?.userInsights || []) {
-        const insight = (user.profileInsights || []).find(
-            (item) => item.insightCase === INSIGHT_CASES.ACCOUNT_CREATION_DATE,
-        );
-        const seconds =
-            insight?.accountCreationDateInsight?.accountCreatedDateTime
-                ?.seconds;
-        getCachedUser(user.targetUser).joined = seconds ? seconds * 1000 : null;
+        const find = (insightCase) =>
+            (user.profileInsights || []).find(
+                (item) => item.insightCase === insightCase,
+            );
+        const joined = find(INSIGHT_CASES.ACCOUNT_CREATION_DATE)
+            ?.accountCreationDateInsight?.accountCreatedDateTime?.seconds;
+        const friendsSince = find(INSIGHT_CASES.FRIENDSHIP_AGE)
+            ?.friendshipAgeInsight?.friendsSinceDateTime?.seconds;
+        const mutuals = find(INSIGHT_CASES.MUTUAL_FRIENDS)?.mutualFriendInsight
+            ?.mutualFriends;
+        Object.assign(getCachedUser(user.targetUser), {
+            joined: joined ? joined * 1000 : null,
+            friend: Boolean(friendsSince),
+            friendsSince: friendsSince ? friendsSince * 1000 : null,
+            mutuals: Object.keys(mutuals || {}).length,
+            origin: find(INSIGHT_CASES.FRIEND_REQUEST_ORIGIN)
+                ?.friendRequestOriginInsight?.friendRequestOriginSource,
+        });
     }
 }
 
-function chunk(ids, size) {
+export function chunk(ids, size) {
     const chunks = [];
     for (let i = 0; i < ids.length; i += size) {
         chunks.push(ids.slice(i, i + size));
@@ -202,7 +243,7 @@ function chunk(ids, size) {
     return chunks;
 }
 
-async function runBatches(batches, onBatchDone) {
+export async function runBatches(batches, onBatchDone) {
     let next = 0;
     const worker = async () => {
         while (next < batches.length) {
@@ -218,7 +259,7 @@ async function runBatches(batches, onBatchDone) {
     );
 }
 
-const HEADER_KEYS = ['friends', 'followers', 'followings'];
+export const HEADER_KEYS = ['friends', 'followers', 'followings'];
 
 function needsHeaderData(current, sortKey) {
     return (
@@ -250,17 +291,14 @@ async function enrichUsers(userIds, current, onProgress, sortKey) {
             (ids) => () => fetchHeaderBatch(ids),
         ),
         ...chunk(missingJoined, INSIGHTS_BATCH_SIZE).map(
-            (ids) => () => fetchJoinedBatch(ids),
+            (ids) => () => fetchInsightsBatch(ids),
         ),
     ];
     let done = 0;
     await runBatches(batches, () => onProgress?.(++done, batches.length));
 }
 
-function matchesFilters(request, current) {
-    const user = getCachedUser(request.id);
-    const values = { ...user, mutuals: request.mutualFriendsList?.length ?? 0 };
-
+export function matchesFilters(values, current) {
     for (const key of BADGE_FILTERS) {
         const mode = current.badges[key];
         if (mode === 'any') continue;
@@ -292,15 +330,11 @@ function getSortValue(request, key) {
     return getCachedUser(request.id)[key];
 }
 
-function sortRequests(requests, current) {
-    const direction = current.descending ? -1 : 1;
+export function sortByValue(items, getValue, descending) {
+    const direction = descending ? -1 : 1;
 
-    return requests
-        .map((request, index) => ({
-            request,
-            index,
-            value: getSortValue(request, current.key),
-        }))
+    return items
+        .map((item, index) => ({ item, index, value: getValue(item) }))
         .sort((a, b) => {
             const aKnown = Number.isFinite(a.value);
             const bKnown = Number.isFinite(b.value);
@@ -308,31 +342,28 @@ function sortRequests(requests, current) {
             if (!aKnown || a.value === b.value) return a.index - b.index;
             return (a.value - b.value) * direction;
         })
-        .map(({ request }) => request);
+        .map(({ item }) => item);
 }
 
-function createSortValueLabel(request) {
-    const key = sort.key;
+export function createSortValueLabel(key, value) {
     if (key === 'sent') return null;
 
     const label = document.createElement('div');
     label.className = 'avatar-card-label rovalra-request-sort-value';
 
     if (key === 'joined') {
-        const joined = getCachedUser(request.id).joined;
-        if (!joined) {
+        if (!value) {
             label.textContent = ts('friendRequestFilters.footer.unknown');
             return label;
         }
         label.classList.add('rovalra-request-date');
         label.append(
             document.createTextNode(ts('friendRequestFilters.footer.joined')),
-            createInteractiveTimestamp(joined),
+            createInteractiveTimestamp(value),
         );
         return label;
     }
 
-    const value = getSortValue(request, key);
     label.textContent = Number.isFinite(value)
         ? ts(`friendRequestFilters.footer.${key}`, {
               count: value.toLocaleString(),
@@ -366,9 +397,9 @@ async function respondToRequest(userId, accept, card) {
     }
 }
 
-function createRequestCard(request, thumbnailUrl) {
-    const user = getCachedUser(request.id);
-    const profileUrl = `https://www.roblox.com/users/${request.id}/profile`;
+export function createUserCard(userId, thumbnailData) {
+    const user = getCachedUser(userId);
+    const profileUrl = `https://www.roblox.com/users/${userId}/profile`;
 
     const card = document.createElement('li');
     card.className = 'list-item avatar-card rovalra-filtered-request-card';
@@ -386,11 +417,10 @@ function createRequestCard(request, thumbnailUrl) {
     avatarLink.href = profileUrl;
     const thumbnail = document.createElement('span');
     thumbnail.className = 'thumbnail-2d-container avatar-card-image';
-    if (thumbnailUrl) {
-        const image = document.createElement('img');
-        image.src = thumbnailUrl;
-        image.alt = user.displayName || '';
-        thumbnail.appendChild(image);
+    if (thumbnailData) {
+        thumbnail.appendChild(
+            createThumbnailElement(thumbnailData, user.displayName || '', ''),
+        );
     }
     avatarLink.appendChild(thumbnail);
     avatar.appendChild(avatarLink);
@@ -403,7 +433,7 @@ function createRequestCard(request, thumbnailUrl) {
     const nameLink = document.createElement('a');
     nameLink.className = 'text-overflow avatar-name';
     nameLink.href = profileUrl;
-    nameLink.textContent = user.displayName || String(request.id);
+    nameLink.textContent = user.displayName || String(userId);
     nameContainer.appendChild(nameLink);
     for (const key of ['verified', 'plus', 'admin']) {
         if (user[key] !== true) continue;
@@ -421,13 +451,27 @@ function createRequestCard(request, thumbnailUrl) {
     usernameLabel.className = 'avatar-card-label';
     usernameLabel.textContent = user.username ? `@${user.username}` : '';
     nameWrapper.append(nameContainer, usernameLabel);
-    const sortValueLabel = createSortValueLabel(request);
+    caption.appendChild(nameWrapper);
+    content.append(avatar, caption);
+    container.appendChild(content);
+    card.appendChild(container);
+
+    return { card, container, avatar, caption, nameWrapper };
+}
+
+function createRequestCard(request, thumbnailData) {
+    const { card, container, caption, nameWrapper } = createUserCard(
+        request.id,
+        thumbnailData,
+    );
+    const sortValueLabel = createSortValueLabel(
+        sort.key,
+        getSortValue(request, sort.key),
+    );
     if (sortValueLabel) nameWrapper.appendChild(sortValueLabel);
     if (request.friendRequest?.sentAt) {
         nameWrapper.appendChild(createSentLabel(request.friendRequest.sentAt));
     }
-
-    caption.appendChild(nameWrapper);
 
     const mutuals = request.mutualFriendsList?.length ?? 0;
     const originSourceType = request.friendRequest?.originSourceType;
@@ -444,8 +488,6 @@ function createRequestCard(request, thumbnailUrl) {
     } else if (originSourceType) {
         caption.appendChild(createOriginLabel(originSourceType));
     }
-
-    content.append(avatar, caption);
 
     const buttons = document.createElement('div');
     buttons.className = 'avatar-card-btns';
@@ -465,8 +507,7 @@ function createRequestCard(request, thumbnailUrl) {
     );
     buttons.append(ignoreButton, acceptButton);
 
-    container.append(content, buttons);
-    card.appendChild(container);
+    container.appendChild(buttons);
     return card;
 }
 
@@ -530,9 +571,7 @@ async function renderNextPage() {
 
     const fragment = document.createDocumentFragment();
     page.forEach((request, index) => {
-        fragment.appendChild(
-            createRequestCard(request, thumbnails[index]?.imageUrl || ''),
-        );
+        fragment.appendChild(createRequestCard(request, thumbnails[index]));
     });
     list.appendChild(fragment);
 
@@ -616,9 +655,18 @@ async function applyView() {
         );
         if (token !== applyToken) return;
 
-        const matches = sortRequests(
-            requests.filter((request) => matchesFilters(request, current)),
-            currentSort,
+        const matches = sortByValue(
+            requests.filter((request) =>
+                matchesFilters(
+                    {
+                        ...getCachedUser(request.id),
+                        mutuals: getSortValue(request, 'mutuals'),
+                    },
+                    current,
+                ),
+            ),
+            (request) => getSortValue(request, currentSort.key),
+            currentSort.descending,
         );
         renderMatches(matches);
         updateStatus(null);
@@ -631,7 +679,7 @@ async function applyView() {
     }
 }
 
-function createSectionTitle(text) {
+export function createSectionTitle(text) {
     const title = document.createElement('div');
     title.className = 'text-heading-small content-emphasis';
     title.textContent = text;
@@ -666,35 +714,49 @@ function createBadgeIcon(key) {
     return icon;
 }
 
-function createBadgeSelector(draft) {
+export function createToggleRow(label, [has, hasNot], modes, key) {
+    const row = document.createElement('div');
+    row.className = 'rovalra-request-filters-badge-row';
+
+    const labelElement = document.createElement('span');
+    labelElement.className =
+        'rovalra-request-filters-badge-label text-body-medium content-default';
+    labelElement.append(...label);
+
+    const toggle = createPillToggle({
+        options: [
+            { text: ts('friendRequestFilters.any'), value: 'any' },
+            { text: has, value: 'has' },
+            { text: hasNot, value: 'hasNot' },
+        ],
+        initialValue: modes[key],
+        onChange: (value) => {
+            modes[key] = value;
+        },
+    });
+
+    row.append(labelElement, toggle);
+    return row;
+}
+
+export function createBadgeSelector(draft) {
     const list = document.createElement('div');
     list.className = 'rovalra-request-filters-badges';
 
     for (const key of BADGE_FILTERS) {
-        const row = document.createElement('div');
-        row.className = 'rovalra-request-filters-badge-row';
-
-        const label = document.createElement('span');
-        label.className =
-            'rovalra-request-filters-badge-label text-body-medium content-default';
         const labelText = document.createElement('span');
         labelText.textContent = ts(`friendRequestFilters.badges.${key}`);
-        label.append(createBadgeIcon(key), labelText);
-
-        const toggle = createPillToggle({
-            options: [
-                { text: ts('friendRequestFilters.any'), value: 'any' },
-                { text: ts('friendRequestFilters.has'), value: 'has' },
-                { text: ts('friendRequestFilters.hasNot'), value: 'hasNot' },
-            ],
-            initialValue: draft.badges[key],
-            onChange: (value) => {
-                draft.badges[key] = value;
-            },
-        });
-
-        row.append(label, toggle);
-        list.appendChild(row);
+        list.appendChild(
+            createToggleRow(
+                [createBadgeIcon(key), labelText],
+                [
+                    ts('friendRequestFilters.has'),
+                    ts('friendRequestFilters.hasNot'),
+                ],
+                draft.badges,
+                key,
+            ),
+        );
     }
 
     return list;
@@ -719,14 +781,13 @@ function getAvailableRange(key) {
     return Number.isFinite(min) ? { min, max } : null;
 }
 
-function getRangeError(key, { min, max }) {
+function getRangeError({ min, max }, available) {
     if (min !== null && max !== null && min > max) {
         return {
             fields: ['min', 'max'],
             message: ts('friendRequestFilters.minAboveMax'),
         };
     }
-    const available = getAvailableRange(key);
     if (!available) return null;
     if (min !== null && min > available.max) {
         return {
@@ -778,7 +839,7 @@ function setInputError(container, message) {
     }
 }
 
-function createRangeRow(key, draft, onChange) {
+export function createRangeRow(key, draft, onChange, getAvailable) {
     const group = document.createElement('div');
     group.className = 'rovalra-request-filters-range';
 
@@ -805,7 +866,7 @@ function createRangeRow(key, draft, onChange) {
     group.append(label, inputs);
 
     const validate = () => {
-        const error = getRangeError(key, draft.ranges[key]);
+        const error = getRangeError(draft.ranges[key], getAvailable?.(key));
         for (const field of ['min', 'max']) {
             setInputError(
                 containers[field],
@@ -877,7 +938,7 @@ function getDirectionLabels(key) {
     };
 }
 
-function createSortSection(draftSort) {
+export function createSortSection(draftSort, dateLabel) {
     const section = document.createElement('div');
     section.className = 'rovalra-request-filters-sort';
 
@@ -902,7 +963,10 @@ function createSortSection(draftSort) {
     const dropdown = createDropdown({
         items: SORT_KEYS.map((key) => ({
             value: key,
-            label: ts(`friendRequestFilters.sort.${key}`),
+            label:
+                key === 'sent'
+                    ? dateLabel
+                    : ts(`friendRequestFilters.sort.${key}`),
         })),
         initialValue: draftSort.key,
         onValueChange: (value) => {
@@ -918,12 +982,25 @@ function createSortSection(draftSort) {
     return { section, destroy: dropdown.destroy };
 }
 
-function createFiltersPanel(onApply) {
-    let draft = structuredClone(filters);
-    let draftSort = { ...sort, native: false };
-    let destroySort = null;
-    let validators = [];
+export function createPeriodInputs(key, draft) {
+    const inputs = document.createElement('div');
+    inputs.className = 'rovalra-request-filters-inputs';
+    for (const field of ['from', 'to']) {
+        inputs.appendChild(
+            createDateInput(
+                `rovalra-request-filter-${key}-${field}`,
+                ts(`friendRequestFilters.${field}`),
+                draft[key][field],
+                (value) => {
+                    draft[key][field] = parseDate(value, field === 'to');
+                },
+            ),
+        );
+    }
+    return inputs;
+}
 
+export function createPanelLayout(titleText) {
     const panel = document.createElement('div');
     panel.className =
         'rovalra-request-filters-panel foundation-web-menu bg-surface-100 stroke-standard stroke-default shadow-transient-high radius-large';
@@ -939,7 +1016,7 @@ function createFiltersPanel(onApply) {
     logo.height = 24;
     const title = document.createElement('span');
     title.className = 'text-heading-small content-emphasis';
-    title.textContent = ts('friendRequestFilters.title');
+    title.textContent = titleText;
     header.append(logo, title);
 
     const body = document.createElement('div');
@@ -957,6 +1034,20 @@ function createFiltersPanel(onApply) {
     applyButton.textContent = ts('friendRequestFilters.apply');
     actions.append(resetButton, applyButton);
 
+    panel.append(header, body, actions);
+    return { panel, body, resetButton, applyButton };
+}
+
+function createFiltersPanel(onApply) {
+    let draft = structuredClone(filters);
+    let draftSort = { ...sort, native: false };
+    let destroySort = null;
+    let validators = [];
+
+    const { panel, body, resetButton, applyButton } = createPanelLayout(
+        ts('friendRequestFilters.title'),
+    );
+
     const validateAll = () => {
         const valid = validators.map((validate) => validate()).every(Boolean);
         applyButton.disabled = !valid;
@@ -965,7 +1056,10 @@ function createFiltersPanel(onApply) {
     const renderBody = () => {
         validators = [];
         destroySort?.();
-        const sortSection = createSortSection(draftSort);
+        const sortSection = createSortSection(
+            draftSort,
+            ts('friendRequestFilters.sort.sent'),
+        );
         destroySort = sortSection.destroy;
 
         const left = document.createElement('div');
@@ -983,30 +1077,19 @@ function createFiltersPanel(onApply) {
             createSectionTitle(ts('friendRequestFilters.countsTitle')),
         );
         for (const key of RANGE_FILTERS) {
-            const { row, validate } = createRangeRow(key, draft, validateAll);
+            const { row, validate } = createRangeRow(
+                key,
+                draft,
+                validateAll,
+                getAvailableRange,
+            );
             validators.push(validate);
             right.appendChild(row);
         }
 
-        const dates = document.createElement('div');
-        dates.className = 'rovalra-request-filters-inputs';
-        dates.append(
-            createDateInput(
-                'rovalra-request-filter-joined-from',
-                ts('friendRequestFilters.from'),
-                draft.joined.from,
-                (value) => (draft.joined.from = parseDate(value)),
-            ),
-            createDateInput(
-                'rovalra-request-filter-joined-to',
-                ts('friendRequestFilters.to'),
-                draft.joined.to,
-                (value) => (draft.joined.to = parseDate(value, true)),
-            ),
-        );
         right.append(
             createSectionTitle(ts('friendRequestFilters.joinedTitle')),
-            dates,
+            createPeriodInputs('joined', draft),
         );
 
         body.replaceChildren(left, right);
@@ -1029,15 +1112,11 @@ function createFiltersPanel(onApply) {
         if (panel.isConnected) validateAll();
     });
 
-    panel.append(header, body, actions);
     panel.rovalraDestroy = () => destroySort?.();
     return panel;
 }
 
-function attachFilters(header) {
-    if (header.dataset.rovalraRequestFilters) return;
-    header.dataset.rovalraRequestFilters = 'true';
-
+export function createFilterButton(createPanel, getActiveCount) {
     const wrapper = document.createElement('div');
     wrapper.className = 'rovalra-request-filters';
 
@@ -1057,8 +1136,7 @@ function attachFilters(header) {
     toggleButton.append(toggleIcon, toggleLabel, toggleCount);
 
     const updateToggle = () => {
-        const count =
-            countActiveFilters(filters) + (isDefaultSort(sort) ? 0 : 1);
+        const count = getActiveCount();
         toggleButton.classList.toggle('rovalra-active', count > 0);
         toggleCount.hidden = count === 0;
         toggleCount.textContent = String(count);
@@ -1085,12 +1163,9 @@ function attachFilters(header) {
             closePanel();
             return;
         }
-        panel = createFiltersPanel((nextFilters, nextSort) => {
-            filters = nextFilters;
-            sort = nextSort;
+        panel = createPanel(() => {
             updateToggle();
             closePanel();
-            applyView();
         });
         toggleButton.setAttribute('aria-expanded', 'true');
         wrapper.appendChild(panel);
@@ -1106,6 +1181,23 @@ function attachFilters(header) {
     document.addEventListener('click', handleDocumentClick);
 
     wrapper.appendChild(toggleButton);
+    return { wrapper, updateToggle, closePanel };
+}
+
+function attachFilters(header) {
+    if (header.dataset.rovalraRequestFilters) return;
+    header.dataset.rovalraRequestFilters = 'true';
+
+    const { wrapper } = createFilterButton(
+        (onApplied) =>
+            createFiltersPanel((nextFilters, nextSort) => {
+                filters = nextFilters;
+                sort = nextSort;
+                onApplied();
+                applyView();
+            }),
+        () => countActiveFilters(filters) + (isDefaultSort(sort) ? 0 : 1),
+    );
 
     const ignoreAllButton = header.querySelector('.ignore-button');
     if (ignoreAllButton) {
@@ -1120,6 +1212,7 @@ function attachFilters(header) {
 
 export async function init() {
     if ((await settings.friendRequestFiltersEnabled) === false) return;
+    if ((await settings.friendRequestFiltersRequests) === false) return;
 
     trackNativeResponses();
     onRequestsChanged(updateRequestCount);

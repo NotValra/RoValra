@@ -2215,6 +2215,42 @@
             "unknown": "Hidden"
         }
     },
+    "friendListFilters": {
+        "title": {
+            "friends": "Friend Filters",
+            "followings": "Following Filters",
+            "followers": "Follower Filters"
+        },
+        "sort": {
+            "friends": "Friends Since",
+            "followings": "Date Followed",
+            "followers": "Date Followed You"
+        },
+        "nameTitle": "Name",
+        "search": "Username or display name",
+        "relationsTitle": "Relationship",
+        "relations": {
+            "followsYou": "Follows You",
+            "youFollow": "You Follow",
+            "friend": "Friends With You",
+            "deleted": "Deleted Account"
+        },
+        "yes": "Yes",
+        "no": "No",
+        "statusTitle": "Status",
+        "friendsSinceTitle": "Friends Since",
+        "originTitle": "Friended From",
+        "loading": "Loading users... ({{count}})",
+        "checking": "Checking users... {{progress}}%",
+        "partial": "Checked {{count}} users so far.",
+        "checkMore": "Check More",
+        "missing_one": "{{count}} user could not be checked.",
+        "missing_other": "{{count}} users could not be checked.",
+        "noMatches": "No users match your filters.",
+        "loadFailed": "Failed to load this list.",
+        "unfollow": "Unfollow",
+        "unfollowFailed": "Failed to unfollow this user."
+    },
     "friendsSince": {
         "friended": "Friended",
         "lastSeen": "Seen",
