@@ -57,6 +57,7 @@ export function addCustomButton(debouncedAddPopoverButton) {
     newButtonLink.style.alignItems = 'center';
 
     newButtonLink.addEventListener('click', (e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return;
         e.preventDefault();
         if (window.location.search.includes('rovalra=')) {
             window.location.reload();
@@ -163,6 +164,7 @@ export async function addPopoverButton() {
 }
 
 function handlePopoverButtonClick(e) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
     if (window.location.search.includes('rovalra=')) {
         window.location.reload();
