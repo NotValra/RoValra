@@ -68,6 +68,17 @@ export async function fetchPresences(userIds) {
     return response.userPresences || [];
 }
 
+export async function fetchDeletedStatuses(userIds) {
+    const response = await fetchRateLimited({
+        subdomain: 'apis',
+        endpoint: '/user-profile-api/v1/user/profiles/get-profiles',
+        method: 'POST',
+        useBackground: true,
+        body: { userIds, fields: ['isDeleted'] },
+    });
+    return response.profileDetails || [];
+}
+
 export async function unfollowUser(userId) {
     await callRobloxApiJson({
         subdomain: 'friends',

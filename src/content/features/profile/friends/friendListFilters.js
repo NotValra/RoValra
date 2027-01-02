@@ -7,9 +7,9 @@ import { createDropdown } from '../../../core/ui/dropdown.js';
 import { createStyledInput } from '../../../core/ui/catalog/input.js';
 import { showSystemAlert } from '../../../core/ui/roblox/alert.js';
 import { getBatchThumbnails } from '../../../core/thumbnail/thumbnails.js';
-import { getUserProfileData } from '../../../core/apis/users.js';
 import {
     clearFriendLists,
+    fetchDeletedStatuses,
     fetchFollowStatuses,
     fetchPresences,
     loadFriendList,
@@ -21,7 +21,7 @@ import {
 } from '../../../core/utils/trackers/friendslist.js';
 import {
     chunk,
-    clearCachedUsers,
+    clearCachedRelations,
     countActiveFilters,
     createBadgeSelector,
     createEmptyFilters,
@@ -126,8 +126,7 @@ async function fetchPresenceBatch(userIds) {
 }
 
 async function fetchDeletedBatch(userIds) {
-    const response = await getUserProfileData(userIds);
-    for (const profile of response?.profileDetails || []) {
+    for (const profile of await fetchDeletedStatuses(userIds)) {
         getCachedUser(profile.userId).deleted = profile.isDeleted === true;
     }
 }
@@ -437,7 +436,7 @@ function attachFilters(header, tab, userId) {
 
     // Friends may have been added or removed on another tab.
     clearFriendLists();
-    clearCachedUsers();
+    clearCachedRelations();
 
     const createButton = (className, text, onClick) => {
         const button = document.createElement('button');

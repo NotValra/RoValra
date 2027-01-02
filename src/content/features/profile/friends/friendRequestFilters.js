@@ -135,8 +135,12 @@ export function getCachedUser(userId) {
     return userDataCache.get(key);
 }
 
-export function clearCachedUsers() {
-    userDataCache.clear();
+// Badges and counts stay cached, they take the most requests to load.
+export function clearCachedRelations() {
+    for (const user of userDataCache.values()) {
+        delete user.joined;
+        delete user.followsYou;
+    }
 }
 
 export async function fetchHeaderBatch(userIds) {
